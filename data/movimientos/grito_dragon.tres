@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_nskoo"]
+
+[resource]
+script = ExtResource("1_nskoo")
+id = &"grito_dragon"
+nombre = "Grito dragón"
+tipo = "Normal"
+categoria = "Estado"
+efectos = Array[Dictionary]([{
+"cambio": 1,
+"efecto": "etapa",
+"objetivo": "usuario",
+"prob": 100,
+"stat": "atq"
+}, {
+"cambio": 1,
+"efecto": "etapa",
+"objetivo": "usuario",
+"prob": 100,
+"stat": "atqe"
+}, {
+"efecto": "no_consecutivo"
+}])

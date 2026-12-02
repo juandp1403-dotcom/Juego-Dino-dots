@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_7b1jh"]
+[ext_resource type="Resource" path="res://data/movimientos/embestida.tres" id="2_manmh"]
+[ext_resource type="Resource" path="res://data/movimientos/meneo.tres" id="3_1gvhp"]
+[ext_resource type="Resource" path="res://data/movimientos/fotosintesis.tres" id="4_nebpq"]
+[ext_resource type="Resource" path="res://data/movimientos/golpe_otonal.tres" id="5_bnugu"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_5vhql"]
+
+[resource]
+script = ExtResource("6_5vhql")
+id = &"trice"
+nombre = "Trice"
+tipo = "Planta"
+total_stats = 300
+perfil = Dictionary[String, String]({
+"atq": "normal",
+"atqe": "baja",
+"def": "alta",
+"defe": "normal",
+"ps": "alta",
+"vel": "alta"
+})
+movimientos = Array[ExtResource("1_7b1jh")]([ExtResource("2_manmh"), ExtResource("3_1gvhp"), ExtResource("4_nebpq"), ExtResource("5_bnugu")])
+es_inicial = true
+color_principal = Color(0.36862746, 0.6039216, 0.22745098, 1)

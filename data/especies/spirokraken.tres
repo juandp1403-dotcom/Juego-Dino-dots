@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_q8h44"]
+[ext_resource type="Resource" path="res://data/movimientos/atadura.tres" id="2_ojbfe"]
+[ext_resource type="Resource" path="res://data/movimientos/octocontrol.tres" id="3_wtvey"]
+[ext_resource type="Resource" path="res://data/movimientos/agua_control.tres" id="4_vasl5"]
+[ext_resource type="Resource" path="res://data/movimientos/geiser.tres" id="5_b55ov"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_ggst2"]
+
+[resource]
+script = ExtResource("6_ggst2")
+id = &"spirokraken"
+nombre = "Spirokraken"
+tipo = "Agua"
+total_stats = 360
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "baja",
+"def": "alta",
+"defe": "normal",
+"ps": "normal",
+"vel": "alta"
+})
+movimientos = Array[ExtResource("1_q8h44")]([ExtResource("2_ojbfe"), ExtResource("3_wtvey"), ExtResource("4_vasl5"), ExtResource("5_b55ov")])
+color_principal = Color(0.48235294, 0.24705882, 0.627451, 1)

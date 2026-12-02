@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_k8n6j"]
+[ext_resource type="Resource" path="res://data/movimientos/coletazo.tres" id="2_its4t"]
+[ext_resource type="Resource" path="res://data/movimientos/salto_agil.tres" id="3_vm5ev"]
+[ext_resource type="Resource" path="res://data/movimientos/mordisco_pirico.tres" id="4_66b8r"]
+[ext_resource type="Resource" path="res://data/movimientos/corte_volcanico.tres" id="5_4ryd0"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_revs0"]
+
+[resource]
+script = ExtResource("6_revs0")
+id = &"veloraz"
+nombre = "Veloraz"
+tipo = "Fuego"
+total_stats = 280
+perfil = Dictionary[String, String]({
+"atq": "normal",
+"atqe": "alta",
+"def": "baja",
+"defe": "baja",
+"ps": "normal",
+"vel": "alta"
+})
+movimientos = Array[ExtResource("1_k8n6j")]([ExtResource("2_its4t"), ExtResource("3_vm5ev"), ExtResource("4_66b8r"), ExtResource("5_4ryd0")])
+color_principal = Color(0.18431373, 0.43529412, 0.8392157, 1)

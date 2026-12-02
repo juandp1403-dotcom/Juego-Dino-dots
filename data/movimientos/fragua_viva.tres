@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_4mugl"]
+
+[resource]
+script = ExtResource("1_4mugl")
+id = &"fragua_viva"
+nombre = "Fragua viva"
+tipo = "Fuego"
+categoria = "Dano"
+potencia = 90
+pa_max = 3
+precision = 75
+efectos = Array[Dictionary]([{
+"efecto": "recarga"
+}])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_ujbeq"]
+
+[resource]
+script = ExtResource("1_ujbeq")
+id = &"corte_volcanico"
+nombre = "Corte volcánico"
+tipo = "Fuego"
+categoria = "Dano"
+potencia = 10
+efectos = Array[Dictionary]([{
+"efecto": "multigolpe",
+"max": 6,
+"min": 3
+}])

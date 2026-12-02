@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_4shy6"]
+
+[resource]
+script = ExtResource("1_4shy6")
+id = &"bola_de_fuego"
+nombre = "Bola de fuego"
+tipo = "Fuego"
+categoria = "Dano"
+potencia = 20
+pa_max = 15
+efectos = Array[Dictionary]([{
+"efecto": "quemar",
+"prob": 15
+}])

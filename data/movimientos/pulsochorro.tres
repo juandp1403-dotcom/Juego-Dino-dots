@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_a2id7"]
+
+[resource]
+script = ExtResource("1_a2id7")
+id = &"pulsochorro"
+nombre = "Pulsochorro"
+tipo = "Agua"
+categoria = "Dano"
+potencia = 70
+pa_max = 7
+precision = 75

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_1jab4"]
+
+[resource]
+script = ExtResource("1_1jab4")
+id = &"sables_de_historia"
+nombre = "Sables de historia"
+tipo = "Tierra"
+categoria = "Dano"
+potencia = 30
+pa_max = 20
+efectos = Array[Dictionary]([{
+"efecto": "robo_vida",
+"porcentaje": 20
+}])

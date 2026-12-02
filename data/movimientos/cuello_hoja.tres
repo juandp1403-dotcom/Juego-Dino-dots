@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_uxva7"]
+
+[resource]
+script = ExtResource("1_uxva7")
+id = &"cuello_hoja"
+nombre = "Cuello hoja"
+tipo = "Planta"
+categoria = "Dano"
+potencia = 60
+precision = 80
+efectos = Array[Dictionary]([{
+"efecto": "retroceso_al_fallar",
+"potencia": 30
+}])

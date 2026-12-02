@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_iw4x6"]
+
+[resource]
+script = ExtResource("1_iw4x6")
+id = &"carga_pesada"
+nombre = "Carga pesada"
+tipo = "Tierra"
+categoria = "Dano"
+potencia = 100
+pa_max = 3
+precision = 75
+efectos = Array[Dictionary]([{
+"cambio": 2,
+"efecto": "etapa",
+"objetivo": "usuario",
+"prob": 100,
+"stat": "def"
+}])

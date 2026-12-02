@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_n5317"]
+[ext_resource type="Resource" path="res://data/movimientos/aranazo.tres" id="2_bk4ti"]
+[ext_resource type="Resource" path="res://data/movimientos/meneo.tres" id="3_higg5"]
+[ext_resource type="Resource" path="res://data/movimientos/bola_de_fuego.tres" id="4_0mtle"]
+[ext_resource type="Resource" path="res://data/movimientos/explosion_de_almas.tres" id="5_yfr12"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_s2wgv"]
+
+[resource]
+script = ExtResource("6_s2wgv")
+id = &"t_rey"
+nombre = "T-Rey"
+tipo = "Fuego"
+total_stats = 300
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "alta",
+"def": "normal",
+"defe": "baja",
+"ps": "normal",
+"vel": "alta"
+})
+movimientos = Array[ExtResource("1_n5317")]([ExtResource("2_bk4ti"), ExtResource("3_higg5"), ExtResource("4_0mtle"), ExtResource("5_yfr12")])
+es_inicial = true
+color_principal = Color(0.78431374, 0.2509804, 0.16470589, 1)

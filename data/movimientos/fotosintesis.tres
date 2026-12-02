@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_0houn"]
+
+[resource]
+script = ExtResource("1_0houn")
+id = &"fotosintesis"
+nombre = "Fotosíntesis"
+tipo = "Planta"
+categoria = "Curacion"
+precision = 85
+efectos = Array[Dictionary]([{
+"cantidad": 40,
+"efecto": "curar"
+}])

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_30ke7"]
+[ext_resource type="Resource" path="res://data/movimientos/meneo.tres" id="2_8av6h"]
+[ext_resource type="Resource" path="res://data/movimientos/coletazo.tres" id="3_4ytyb"]
+[ext_resource type="Resource" path="res://data/movimientos/cuello_hoja.tres" id="4_24rep"]
+[ext_resource type="Resource" path="res://data/movimientos/hojas_vibrantes.tres" id="5_s5cnb"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_xpdk7"]
+
+[resource]
+script = ExtResource("6_xpdk7")
+id = &"brontopress"
+nombre = "Brontopress"
+tipo = "Planta"
+total_stats = 330
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "normal",
+"def": "alta",
+"defe": "normal",
+"ps": "alta",
+"vel": "baja"
+})
+movimientos = Array[ExtResource("1_30ke7")]([ExtResource("2_8av6h"), ExtResource("3_4ytyb"), ExtResource("4_24rep"), ExtResource("5_s5cnb")])
+color_principal = Color(0.18431373, 0.30980393, 0.16470589, 1)

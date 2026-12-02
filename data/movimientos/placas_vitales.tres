@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_n78op"]
+
+[resource]
+script = ExtResource("1_n78op")
+id = &"placas_vitales"
+nombre = "Placas vitales"
+tipo = "Planta"
+categoria = "Dano"
+potencia = 30
+efectos = Array[Dictionary]([{
+"efecto": "robo_vida",
+"porcentaje": 40
+}])

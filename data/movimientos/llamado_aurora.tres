@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_uhkoq"]
+
+[resource]
+script = ExtResource("1_uhkoq")
+id = &"llamado_aurora"
+nombre = "Llamado aurora"
+tipo = "Planta"
+categoria = "Dano"
+potencia = 45
+efectos = Array[Dictionary]([{
+"cambio": 1,
+"efecto": "etapa",
+"objetivo": "usuario",
+"prob": 20,
+"stat": "atq"
+}])

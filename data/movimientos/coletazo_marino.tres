@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_2gd54"]
+
+[resource]
+script = ExtResource("1_2gd54")
+id = &"coletazo_marino"
+nombre = "Coletazo marino"
+tipo = "Normal"
+categoria = "Dano"
+potencia = 60
+pa_max = 7
+precision = 85

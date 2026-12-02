@@ -593,6 +593,10 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 0 | La escena principal provisional es `scenes/arranque.tscn` hasta el Hito 9 (pantalla de título). |
 | 0 | Fuente pixel **original** `DinoPixel` (5×7, con acentos, ñ, ¿¡, ▶▼) generada por `tests/herramientas/generar_fuente_pixel.py` en formato BMFont, para que el texto se lea a 240×160. Tema global: `res://assets/tema_dino.tres`. |
 | 0 | Con la ventana maximizada, la escala entera deja franjas negras a los lados: es el comportamiento esperado de `scale mode = integer`. |
+| 1 | Nombres de efectos en `Movimiento.efectos`: `quemar`, `etapa`, `retroceso` (el rival pierde su acción), `robo_vida`, `multigolpe`, `recarga`, `no_consecutivo`, `retroceso_al_fallar`, `curar` (Fotosíntesis: `cantidad` 40) y `autodano` (Forcejeo: `fraccion` 0.25). Las etapas con probabilidad llevan `prob` (Atadura 60, Llamado aurora 20). |
+| 1 | Forcejeo tiene `pa_max = 0`, que significa PA infinitos. No está en ningún moveset: el motor lo usa cuando no quedan PA. |
+| 1 | `DinoEspecie` suma dos campos: `es_inicial` y `color_principal` (color de las cajas del arte provisional). |
+| 1 | Los `.tres` se crearon una sola vez con `tests/herramientas/generar_datos.gd`. Desde entonces, los `.tres` son la fuente de verdad. |
 
 ---
 

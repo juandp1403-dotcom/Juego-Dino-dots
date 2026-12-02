@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_flml3"]
+
+[resource]
+script = ExtResource("1_flml3")
+id = &"mordida_certera"
+nombre = "Mordida certera"
+tipo = "Tierra"
+categoria = "Dano"
+potencia = 90
+pa_max = 5
+precision = 75
+efectos = Array[Dictionary]([{
+"efecto": "robo_vida",
+"porcentaje": 30
+}, {
+"cambio": 1,
+"efecto": "etapa",
+"objetivo": "usuario",
+"prob": 100,
+"stat": "atq"
+}])

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_jtfbm"]
+
+[resource]
+script = ExtResource("1_jtfbm")
+id = &"guillotina"
+nombre = "Guillotina"
+tipo = "Agua"
+categoria = "Dano"
+potencia = 80
+pa_max = 5
+precision = 60
+efectos = Array[Dictionary]([{
+"efecto": "retroceso",
+"prob": 30
+}])

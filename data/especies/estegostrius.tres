@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_crj87"]
+[ext_resource type="Resource" path="res://data/movimientos/coletazo.tres" id="2_we3sy"]
+[ext_resource type="Resource" path="res://data/movimientos/meneo.tres" id="3_hg7do"]
+[ext_resource type="Resource" path="res://data/movimientos/placas_vitales.tres" id="4_phmkw"]
+[ext_resource type="Resource" path="res://data/movimientos/golpe_otonal.tres" id="5_wqkcf"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_1f326"]
+
+[resource]
+script = ExtResource("6_1f326")
+id = &"estegostrius"
+nombre = "Estegostrius"
+tipo = "Planta"
+total_stats = 360
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "baja",
+"def": "alta",
+"defe": "alta",
+"ps": "normal",
+"vel": "normal"
+})
+movimientos = Array[ExtResource("1_crj87")]([ExtResource("2_we3sy"), ExtResource("3_hg7do"), ExtResource("4_phmkw"), ExtResource("5_wqkcf")])
+color_principal = Color(0.18039216, 0.8, 0.44313726, 1)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_oxrtl"]
+[ext_resource type="Resource" path="res://data/movimientos/trompada.tres" id="2_kyqhu"]
+[ext_resource type="Resource" path="res://data/movimientos/meneo.tres" id="3_kyojq"]
+[ext_resource type="Resource" path="res://data/movimientos/plancha_terrestre.tres" id="4_fyv8h"]
+[ext_resource type="Resource" path="res://data/movimientos/carga_pesada.tres" id="5_1pbic"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_8d3g1"]
+
+[resource]
+script = ExtResource("6_8d3g1")
+id = &"mamuthus"
+nombre = "Mamuthus"
+tipo = "Tierra"
+total_stats = 360
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "normal",
+"def": "alta",
+"defe": "normal",
+"ps": "alta",
+"vel": "baja"
+})
+movimientos = Array[ExtResource("1_oxrtl")]([ExtResource("2_kyqhu"), ExtResource("3_kyojq"), ExtResource("4_fyv8h"), ExtResource("5_1pbic")])
+color_principal = Color(0.54509807, 0.2901961, 0.16862746, 1)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_ns8f3"]
+
+[resource]
+script = ExtResource("1_ns8f3")
+id = &"octocontrol"
+nombre = "Octocontrol"
+tipo = "Normal"
+categoria = "Estado"
+efectos = Array[Dictionary]([{
+"cambio": 1,
+"efecto": "etapa",
+"objetivo": "usuario",
+"prob": 100,
+"stat": "vel"
+}, {
+"cambio": 1,
+"efecto": "etapa",
+"objetivo": "usuario",
+"prob": 100,
+"stat": "def"
+}, {
+"efecto": "no_consecutivo"
+}])

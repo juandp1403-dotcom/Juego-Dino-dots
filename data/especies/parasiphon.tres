@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_dl5fy"]
+[ext_resource type="Resource" path="res://data/movimientos/coletazo.tres" id="2_8gg1w"]
+[ext_resource type="Resource" path="res://data/movimientos/salto_agil.tres" id="3_n0m4j"]
+[ext_resource type="Resource" path="res://data/movimientos/hojas_vibrantes.tres" id="4_7rmq0"]
+[ext_resource type="Resource" path="res://data/movimientos/llamado_aurora.tres" id="5_3mtle"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_me4uy"]
+
+[resource]
+script = ExtResource("6_me4uy")
+id = &"parasiphon"
+nombre = "Parasiphon"
+tipo = "Planta"
+total_stats = 320
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "baja",
+"def": "alta",
+"defe": "baja",
+"ps": "normal",
+"vel": "alta"
+})
+movimientos = Array[ExtResource("1_dl5fy")]([ExtResource("2_8gg1w"), ExtResource("3_n0m4j"), ExtResource("4_7rmq0"), ExtResource("5_3mtle")])
+color_principal = Color(0.24705882, 0.627451, 0.47843137, 1)

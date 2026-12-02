@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_rv74o"]
+[ext_resource type="Resource" path="res://data/movimientos/garrazo.tres" id="2_dt0gi"]
+[ext_resource type="Resource" path="res://data/movimientos/grito_dragon.tres" id="3_o4w6h"]
+[ext_resource type="Resource" path="res://data/movimientos/lanzallamas.tres" id="4_lbm1i"]
+[ext_resource type="Resource" path="res://data/movimientos/fragua_viva.tres" id="5_8k1of"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_4x1bn"]
+
+[resource]
+script = ExtResource("6_4x1bn")
+id = &"dracobeast"
+nombre = "Dracobeast"
+tipo = "Fuego"
+total_stats = 360
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "alta",
+"def": "normal",
+"defe": "baja",
+"ps": "alta",
+"vel": "normal"
+})
+movimientos = Array[ExtResource("1_rv74o")]([ExtResource("2_dt0gi"), ExtResource("3_o4w6h"), ExtResource("4_lbm1i"), ExtResource("5_8k1of")])
+color_principal = Color(0.13725491, 0.10980392, 0.10980392, 1)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_mi8ep"]
+[ext_resource type="Resource" path="res://data/movimientos/mordisco.tres" id="2_eib6t"]
+[ext_resource type="Resource" path="res://data/movimientos/meneo.tres" id="3_lu6fq"]
+[ext_resource type="Resource" path="res://data/movimientos/pulsochorro.tres" id="4_ebsrc"]
+[ext_resource type="Resource" path="res://data/movimientos/guillotina.tres" id="5_8vgul"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_d1l4s"]
+
+[resource]
+script = ExtResource("6_d1l4s")
+id = &"dunkletipus"
+nombre = "Dunkletipus"
+tipo = "Agua"
+total_stats = 300
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "baja",
+"def": "alta",
+"defe": "normal",
+"ps": "normal",
+"vel": "alta"
+})
+movimientos = Array[ExtResource("1_mi8ep")]([ExtResource("2_eib6t"), ExtResource("3_lu6fq"), ExtResource("4_ebsrc"), ExtResource("5_8vgul")])
+color_principal = Color(0.49019608, 0.52156866, 0.5647059, 1)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_y38ks"]
+
+[resource]
+script = ExtResource("1_y38ks")
+id = &"plancha_terrestre"
+nombre = "Plancha terrestre"
+tipo = "Tierra"
+categoria = "Dano"
+potencia = 45
+efectos = Array[Dictionary]([{
+"cambio": -1,
+"efecto": "etapa",
+"objetivo": "rival",
+"prob": 100,
+"stat": "vel"
+}])

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_choxd"]
+[ext_resource type="Resource" path="res://data/movimientos/garrazo.tres" id="2_po4wi"]
+[ext_resource type="Resource" path="res://data/movimientos/meneo.tres" id="3_homjd"]
+[ext_resource type="Resource" path="res://data/movimientos/mordisco_pirico.tres" id="4_cpwb8"]
+[ext_resource type="Resource" path="res://data/movimientos/embestida_de_calor.tres" id="5_grtk8"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_6ogre"]
+
+[resource]
+script = ExtResource("6_6ogre")
+id = &"carnivex"
+nombre = "Carnivex"
+tipo = "Fuego"
+total_stats = 320
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "alta",
+"def": "baja",
+"defe": "baja",
+"ps": "normal",
+"vel": "normal"
+})
+movimientos = Array[ExtResource("1_choxd")]([ExtResource("2_po4wi"), ExtResource("3_homjd"), ExtResource("4_cpwb8"), ExtResource("5_grtk8")])
+color_principal = Color(0.16862746, 0.29803923, 0.60784316, 1)

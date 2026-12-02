@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_blo8d"]
+[ext_resource type="Resource" path="res://data/movimientos/garrazo.tres" id="2_qeg2g"]
+[ext_resource type="Resource" path="res://data/movimientos/salto_agil.tres" id="3_243gw"]
+[ext_resource type="Resource" path="res://data/movimientos/sables_de_historia.tres" id="4_5x684"]
+[ext_resource type="Resource" path="res://data/movimientos/mordida_certera.tres" id="5_hsqhp"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_hix2q"]
+
+[resource]
+script = ExtResource("6_hix2q")
+id = &"saberbeast"
+nombre = "Saberbeast"
+tipo = "Tierra"
+total_stats = 360
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "alta",
+"def": "baja",
+"defe": "normal",
+"ps": "normal",
+"vel": "alta"
+})
+movimientos = Array[ExtResource("1_blo8d")]([ExtResource("2_qeg2g"), ExtResource("3_243gw"), ExtResource("4_5x684"), ExtResource("5_hsqhp")])
+color_principal = Color(0.78431374, 0.5882353, 0.24313726, 1)

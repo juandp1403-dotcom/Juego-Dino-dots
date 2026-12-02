@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_pokc8"]
+
+[resource]
+script = ExtResource("1_pokc8")
+id = &"trompada"
+nombre = "Trompada"
+tipo = "Normal"
+categoria = "Dano"
+potencia = 35

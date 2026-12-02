@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DinoEspecie" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_x2lk1"]
+[ext_resource type="Resource" path="res://data/movimientos/mordisco.tres" id="2_0rrry"]
+[ext_resource type="Resource" path="res://data/movimientos/chapoteo.tres" id="3_6cnjw"]
+[ext_resource type="Resource" path="res://data/movimientos/geiser.tres" id="4_7gv80"]
+[ext_resource type="Resource" path="res://data/movimientos/agua_control.tres" id="5_rp3xs"]
+[ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_kntx5"]
+
+[resource]
+script = ExtResource("6_kntx5")
+id = &"mozza"
+nombre = "Mozza"
+tipo = "Agua"
+total_stats = 300
+perfil = Dictionary[String, String]({
+"atq": "alta",
+"atqe": "baja",
+"def": "alta",
+"defe": "normal",
+"ps": "normal",
+"vel": "alta"
+})
+movimientos = Array[ExtResource("1_x2lk1")]([ExtResource("2_0rrry"), ExtResource("3_6cnjw"), ExtResource("4_7gv80"), ExtResource("5_rp3xs")])
+es_inicial = true
+color_principal = Color(0.43137255, 0.7764706, 0.9411765, 1)
