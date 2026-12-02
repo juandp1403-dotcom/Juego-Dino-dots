@@ -599,6 +599,9 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 1 | Los `.tres` se crearon una sola vez con `tests/herramientas/generar_datos.gd`. Desde entonces, los `.tres` son la fuente de verdad. |
 | 2 | El redondeo del paso 4 de 8.1 usa el método del **mayor resto**: se toma la parte entera de cada stat y se reparte +1 a las de mayor parte decimal hasta llegar al total. |
 | 2 | Todas las constantes de balance (pesos, ×0.4, `PROTECCION_GOLPE_UNICO`, `NORMALIZAR_ATAQUES`, quemadura, economía…) están en `scripts/datos/balance.gd` (`Balance`). |
+| 3 | Nombres por defecto del jugador (si se deja vacío): **Kum** (Hombre) y **Ara** (Mujer). Máximo 8 caracteres. |
+| 3 | `save.json` lleva un campo `version` (1). Si el archivo está dañado o es de otra versión, no se carga y el estado no cambia. |
+| 3 | El equipo de Steller se guarda como 2 ids de especie. Sus dinos se crean al empezar el combate con las stats de la partida y los PS al máximo. |
 
 ---
 

@@ -1,0 +1,100 @@
+extends PruebaBase
+## Hito 3: guardar, "cerrar" (una instancia nueva y vacía de EstadoJuego) y cargar
+## mantiene monedas, mochila, stats, equipo, equipo de Steller, banderas y posición.
+
+const RUTA_PRUEBA: String = "user://prueba_save.json"
+const SCRIPT_ESTADO: String = "res://scripts/autoload/estado_juego.gd"
+
+
+func ejecutar() -> void:
+	var estado: Node = autoload("EstadoJuego")
+	var catalogo: Node = autoload("Catalogo")
+	if not comprobar(estado != null, "El autoload EstadoJuego no está cargado"):
+		return
+	estado.ruta_guardado = RUTA_PRUEBA
+	_borrar_archivo()
+
+	# --- Partida nueva ---
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 42
+	estado.nueva_partida(estado.PERSONAJE_MUJER, "  Nombrelargo  ", rng)
+	comprobar(estado.nombre_jugador == "Nombrela", "El nombre se recorta a 8 caracteres: '%s'" % estado.nombre_jugador)
+	comprobar(estado.monedas == 150, "Monedas iniciales = 150")
+	comprobar(estado.cantidad_objeto(Objetos.POCION) == 5, "5 pociones iniciales")
+	comprobar(estado.cantidad_objeto(Objetos.SUPERPOCION) == 0, "0 superpociones iniciales")
+	comprobar(estado.stats_especies.size() == 14, "Stats generadas para las 14 especies")
+	for id: String in estado.stats_especies:
+		var stats: Dictionary[String, int] = {}
+		for stat: String in DinoEspecie.STATS:
+			stats[stat] = estado.stats_especies[id][stat]
+		comprobar(GeneradorStats.es_valido(catalogo.obtener_especie(StringName(id)), stats), "Stats válidas para %s" % id)
+	comprobar(estado.equipo_steller.size() == 2, "Steller tiene 2 dinos")
+	comprobar(estado.equipo_steller[0] != estado.equipo_steller[1], "El equipo de Steller no repite especie")
+	for id: StringName in estado.equipo_steller:
+		comprobar(id in estado.CANDIDATOS_STELLER, "%s es un candidato de Planta" % id)
+		comprobar(catalogo.obtener_especie(id).tipo == "Planta", "%s es de tipo Planta" % id)
+	comprobar(estado.limpiar_nombre("   ", estado.PERSONAJE_HOMBRE) == "Kum", "Nombre por defecto si se deja vacío")
+
+	# --- Jugar un poco ---
+	estado.dar_dino_inicial(&"mozza")
+	var dino: DinoInstancia = estado.dino_principal()
+	comprobar(dino != null and dino.especie.id == &"mozza", "El dino inicial es Mozza")
+	comprobar(dino.ps_actual == dino.ps_max() and dino.ps_max() == dino.stats["ps"] + 30, "PS máx = PS + 30")
+	dino.ps_actual -= 17
+	dino.pa_actuales[2] -= 3
+	comprobar(estado.comprar(Objetos.POCION, Balance.PRECIO_POCION), "Se puede comprar una poción")
+	comprobar(estado.monedas == 100 and estado.cantidad_objeto(Objetos.POCION) == 6, "Compra: 100 monedas y 6 pociones")
+	estado.agregar_objeto(Objetos.SUPERPOCION)
+	estado.poner_bandera(estado.BANDERA_BOLSA_ABIERTA)
+	estado.poner_bandera(estado.BANDERA_TUTORIAL_HECHO)
+	estado.escena_actual = "res://scenes/niveles/nivel_1_guanaco.tscn"
+	estado.posicion_jugador = Vector2i(7, 12)
+	estado.direccion_jugador = Vector2i.LEFT
+	var antes: String = JSON.stringify(estado.a_diccionario())
+
+	comprobar(estado.guardar() == OK, "guardar() devuelve OK")
+	comprobar(estado.existe_partida(), "El archivo de guardado existe")
+
+	# --- "Cerrar" el juego: instancia nueva y vacía que lee el archivo ---
+	var nuevo: Node = (load(SCRIPT_ESTADO) as GDScript).new()
+	nuevo.ruta_guardado = RUTA_PRUEBA
+	comprobar(nuevo.monedas == 0 and nuevo.equipo.is_empty(), "La instancia nueva empieza vacía")
+	comprobar(nuevo.cargar(), "cargar() devuelve true")
+	var despues: String = JSON.stringify(nuevo.a_diccionario())
+	comprobar(antes == despues, "El estado cargado es idéntico al guardado")
+	comprobar(nuevo.monedas == 100, "Monedas tras cargar = 100")
+	comprobar(nuevo.bandera(nuevo.BANDERA_TUTORIAL_HECHO), "Bandera tutorial_hecho tras cargar")
+	comprobar(not nuevo.bandera(nuevo.BANDERA_STELLER_VENCIDO), "Bandera steller_vencido sigue en false")
+	comprobar(nuevo.dino_principal().ps_actual == dino.ps_actual, "PS actuales tras cargar")
+	comprobar(nuevo.dino_principal().pa_actuales == dino.pa_actuales, "PA actuales tras cargar")
+	comprobar(nuevo.posicion_jugador == Vector2i(7, 12), "Posición tras cargar")
+	comprobar(nuevo.equipo_steller == estado.equipo_steller, "Equipo de Steller tras cargar")
+	comprobar(JSON.stringify(nuevo.stats_especies) == JSON.stringify(estado.stats_especies), "Stats de especies tras cargar")
+	nuevo.free()
+
+	# --- Reglas de monedas ---
+	estado.monedas = 5
+	estado.restar_monedas(Balance.MONEDAS_DERROTA)
+	comprobar(estado.monedas == 0, "Las monedas nunca bajan de 0")
+	comprobar(not estado.comprar(Objetos.POCION, Balance.PRECIO_POCION), "Sin monedas no se puede comprar")
+
+	# --- Curación del equipo ---
+	estado.curar_equipo()
+	comprobar(dino.ps_actual == dino.ps_max() and dino.pa_actuales[2] == dino.movimientos()[2].pa_max, "curar_equipo restaura PS y PA")
+
+	# --- Guardado dañado: no cambia el estado ---
+	var archivo: FileAccess = FileAccess.open(RUTA_PRUEBA, FileAccess.WRITE)
+	archivo.store_string("{esto no es json")
+	archivo.close()
+	var monedas_antes: int = estado.monedas
+	comprobar(not estado.cargar(), "Un guardado dañado no se carga")
+	comprobar(estado.monedas == monedas_antes, "Un guardado dañado no cambia el estado")
+
+	_borrar_archivo()
+	comprobar(not estado.cargar(), "Sin archivo, cargar() devuelve false")
+	estado.ruta_guardado = estado.RUTA_GUARDADO_POR_DEFECTO
+
+
+func _borrar_archivo() -> void:
+	if FileAccess.file_exists(RUTA_PRUEBA):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(RUTA_PRUEBA))

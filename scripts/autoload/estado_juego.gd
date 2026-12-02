@@ -1,0 +1,274 @@
+extends Node
+## Autoload `EstadoJuego`: el estado de la partida y su guardado en user://save.json (GDD 12.1).
+
+signal monedas_cambiadas(monedas: int)
+signal mochila_cambiada()
+
+const RUTA_GUARDADO_POR_DEFECTO: String = "user://save.json"
+const VERSION_GUARDADO: int = 1
+
+const PERSONAJE_HOMBRE: String = "hombre"
+const PERSONAJE_MUJER: String = "mujer"
+const NOMBRE_POR_DEFECTO: Dictionary[String, String] = {PERSONAJE_HOMBRE: "Kum", PERSONAJE_MUJER: "Ara"}
+const LARGO_MAX_NOMBRE: int = 8
+
+## Banderas de progreso (GDD 12.1).
+const BANDERA_BOLSA_ABIERTA: StringName = &"bolsa_abierta"
+const BANDERA_TUTORIAL_HECHO: StringName = &"tutorial_hecho"
+const BANDERA_STELLER_VENCIDO: StringName = &"steller_vencido"
+
+## Candidatos al equipo de Steller (GDD 7.2): 2 de tipo Planta, sin repetir.
+const CANDIDATOS_STELLER: Array[StringName] = [&"trice", &"parasiphon", &"brontopress", &"estegostrius"]
+const TAMANO_EQUIPO_STELLER: int = 2
+
+## Se puede cambiar en las pruebas para no tocar la partida real.
+var ruta_guardado: String = RUTA_GUARDADO_POR_DEFECTO
+
+var personaje: String = PERSONAJE_HOMBRE
+var nombre_jugador: String = ""
+var monedas: int = 0
+var mochila: Dictionary[StringName, int] = {}
+var equipo: Array[DinoInstancia] = []
+## {id_especie (String): {stat: valor}}, generado al empezar la partida.
+var stats_especies: Dictionary = {}
+var equipo_steller: Array[StringName] = []
+var banderas: Dictionary[StringName, bool] = {}
+var escena_actual: String = ""
+var posicion_jugador: Vector2i = Vector2i.ZERO
+var direccion_jugador: Vector2i = Vector2i.DOWN
+var partida_iniciada: bool = false
+
+
+## Empieza una partida nueva: genera las stats de todas las especies y el equipo de Steller.
+func nueva_partida(p_personaje: String, p_nombre: String, rng: RandomNumberGenerator = null) -> void:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	reiniciar()
+	personaje = p_personaje
+	nombre_jugador = limpiar_nombre(p_nombre, p_personaje)
+	monedas = Balance.MONEDAS_INICIALES
+	mochila = {Objetos.POCION: Balance.POCIONES_INICIALES, Objetos.SUPERPOCION: 0}
+	var especies: Array[DinoEspecie] = []
+	for id: StringName in Catalogo.ids_especies():
+		especies.append(Catalogo.obtener_especie(id))
+	stats_especies = GeneradorStats.generar_todas(especies, rng)
+	var candidatos: Array[StringName] = CANDIDATOS_STELLER.duplicate()
+	for i: int in TAMANO_EQUIPO_STELLER:
+		equipo_steller.append(candidatos.pop_at(rng.randi_range(0, candidatos.size() - 1)))
+	partida_iniciada = true
+	monedas_cambiadas.emit(monedas)
+	mochila_cambiada.emit()
+
+
+## Deja el estado vacío (como al abrir el juego).
+func reiniciar() -> void:
+	personaje = PERSONAJE_HOMBRE
+	nombre_jugador = ""
+	monedas = 0
+	mochila = {}
+	equipo = []
+	stats_especies = {}
+	equipo_steller = []
+	banderas = {}
+	escena_actual = ""
+	posicion_jugador = Vector2i.ZERO
+	direccion_jugador = Vector2i.DOWN
+	partida_iniciada = false
+
+
+static func limpiar_nombre(texto: String, p_personaje: String) -> String:
+	var limpio: String = texto.strip_edges().left(LARGO_MAX_NOMBRE)
+	return limpio if not limpio.is_empty() else NOMBRE_POR_DEFECTO.get(p_personaje, "Kum")
+
+
+# --- Dinos ---
+
+## Crea un dino de una especie con las stats generadas en esta partida (PS y PA al máximo).
+func crear_dino(id_especie: StringName) -> DinoInstancia:
+	var especie: DinoEspecie = Catalogo.obtener_especie(id_especie)
+	if especie == null or not stats_especies.has(String(id_especie)):
+		push_error("EstadoJuego: no se puede crear el dino '%s'" % id_especie)
+		return null
+	var stats: Dictionary[String, int] = {}
+	for stat: String in DinoEspecie.STATS:
+		stats[stat] = int(stats_especies[String(id_especie)][stat])
+	return DinoInstancia.crear(especie, stats)
+
+
+func dar_dino_inicial(id_especie: StringName) -> void:
+	var dino: DinoInstancia = crear_dino(id_especie)
+	if dino != null:
+		equipo = [dino]
+
+
+func dino_principal() -> DinoInstancia:
+	return equipo[0] if not equipo.is_empty() else null
+
+
+func crear_equipo_steller() -> Array[DinoInstancia]:
+	var lista: Array[DinoInstancia] = []
+	for id: StringName in equipo_steller:
+		lista.append(crear_dino(id))
+	return lista
+
+
+## Restaura PS, PA y estados de todo el equipo (Josefina y derrota).
+func curar_equipo() -> void:
+	for dino: DinoInstancia in equipo:
+		dino.curar_todo()
+
+
+# --- Monedas y mochila ---
+
+func sumar_monedas(cantidad: int) -> void:
+	monedas = maxi(0, monedas + cantidad)
+	monedas_cambiadas.emit(monedas)
+
+
+## Resta monedas sin bajar de 0 (GDD 11.1).
+func restar_monedas(cantidad: int) -> void:
+	sumar_monedas(-cantidad)
+
+
+func puede_pagar(precio: int) -> bool:
+	return monedas >= precio
+
+
+func cantidad_objeto(id: StringName) -> int:
+	return mochila.get(id, 0)
+
+
+func agregar_objeto(id: StringName, cantidad: int = 1) -> void:
+	mochila[id] = cantidad_objeto(id) + cantidad
+	mochila_cambiada.emit()
+
+
+## Quita una unidad. Devuelve false si no había.
+func quitar_objeto(id: StringName) -> bool:
+	if cantidad_objeto(id) <= 0:
+		return false
+	mochila[id] = cantidad_objeto(id) - 1
+	mochila_cambiada.emit()
+	return true
+
+
+## Compra objetos si hay monedas suficientes. Devuelve true si se compró.
+func comprar(id: StringName, precio: int) -> bool:
+	if not puede_pagar(precio):
+		return false
+	restar_monedas(precio)
+	agregar_objeto(id)
+	return true
+
+
+# --- Banderas ---
+
+func bandera(nombre: StringName) -> bool:
+	return banderas.get(nombre, false)
+
+
+func poner_bandera(nombre: StringName, valor: bool = true) -> void:
+	banderas[nombre] = valor
+
+
+# --- Guardado ---
+
+func existe_partida() -> bool:
+	return FileAccess.file_exists(ruta_guardado)
+
+
+func a_diccionario() -> Dictionary:
+	var equipo_datos: Array = []
+	for dino: DinoInstancia in equipo:
+		equipo_datos.append(dino.a_diccionario())
+	var mochila_datos: Dictionary = {}
+	for id: StringName in mochila:
+		mochila_datos[String(id)] = mochila[id]
+	var banderas_datos: Dictionary = {}
+	for nombre: StringName in banderas:
+		banderas_datos[String(nombre)] = banderas[nombre]
+	return {
+		"version": VERSION_GUARDADO,
+		"personaje": personaje,
+		"nombre_jugador": nombre_jugador,
+		"monedas": monedas,
+		"mochila": mochila_datos,
+		"equipo": equipo_datos,
+		"stats_especies": stats_especies.duplicate(true),
+		"equipo_steller": equipo_steller.map(func(id: StringName) -> String: return String(id)),
+		"banderas": banderas_datos,
+		"escena_actual": escena_actual,
+		"posicion_jugador": [posicion_jugador.x, posicion_jugador.y],
+		"direccion_jugador": [direccion_jugador.x, direccion_jugador.y],
+	}
+
+
+func guardar() -> Error:
+	var archivo: FileAccess = FileAccess.open(ruta_guardado, FileAccess.WRITE)
+	if archivo == null:
+		var err: Error = FileAccess.get_open_error()
+		push_error("EstadoJuego: no se pudo guardar en %s (%s)" % [ruta_guardado, error_string(err)])
+		return err
+	archivo.store_string(JSON.stringify(a_diccionario(), "\t"))
+	archivo.close()
+	return OK
+
+
+## Carga la partida. Devuelve false (sin cambiar el estado) si no existe o está dañada.
+func cargar() -> bool:
+	if not existe_partida():
+		return false
+	var texto: String = FileAccess.get_file_as_string(ruta_guardado)
+	var json: JSON = JSON.new()
+	var datos: Variant = json.data if json.parse(texto) == OK else null
+	if not datos is Dictionary:
+		push_warning("EstadoJuego: el guardado está dañado (%s)" % ruta_guardado)
+		return false
+	return desde_diccionario(datos)
+
+
+func desde_diccionario(datos: Dictionary) -> bool:
+	if int(datos.get("version", 0)) != VERSION_GUARDADO:
+		push_warning("EstadoJuego: versión de guardado no compatible")
+		return false
+	var stats_leidas: Dictionary = {}
+	var stats_origen: Dictionary = datos.get("stats_especies", {})
+	for id: String in stats_origen:
+		var stats_especie: Dictionary = {}
+		for stat: String in DinoEspecie.STATS:
+			stats_especie[stat] = int(stats_origen[id].get(stat, 0))
+		stats_leidas[id] = stats_especie
+	var equipo_leido: Array[DinoInstancia] = []
+	for datos_dino: Dictionary in datos.get("equipo", []):
+		var id_especie: StringName = StringName(datos_dino.get("especie", ""))
+		if not Catalogo.existe_especie(id_especie):
+			push_warning("EstadoJuego: especie desconocida en el guardado")
+			return false
+		var dino: DinoInstancia = DinoInstancia.desde_diccionario(datos_dino, Catalogo.obtener_especie(id_especie))
+		if dino == null:
+			push_warning("EstadoJuego: dino dañado en el guardado")
+			return false
+		equipo_leido.append(dino)
+
+	reiniciar()
+	personaje = datos.get("personaje", PERSONAJE_HOMBRE)
+	nombre_jugador = datos.get("nombre_jugador", "")
+	monedas = int(datos.get("monedas", 0))
+	for id: String in datos.get("mochila", {}):
+		mochila[StringName(id)] = int(datos["mochila"][id])
+	equipo = equipo_leido
+	stats_especies = stats_leidas
+	for id: String in datos.get("equipo_steller", []):
+		equipo_steller.append(StringName(id))
+	for nombre: String in datos.get("banderas", {}):
+		banderas[StringName(nombre)] = bool(datos["banderas"][nombre])
+	escena_actual = datos.get("escena_actual", "")
+	var pos: Array = datos.get("posicion_jugador", [0, 0])
+	posicion_jugador = Vector2i(int(pos[0]), int(pos[1]))
+	var dir: Array = datos.get("direccion_jugador", [0, 1])
+	direccion_jugador = Vector2i(int(dir[0]), int(dir[1]))
+	partida_iniciada = true
+	monedas_cambiadas.emit(monedas)
+	mochila_cambiada.emit()
+	return true
