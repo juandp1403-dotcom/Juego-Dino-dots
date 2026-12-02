@@ -11,7 +11,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 
 ## Estado actual
-- Último hito completado: **4 · Motor de combate** ✅
+- Último hito completado: **5 · Pantalla de combate** ✅ (pausa para que el autor lo pruebe)
 
 | Hito | Estado |
 |---|---|
@@ -20,7 +20,8 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 | 2 · Generador de stats | ✅ (`tests/prueba_generador_stats.gd`) |
 | 3 · Estado y guardado | ✅ (`tests/prueba_guardado.gd`) |
 | 4 · Motor de combate | ✅ (`tests/prueba_tabla_tipos.gd`, `tests/prueba_combate.gd`) |
-| 5–11 | pendientes |
+| 5 · Pantalla de combate | ✅ (`tests/prueba_pantalla_combate.gd`; manual: F6 en `tests/escenas/prueba_pantalla_combate.tscn`) |
+| 6–11 | pendientes |
 
 ## Configuración del proyecto
 - GL Compatibility, viewport de 240×160, ventana de 960×640, stretch `viewport`, aspecto `keep`, escala `integer`, filtro Nearest y ajuste de 2D al píxel.
@@ -48,7 +49,18 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `motor_combate.gd` (`MotorCombate`, RefCounted): `MotorCombate.new(dino_jugador, rivales, opciones, rng)`, con las opciones `puede_huir`, `mensaje_no_huir`, `modo_ia` y `nombre_entrenador`. Después `iniciar()` y `elegir_accion({"tipo":"movimiento","indice":i} | {"tipo":"objeto","id":&"pocion"} | {"tipo":"huir"})`. Corrige la acción solo si toca recargar o usar Forcejeo. Señales: `mensaje`, `ps_cambiado`, `golpe_recibido`, `movimiento_usado`, `estado_cambiado`, `etapa_cambiada`, `dino_debilitado`, `rival_enviado`, `objeto_usado` y `combate_terminado(Resultado)`. Consultas: `movimientos_disponibles()`, `movimiento_seleccionable()`, `debe_usar_forcejeo()`, `jugador_debe_recargar()`, `puede_usar_objeto()` y `ha_terminado()`.
 - OJO: si una lambda conectada a una señal del motor captura el propio motor, se forma un ciclo de referencias y se pierde memoria.
 
+## Interfaz (scripts/ui/)
+- `caja_texto.gd` (`CajaTexto`, Panel): `await mostrar(texto, ancho, auto)` escribe letra por letra en páginas de 2 líneas, `fijar(texto)` lo muestra sin esperar y `limpiar()` lo borra.
+- `menu_opciones.gd` (`MenuOpciones`, Control): `configurar(opciones, columnas, habilitadas)` y `await elegir()`, que devuelve el índice o −1. Ignora la entrada en el cuadro en que se activa, para que el `aceptar` que cerró un texto no elija nada.
+- `barra_ps.gd` (`BarraPS`): `fijar()` y `await animar_a()`. Emite la señal `valor_mostrado`.
+- La entrada se lee con `Input.is_action_just_pressed` dentro de corrutinas y de `_process`.
+- `scenes/combate/pantalla_combate.tscn` (`PantallaCombate`, CanvasLayer): `await pantalla.combatir(dino, rivales, opciones)` devuelve `MotorCombate.Resultado`. Opciones extra: `mensajes_primer_turno`, `premios_victoria` (String, `{"monedas":n}` o `{"objeto":id}`) y `monedas_derrota`. Descuenta los objetos de `EstadoJuego` al usarlos.
+- `scripts/combate/sprite_dino.gd` (`SpriteDino`): usa `sprite_frente`/`sprite_espalda` si existen; si no, dibuja la caja de color.
+
 ## Pruebas
+- Pruebas de interfaz: simula teclas con `Input.parse_input_event(InputEventAction)`, NO con `Input.action_press()`, porque desde una corrutina la pulsación puede no verse. No pongas tipos de clases que usan autoloads (p. ej. `PantallaCombate`) en scripts `-s`: usa `Node`.
+- En Windows, `timeout` de Git Bash no mata el Godot hijo. Las pruebas largas deben limitarse a sí mismas (MAX_SEGUNDOS).
+- Capturas de combate: `godot_console --path . -s res://tests/herramientas/captura_combate.gd -- <carpeta>`.
 - Todas: `bash tests/ejecutar_pruebas.sh [filtro]` (importa y ejecuta `tests/prueba_*.gd`; falla si hay errores o advertencias).
 - En los scripts `-s`, los autoloads NO existen como identificadores globales al compilar: usa `autoload("Nombre")` de `PruebaBase`.
 - `tests/prueba_base.gd` (`PruebaBase`): base con `comprobar()`. Sale con código 1 si algo falla.
@@ -57,6 +69,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `tests/prueba_guardado.gd`: guardar, instancia nueva, cargar y comparar; monedas ≥ 0; guardado dañado.
 - `tests/prueba_tabla_tipos.gd`: tabla 9.1, estadísticas por tipo (9.2) y etapas.
 - `tests/prueba_combate.gd`: fórmula, golpe único, quemadura, retroceso, recarga, no consecutivo, robo de vida, multigolpe, Forcejeo, golpe propio de Cuello hoja, huir, objetos, etapas, cambio de rival, curación y 100 combates simulados.
+- `tests/prueba_pantalla_combate.gd`: 3 combates completos en la interfaz con teclas al azar (tutorial, líder y normal); comprueba premios, castigos y objetos.
 
 ## Escenas principales
 - `scenes/arranque.tscn`: escena principal provisional: título, prueba en vivo de las 7 acciones y un bloque que se mueve por casillas.

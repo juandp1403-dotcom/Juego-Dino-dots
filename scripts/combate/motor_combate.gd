@@ -231,8 +231,8 @@ func _usar_objeto(id: StringName) -> void:
 func _usar_movimiento(usuario: Luchador, objetivo: Luchador, mov: Movimiento, indice: int) -> void:
 	if indice >= 0 and mov.pa_max > 0:
 		usuario.dino.pa_actuales[indice] = maxi(0, usuario.dino.pa_actuales[indice] - 1)
-	movimiento_usado.emit(usuario.lado, mov)
 	mensaje.emit("¡%s usó %s!" % [usuario.etiqueta, mov.nombre.to_upper()])
+	movimiento_usado.emit(usuario.lado, mov)
 	if mov.tiene_efecto(Movimiento.EFECTO_NO_CONSECUTIVO):
 		usuario.no_consecutivo_este_turno = mov.id
 	if mov.tiene_efecto(Movimiento.EFECTO_RECARGA):
@@ -383,8 +383,8 @@ func _aplicar_golpe(objetivo: Luchador, dano: int) -> int:
 		aguanto = true
 	dano = mini(dano, ps_antes)
 	objetivo.dino.ps_actual = ps_antes - dano
-	ps_cambiado.emit(objetivo.lado, objetivo.dino.ps_actual, objetivo.dino.ps_max())
 	golpe_recibido.emit(objetivo.lado, dano, ps_antes, objetivo.dino.ps_actual, objetivo.dino.ps_max())
+	ps_cambiado.emit(objetivo.lado, objetivo.dino.ps_actual, objetivo.dino.ps_max())
 	if aguanto:
 		mensaje.emit("¡%s aguantó el golpe!" % objetivo.etiqueta)
 	return dano

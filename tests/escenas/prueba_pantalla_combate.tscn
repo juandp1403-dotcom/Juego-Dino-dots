@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/escenas/prueba_pantalla_combate.gd" id="1_prueba"]
+[ext_resource type="Script" path="res://scripts/ui/menu_opciones.gd" id="2_menu"]
+
+[node name="PruebaPantallaCombate" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_prueba")
+
+[node name="Fondo" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 160.0
+color = Color(0.901961, 0.784314, 0.541176, 1)
+
+[node name="Titulo" type="Label" parent="."]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 232.0
+offset_bottom = 17.0
+text = "Prueba de combate (Hito 5)"
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 20.0
+offset_right = 236.0
+offset_bottom = 106.0
+
+[node name="Menu" type="Control" parent="Panel"]
+anchors_preset = 0
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 226.0
+offset_bottom = 82.0
+script = ExtResource("2_menu")
+ancho_columna = 210.0
+
+[node name="Info" type="Label" parent="."]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 110.0
+offset_right = 232.0
+offset_bottom = 136.0
+autowrap_mode = 2
+
+[node name="Estado" type="Label" parent="."]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 140.0
+offset_right = 232.0
+offset_bottom = 153.0

@@ -609,6 +609,11 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 4 | **IA suave:** el "movimiento más débil" es el movimiento de daño con menor daño esperado. **IA de líder:** el daño esperado multiplica por los golpes promedio en el multigolpe (4.5). Ninguna IA elige movimientos de estado con todas sus etapas en ±2, ni curación con los PS llenos. |
 | 4 | En los mensajes, el dino rival se nombra "TRICE rival". Los objetos no se pueden usar con los PS al máximo. El motor no toca la mochila: emite `objeto_usado` y la pantalla descuenta el objeto. |
 | 4 | Balance comprobado con `FACTOR_DANO = 0.4`: en 100 combates simulados, un 1 contra 1 dura de media 5.5 turnos (mediana 5), dentro del objetivo de 4 a 7. |
+| 5 | La pantalla de combate es una capa (`CanvasLayer`, capa 10) que se abre encima del nivel. Así el nivel conserva su estado (por ejemplo, la posición de Steller). |
+| 5 | Los premios y castigos los aplica la pantalla de combate según sus opciones: victoria +25 por defecto; Steller con sus textos, la Superpoción y +100 en lugar de 25; derrota −10 (nunca baja de 0). |
+| 5 | En el combate tutorial, perder **no quita monedas** (`monedas_derrota = 0`): el dino se cura y el combate se repite (GDD 7.1). |
+| 5 | Mensajes de la interfaz: "¡No puedes usar X dos turnos seguidos!", "¡No quedan PA para este movimiento!", "No tendrá ningún efecto." (objeto con los PS llenos) y "Perdiste N monedas…". |
+| 5 | Interfaz provisional: cada dino es una caja de su `color_principal` con su nombre. El rival muestra un "ojo"; el del jugador está de espaldas. Las barras de PS son verde, amarilla o roja. La etiqueta "QUE" en rojo indica quemadura. |
 
 ---
 
