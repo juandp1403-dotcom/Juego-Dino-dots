@@ -1,0 +1,600 @@
+# GDD — Dino-dots
+
+> **Documento de diseño del juego (Game Design Document).** Es un documento vivo.
+> Ubicación: `Juego Dino-dots/docs/GDD.md` (en Godot: `res://docs/GDD.md`).
+> Fuentes: `docs/referencias/Diseños_Juego_Dino.docx` y `docs/referencias/Historia_del_Juego_2D.docx`.
+> Método: guía juegos.artnati.org (GDD + corte vertical + micro-hitos).
+> Referencia de funcionamiento: **Pokémon Rojo Fuego (GBA)**. Se toma como referencia de mecánicas y estilo, pero **no se usan nombres, sprites, música ni recursos de Pokémon**.
+
+**Leyenda**
+- ✅ **Definido:** viene de los documentos del autor.
+- 🟡 **Propuesta:** decisión técnica para que el juego funcione. El autor puede cambiarla.
+- 🔴 **[PENDIENTE]:** falta definirlo.
+
+---
+
+## 0. Instrucciones para la IA que trabaje en este proyecto
+
+1. Lee este GDD completo antes de escribir código. Si hay conflicto, **este GDD manda** sobre cualquier suposición basada en Pokémon.
+2. Trabaja **un micro-hito por conversación** (sección 14) y no avances al siguiente hasta que el criterio de aceptación se cumpla.
+3. No agregues nada de la sección 13 (fuera de alcance).
+4. Los nombres de nodos, escenas, scripts y variables van **en español y en snake_case** (`jugador.gd`, `estado_juego.gd`). Las clases van en PascalCase (`DinoEspecie`).
+5. Los datos (dinos y movimientos) **no se escriben dentro del código**: van en recursos `.tres` dentro de `res://data/`.
+6. Primero se construye con **cajas grises (greybox)** y el arte se agrega después.
+7. Si algo marcado 🔴 bloquea el trabajo, usa la propuesta 🟡 más cercana y anótalo en la sección 15.
+
+---
+
+## 1. Ficha rápida
+
+| Campo | Valor |
+|---|---|
+| Título | **Dino-dots** ✅ |
+| Género | RPG por turnos con criaturas (estilo Pokémon Rojo Fuego) ✅ |
+| Motor | Godot 4.x estable, renderizador **GL Compatibility** 🟡 |
+| Lenguaje | GDScript 🟡 |
+| Vista | 2D, desde arriba, con movimiento por cuadrícula ✅ |
+| Plataforma | PC con Windows 🟡 |
+| Jugadores | 1, sin conexión |
+| Contenido de esta versión | Cinemática + **Nivel 0** (Prado inicial) + **Nivel 1** (Tribu Guanaco) ✅ |
+| Contenido futuro | Nivel 2 y Nivel 3, los diseñará el autor 🔴 |
+
+**Pitch:** En una prehistoria alternativa, los neandertales aprendieron a usar a los dinosaurios y a la megafauna, que dominan los elementos. Un joven neandertal encuentra a su primer compañero junto a un viajero caído y comienza su camino retando a los líderes de las tribus.
+
+---
+
+## 2. Historia ✅
+
+**Premisa:** por azares de la vida, los homínidos evolucionaron millones de años antes de tiempo y llegaron a convivir con los dinosaurios y la megafauna del Cenozoico. Descubrieron que los dinosaurios usaban los elementos naturales y aprendieron a aprovecharlos. Ahora cada quien tiene su propio monstruo para luchar y defenderse en un mundo cambiante.
+
+### 2.1 Cinemática inicial
+Se compone de imágenes con subtítulos. El jugador puede saltarla con `aceptar` mantenido o con `menu`.
+
+| # | Tipo | Imagen / animación | Subtítulo (texto del autor) |
+|---|---|---|---|
+| 1 | Imagen | Mundo de dinosaurios | "Érase una vez, en una época muy antigua, cuando por azares de la vida los homínidos evolucionaron millones de años antes…" |
+| 2 | Imagen | Neandertales en un paisaje cenozoico | (continúa la misma frase) |
+| 3 | Imagen | Un neandertal observa a dos dinosaurios pelear | "Estos seres razonantes encontraron que los dinosaurios se valían de los elementos naturales…" |
+| 4 | Imagen | Neandertales capturando dinosaurios | "…y los usaron a su conveniencia." |
+| 5 | **Animación 2D corta** | Mundo con volcanes y paisaje cenozoico | "Ahora todos tienen su propio monstruo para luchar y defenderse en este mundo cambiante." |
+
+🟡 La escena 5 se hace en Godot con capas en paralaje, un `AnimationPlayer` y humo o lava con partículas 2D, **no con un archivo de video**. Duración aproximada: 8–12 s.
+
+---
+
+## 3. Flujo del juego
+
+```
+Pantalla de título ─┬─ Nueva partida → Cinemática → Elegir personaje (Hombre/Mujer) → Nivel 0
+                    └─ Continuar → carga user://save.json → escena guardada
+
+Nivel 0 (Prado) → evento de la bolsa → elegir dino inicial → combate tutorial
+               → subtítulo "hacia arriba…" → salida norte
+Nivel 1 (Tribu Guanaco) → tienda (Arthur), curación (Josefina), líder (Steller)
+               → al ganar, Steller se aparta → salida norte → "Próximamente" (Nivel 2) 🔴
+```
+
+- 🟡 **Elegir personaje:** se muestran los dos sprites, Hombre y Mujer. **[PENDIENTE]** ¿El jugador escribe su nombre? Propuesta: sí, máximo 8 caracteres, con un nombre por defecto.
+- 🟡 **Cambio de escena:** al pisar una casilla de salida hay un fundido a negro (0.3 s) y se carga el siguiente nivel.
+
+---
+
+## 4. Personajes ✅
+
+> 🟡 **Nota de arte:** el autor da como referencia a los personajes de *Los Picapiedra*. Se usará **solo como inspiración de estilo** (caricatura prehistórica y ropa de piel) con **diseños propios**. No se copiarán esos personajes, para poder publicar el juego sin problemas.
+
+### 4.1 Jugador (se elige al inicio)
+| Opción | Descripción |
+|---|---|
+| **Hombre** | Neandertal joven, sin barba, con ropa de piel corta de un solo hombro. |
+| **Mujer** | Neandertal joven, con cabello castaño y vestido corto de piel. |
+
+### 4.2 NPC
+| Nombre | Oficio | Ubicación | Aspecto |
+|---|---|---|---|
+| **Arthur** | Alquimista (tienda) | Nivel 1 | Neandertal anciano, calvo, con barba blanca y larga. Lleva un bastón con un pequeño cráneo de tricerátops en la punta y ropa de pieles. |
+| **Josefina** | Curandera | Nivel 1 | Mujer de mediana edad, rubia y de piel clara. Usa un vestido blanco con manchas marrones, como el patrón de una jirafa. |
+| **Steller** | Líder de la tribu Guanaco (tipo Planta) | Nivel 1, parte superior del mapa | Neandertal adulto. Usa como casco el cráneo de un dinosaurio carnívoro y viste pieles de animal. |
+
+---
+
+## 5. Controles (acciones de entrada en Godot)
+
+| Acción | Teclado | Mando | Uso |
+|---|---|---|---|
+| `mover_arriba` / `mover_abajo` / `mover_izquierda` / `mover_derecha` | Flechas / WASD | Cruceta | Moverse y navegar menús |
+| `aceptar` (A) | Z / Espacio / Enter | A | Hablar, revisar, confirmar, avanzar texto |
+| `cancelar` (B) | X / Retroceso | B | Volver en menús, acelerar texto |
+| `menu` (Start) | Esc / Tab | Start | Abrir el menú de pausa |
+
+---
+
+## 6. Vista, cámara y estilo visual
+
+| Aspecto | Decisión |
+|---|---|
+| Resolución base | **240×160** (como GBA) ✅ |
+| Ventana | 960×640 (×4). `stretch mode = viewport`, `scale mode = integer`, filtro de texturas **Nearest** 🟡 |
+| Cuadrícula | Casillas de **16×16 px** 🟡 |
+| Personajes en el mapa | Sprites de 16×32 px, 4 direcciones y 3 cuadros por dirección 🟡 |
+| Dinos en combate | Sprites de 64×64 px: **frente** (rival) y **espalda** (jugador) 🟡 |
+| Cámara | `Camera2D` que sigue al jugador, con límites ajustados al mapa |
+| Paleta | **Ocre y tierra**, para dar sensación de época antigua ✅ |
+
+**Paleta base 🟡** (los dinos pueden salirse de ella con sus colores propios para destacar):
+
+| Uso | Color |
+|---|---|
+| Arena / camino | `#D9B26F` |
+| Tierra oscura | `#8A5A2B` |
+| Pasto | `#8C8A3E` |
+| Vegetación en sombra | `#4A5226` |
+| Hueso / roca clara | `#E8D9B5` |
+| Cielo | `#E6C88A` |
+| Agua turbia | `#5E7F78` |
+| Contorno / texto | `#2B1D12` |
+
+### 6.1 Pantalla de combate (como Rojo Fuego)
+```
+┌──────────────────────────────────────┐
+│ [Nombre rival  Nv5]                  │
+│ [PS ████████░░]        (dino rival)  │
+│                                      │
+│ (tu dino, espalda)  [Tu dino   Nv5]  │
+│                     [PS ████░ 34/62] │
+├──────────────────────────────────────┤
+│ ¿Qué hará T-REY?    │ ▶LUCHAR        │
+│                     │  MOCHILA  HUIR │
+└──────────────────────────────────────┘
+```
+- La barra de PS cambia de color: verde > 50 %, amarillo > 20 %, rojo ≤ 20 %.
+- El texto aparece letra por letra. Con `aceptar` se avanza.
+- En el submenú **LUCHAR** se ven los 4 movimientos con su **PA actual / PA máx.** y su tipo.
+
+---
+
+## 7. Niveles
+
+### 7.1 Nivel 0 — Prado inicial ✅
+**Bioma:** prado abierto con algunos árboles, huesos y huevos rotos.
+
+1. **Zona segura:** el jugador aparece en el sur del prado.
+2. **Evento:** a pocos pasos hay un **esqueleto humano con una bolsa**. Al revisarla con `aceptar` aparece el texto, y salen **Trice, T-Rey y Mozza**.
+3. **Elección del inicial:** se muestran los 3 dinos con su tipo. El jugador elige uno y confirma ("¿Eliges a T-REY?"). **No se puede cambiar la elección.**
+4. **Combate tutorial:** el rival es el inicial **débil contra el que se eligió**:
+
+| Si eliges… | Te enfrentas a… |
+|---|---|
+| T-Rey (Fuego) | Trice (Planta) |
+| Mozza (Agua) | T-Rey (Fuego) |
+| Trice (Planta) | Mozza (Agua) |
+
+   Durante el combate, los cuadros de texto explican:
+   - Los tipos y sus fortalezas y debilidades (tabla de la sección 9).
+   - Las 3 acciones: **Luchar** (ver los 4 ataques), **Mochila** (pociones; empiezas con 5) y **Huir**.
+5. **Final:** subtítulo: *"Hacia arriba encontrarás un mundo lleno de aventuras y nuevas peleas."* Se abre la salida del norte.
+
+- 🟡 En este combate **Huir está bloqueado** ("¡Ahora no puedes huir!"), para que el tutorial no se salte.
+- 🟡 Si el jugador pierde el tutorial, su dino se cura y el combate se repite.
+- 🟡 El rival del tutorial usa una IA "suave" (sección 10.7).
+
+### 7.2 Nivel 1 — Tribu Guanaco ✅
+**Bioma:** prado con árboles y esqueletos de dinosaurio. Funciona como una aldea pequeña.
+
+| Elemento | Posición | Comportamiento |
+|---|---|---|
+| Entrada | Sur | Viene del Nivel 0 |
+| **Arthur** (Alquimista) | Centro-izquierda 🟡 | Saluda y ofrece: **Comprar** → Poción (cura 20 PS) por **50 monedas** / **Salir** |
+| **Josefina** (Curandera) | Centro-derecha 🟡 | Saluda y ofrece: **Curar** (restaura PS, PA y estados de todo el equipo) / **Salir**. 🟡 Es gratis. |
+| **Steller** (Líder) | **Parte superior**, tapando la salida norte | Inicia el combate de líder |
+| Salida norte | Detrás de Steller | Lleva al Nivel 2 🔴 (por ahora, cartel de "Próximamente") |
+
+**Diálogo de Steller antes del combate ✅**
+> Soy Steller, líder de la tribu Guanaco. Me especializo en el tipo Planta.
+> ¿Qué dices, estás listo para probar tu fuerza? ¡¡Pues adelante!!
+
+**Equipo de Steller ✅:** **2 dinos de tipo Planta al azar** (sin repetir) entre Trice, Parasiphon, Brontopress y Estegostrius, a **nivel 5**, cada uno con sus 4 ataques. Se sortean al comenzar la partida y se guardan, así que cada jugador tiene una configuración distinta.
+
+**Si el jugador gana ✅**, todavía en la pantalla de combate:
+> ¡Wow, sí que eres fuerte! De seguro eres un líder nato.
+> ¡Jajajaja! He perdido, por eso te entrego esto: **Superpoción**.
+> Suerte en tu viaje, guerrero.
+
+- Recompensa: **+100 monedas** y **1 Superpoción** (cura 40 PS; solo la da este NPC).
+- Al cerrar el combate, Steller **camina una casilla a la izquierda** y libera la salida norte. Esto queda guardado.
+- 🟡 Las 100 monedas **reemplazan** las 25 de un combate normal (no se suman).
+- 🟡 Si el jugador habla con Steller después de vencerlo, dice: "Suerte en tu viaje, guerrero."
+
+**Si el jugador pierde:** se aplica la regla de derrota (sección 11.3) y puede curarse con Josefina y volver a intentarlo.
+
+---
+
+## 8. Dinosaurios ✅
+
+### 8.1 Estadísticas
+Cada dino tiene 6 estadísticas: **PS** (vida), **Ataque (Atq)**, **Defensa (Def)**, **Ataque Especial (AtqE)**, **Defensa Especial (DefE)** y **Velocidad (Vel)**.
+
+✅ Cada especie tiene un **total** fijo y un **perfil** (cuáles estadísticas son altas, normales o bajas). Los valores exactos son **aleatorios en cada partida**, respetando el perfil, y deben evitar que un dino caiga de un solo golpe.
+
+🟡 **Algoritmo de generación** (se ejecuta una vez por especie al iniciar una partida nueva y se guarda):
+1. Peso base por categoría: **Alta = 1.25**, **Normal = 1.00**, **Baja = 0.75**.
+2. Cada peso se multiplica por un azar entre **0.90 y 1.10**.
+3. `stat = round(total × peso / suma_de_pesos)`.
+4. Se ajusta el redondeo para que la suma dé **exactamente el total**. Ninguna estadística puede quedar por debajo de 20.
+5. Condición: una estadística "Alta" siempre debe ser mayor que cualquier "Normal" del mismo dino, y una "Normal" mayor que cualquier "Baja". Si no se cumple, se vuelve a sortear.
+
+🟡 **PS máximos en combate** = `PS (estadística) + 30`. Así un dino promedio queda con unos 80 PS, y una Poción (20) o una Superpoción (40) se sienten como en Rojo Fuego.
+
+🟡 **Nivel:** en esta versión todos los dinos están en **nivel 5** y no hay experiencia ni subida de nivel. El nivel se muestra en pantalla para dejar lista la base del sistema futuro 🔴.
+
+### 8.2 Tabla de especies
+
+| Dino | Tipo | Total | Altas | Normales | Bajas | Inicial |
+|---|---|---|---|---|---|---|
+| **T-Rey** | Fuego | 300 | AtqE, Vel, Atq | PS, Def | DefE | ✅ |
+| **Veloraz** | Fuego | 280 | AtqE, Vel | PS, Atq | DefE, Def | |
+| **Carnivex** | Fuego | 320 | AtqE, Atq | PS, Vel | DefE, Def | |
+| **Dracobeast** | Fuego | 360 | AtqE, PS, Atq | Def, Vel | DefE | |
+| **Mozza** | Agua | 300 | Atq, Def, Vel | PS, DefE | AtqE | ✅ |
+| **Ictiorey** | Agua | 320 | Atq, Def, DefE | PS, Vel | AtqE | |
+| **Dunkletipus** | Agua | 300 | Atq, Def, Vel | PS, DefE | AtqE | |
+| **Spirokraken** | Agua | 360 | Atq, Def, Vel | PS, DefE | AtqE | |
+| **Trice** | Planta | 300 | PS, Def, Vel | Atq, DefE | AtqE | ✅ |
+| **Parasiphon** | Planta | 320 | Atq, Def, Vel | PS | AtqE, DefE | |
+| **Brontopress** | Planta | 330 | Atq, Def, PS | AtqE, DefE | Vel | |
+| **Estegostrius** | Planta | 360 | Atq, Def, DefE | PS, Vel | AtqE | |
+| **Saberbeast** | Tierra | 360 | Atq, AtqE, Vel | PS, DefE | Def | |
+| **Mamuthus** | Tierra | 360 | Atq, Def, PS | AtqE, DefE | Vel | |
+
+> Identidad de cada tipo ✅: **Fuego** = carnívoros, "el hambre de las llamas". **Agua** = los más veloces, con buen ataque y buena defensa especial. **Planta** = tranquilos y versátiles entre aguantar y atacar. **Tierra** = rama aparte, representada por **mamíferos de la megafauna**.
+> 🔴 El tipo Tierra tiene solo 2 especies. La idea de "4 de cada tipo" está completa para Fuego, Agua y Planta.
+
+### 8.3 Movimientos de cada dino
+
+| Dino | Movimiento 1 | Movimiento 2 | Movimiento 3 | Movimiento 4 |
+|---|---|---|---|---|
+| T-Rey | Arañazo | Meneo | Bola de fuego | Explosión de almas |
+| Veloraz | Coletazo | Salto ágil | Mordisco pírico | Corte volcánico |
+| Carnivex | Garrazo | Meneo | Mordisco pírico | Embestida de calor |
+| Dracobeast | Garrazo | Grito dragón | Lanzallamas | Fragua viva |
+| Mozza | Mordisco | Chapoteo | Géiser | Agua control |
+| Ictiorey | Coletazo marino* | Chapoteo | Pulsochorro | Tsunami |
+| Dunkletipus | Mordisco | Meneo | Pulsochorro | Guillotina |
+| Spirokraken | Atadura | Octocontrol | Agua control | Géiser |
+| Trice | Embestida | Meneo | Fotosíntesis | Golpe otoñal |
+| Parasiphon | Coletazo | Salto ágil | Hojas vibrantes | Llamado aurora |
+| Brontopress | Meneo | Coletazo | Cuello hoja | Hojas vibrantes |
+| Estegostrius | Coletazo | Meneo | Placas vitales | Golpe otoñal |
+| Saberbeast | Garrazo | Salto ágil | Sables de historia | Mordida certera |
+| Mamuthus | Trompada | Meneo | Plancha terrestre | Carga pesada |
+
+\* En el documento, el "Coletazo" de Ictiorey tiene valores distintos al Coletazo normal (7 PA, potencia 60, 85 %). 🟡 Se separa como **Coletazo marino** para que cada movimiento tenga un solo conjunto de datos. 🔴 Confirmar el nombre.
+
+### 8.4 Diseño visual de cada dino ✅ (para el artista o la IA de arte)
+
+| Dino | Inspiración | Colores | Detalle clave |
+|---|---|---|---|
+| T-Rey | Tiranosaurio | Rojo, café, amarillo ocre | Bestia de fuego con **una llama en la punta de la cola** |
+| Veloraz | Velociraptor | Azul, amarillo, verde neón | Parece **fuego azul de soplete o estufa** |
+| Carnivex | Carnotauro (cuernos y brazos cortos) | Predomina el azul, con rojo y naranja | Feroz, con **llamas verde neón en las puntas de los cuernos** |
+| Dracobeast | Dragón | Negro dominante, **alas de fuego rojo**, ojos azules | Intimidante |
+| Mozza | Mosasaurio | Azul celeste principal, con azul rey y negro | — |
+| Ictiorey | Ictiotitán | Verde marino, azul y blanco | Como una ballena con cara de reptil |
+| Dunkletipus | Dunkleosteus | Colores del pez real (grises y plateados con tonos oscuros) | Placas óseas en la cabeza |
+| Spirokraken | Pulpo gigante | Morado principal con anillos negros | — |
+| Trice | Tricerátops | Verde, café, amarillo ocre | Pacífico pero peligroso |
+| Parasiphon | Parasaurolophus | Verde, azul, morado | — |
+| Brontopress | Brontosaurio | Verde oscuro dominante, azul oscuro, negro, café | Enorme como una montaña, fuerte e inamovible |
+| Estegostrius | Estegosaurio | Verde esmeralda brillante, con adornos naranja y amarillo | Gentil pero peligroso |
+| Saberbeast | Dientes de sable | Amarillo ocre, naranja, café | Felino amenazante y brutal |
+| Mamuthus | Mamut lanudo | Pelaje café rojizo, colmillos marfil | — |
+
+> 🟡 Los diseños deben ser **originales**. Las series de referencia (como la que se menciona para los colores de Parasiphon) se usan solo como inspiración de paleta.
+
+---
+
+## 9. Tipos ✅
+
+### 9.1 Tabla de efectividad (tipo del movimiento → tipo del dino que lo recibe)
+
+| Atacante ↓ / Defensor → | Fuego | Agua | Planta | Tierra |
+|---|---|---|---|---|
+| **Fuego** | ×1 | **×0.75** | **×1.5** | ×1 |
+| **Agua** | **×1.5** | ×1 | **×0.75** | ×1 |
+| **Planta** | **×0.75** | **×1.5** | ×1 | ×1 |
+| **Tierra** | ×1 | ×1 | ×1 | **×1.25** |
+| **Normal** 🟡 | ×1 | ×1 | ×1 | ×1 |
+
+Mensajes en combate 🟡: con ×1.5 o ×1.25 sale "¡Es muy eficaz!", y con ×0.75 sale "No es muy eficaz…".
+
+### 9.2 Con qué estadística pega cada tipo de movimiento ✅
+| Tipo del movimiento | Ataque efectivo (A) | Defensa usada (D) 🟡 |
+|---|---|---|
+| **Normal** 🟡 | Atq | Def |
+| **Fuego** (especiales) | AtqE | DefE |
+| **Agua** | Atq + 0.25 × Vel | Def |
+| **Planta** | Atq + 0.5 × PS | Def |
+| **Tierra** | (Atq + AtqE) / 2 | (Def + DefE) / 2 |
+
+> 🟡 **Ajuste de balance recomendado:** con la regla literal, Planta y Agua pegan más fuerte que Fuego solo por sumar estadísticas. Para compensarlo se divide entre la suma de los factores: Agua → `(Atq + 0.25·Vel) / 1.25`, Planta → `(Atq + 0.5·PS) / 1.5`. Queda activado por defecto en una constante (`NORMALIZAR_ATAQUES = true`) para poder comparar en las pruebas. 🔴 El autor decide.
+
+---
+
+## 10. Combate
+
+### 10.1 Acciones del turno ✅
+| Acción | Efecto |
+|---|---|
+| **Luchar** | Se elige uno de los 4 movimientos |
+| **Mochila** | Se usa una Poción o Superpoción sobre tu dino. **Gasta el turno** 🟡 |
+| **Huir** | Termina el combate sin recompensa ni castigo. ✅ Solo se puede en los **niveles 0, 1 y 2**. 🟡 **Nunca contra líderes** ni en el tutorial. |
+
+🟡 No existe la opción "Dinos" (cambiar de dino) porque en esta versión el jugador tiene **un solo dino** (sección 13).
+
+### 10.2 Orden del turno 🟡
+1. Ambos eligen su acción (la IA elige en secreto).
+2. Usar objetos y huir van primero.
+3. Después atacan en orden de **Velocidad** (con las etapas aplicadas). Si hay empate, se decide al azar.
+4. Al final del turno se aplica el daño por quemadura.
+5. Si un dino llega a 0 PS, queda **debilitado**. Si es del líder y le queda otro, lo envía ("¡Steller envía a BRONTOPRESS!").
+
+### 10.3 Fórmula de daño 🟡
+```
+base  = Potencia × (A / D) × 0.4
+daño  = base × efectividad_tipo × azar(0.85 – 1.00)
+daño  = max(1, round(daño))
+```
+- **Precisión:** si `randf() * 100 >= precisión` el ataque falla ("¡El ataque de X falló!"). Si no se indica, la precisión es **100 %**.
+- **Regla "no morir de un golpe"** 🟡 (por la indicación del autor): si un dino **con los PS al máximo** recibiría daño letal de un solo golpe, se queda con **1 PS**. Se controla con la constante `PROTECCION_GOLPE_UNICO = true`.
+- La constante `0.4` es la perilla principal de balance. El objetivo es que un combate 1 contra 1 parejo dure entre 4 y 7 turnos.
+
+### 10.4 Etapas de estadística ("sube/baja 1 punto") 🟡
+"Sube 1 punto" significa **+1 etapa** (como en Rojo Fuego), no +1 al número de la estadística.
+
+| Etapa | −3 | −2 | −1 | 0 | +1 | +2 | +3 |
+|---|---|---|---|---|---|---|---|
+| Multiplicador | ×0.40 | ×0.50 | ×0.67 | ×1 | ×1.5 | ×2 | ×2.5 |
+
+Rango de −6 a +6 (fórmula: `(2+n)/2` si sube y `2/(2−n)` si baja). Las etapas se reinician al terminar el combate o al cambiar de dino.
+
+### 10.5 Estados y efectos ✅/🟡
+| Efecto | Regla |
+|---|---|
+| **Quemadura** ✅ | Dura **3 turnos** y quita **3 PS** al final de cada turno. 🟡 Un dino no puede tener dos quemaduras al mismo tiempo, y los de tipo Fuego son inmunes. |
+| **Retroceso** 🟡 | El rival pierde su acción ese turno **solo si el atacante actuó primero**. |
+| **Recarga** ✅ | (Fragua viva) El usuario pierde su siguiente turno ("X necesita descansar"). |
+| **No consecutivo** ✅ | (Grito dragón, Octocontrol) No se puede elegir en el turno siguiente; en el menú aparece en gris. |
+| **Robo de vida** ✅ | Cura al usuario un % del daño causado. |
+| **Multigolpe** ✅ | De 3 a 6 golpes al azar; cada golpe calcula su propio daño. Al final sale "¡Golpeó N veces!". |
+| **Retroceso por fallo** ✅ | (Cuello hoja) Si falla, el usuario recibe el daño de un golpe de potencia 30 de tipo Normal contra sí mismo. |
+| **Sin PA** 🟡 | Si todos los movimientos tienen 0 PA, el dino usa **Forcejeo** (Normal, potencia 20; el usuario recibe 1/4 del daño causado). |
+
+### 10.6 Catálogo de movimientos ✅
+Categoría: **Daño**, **Estado** (sin daño) o **Curación**. Prob. = probabilidad del efecto secundario.
+
+| Movimiento | Tipo | Categoría | Potencia | PA | Precisión | Efecto |
+|---|---|---|---|---|---|---|
+| Arañazo | Normal | Daño | 10 | 15 | 100 | — |
+| Meneo | Normal | Estado | — | 10 | 100 | Def del rival −1 |
+| Bola de fuego | Fuego | Daño | 20 | 15 | 100 | 15 % quemar |
+| Explosión de almas | Fuego | Daño | 80 | 5 | 80 | — |
+| Coletazo | Normal | Daño | 10 | 15 | 100 | — |
+| Coletazo marino* | Normal | Daño | 60 | 7 | 85 | — |
+| Salto ágil | Normal | Estado | — | 10 | 100 | Vel del usuario +1 |
+| Mordisco pírico | Fuego | Daño | 30 | 12 | 100 | 10 % retroceso |
+| Corte volcánico | Fuego | Daño | 10 por golpe | 10 | 100 | De 3 a 6 golpes |
+| Garrazo | Normal | Daño | 30 | 10 | 80 | — |
+| Embestida de calor | Fuego | Daño | 65 | 7 | 100 | AtqE del usuario +1 |
+| Grito dragón | Normal 🟡 | Estado | — | 10 | 100 | Atq y AtqE del usuario +1; no consecutivo |
+| Lanzallamas | Fuego | Daño | 40 | 10 | 100 | 20 % quemar |
+| Fragua viva | Fuego | Daño | 90 | 3 | 75 | Recarga 1 turno |
+| Mordisco | Normal | Daño | 20 | 10 | 100 | — |
+| Chapoteo | Normal | Estado | — | 10 | 100 | Atq del rival −1 |
+| Géiser | Agua | Daño | 45 | 7 | 100 | 15 % quemar (agua hirviendo) ✅ |
+| Agua control | Agua | Daño | 35 | 15 | 100 | — |
+| Pulsochorro | Agua | Daño | 70 | 7 | 75 | — |
+| Tsunami | Agua 🟡 | Daño | 30 | 10 | 100 | — |
+| Guillotina | Agua | Daño | 80 | 5 | 60 | Si acierta: 🟡 30 % retroceso |
+| Atadura | Normal | Daño | 15 | 10 | 100 | 60 % Vel del rival −1 |
+| Octocontrol | Normal | Estado | — | 🟡 10 | 100 | Vel y Def del usuario +1; no consecutivo |
+| Embestida | Normal | Daño | 25 | 15 | 100 | — |
+| Fotosíntesis | Planta | Curación | 🟡 cura 40 PS | 10 | 85 | Cura al usuario (sin pasar del máximo) |
+| Golpe otoñal | Planta | Daño | 35 | 15 | 100 | — |
+| Hojas vibrantes | Planta | Daño | 40 | 15 | 100 | — |
+| Llamado aurora | Planta | Daño | 45 | 10 | 100 | 20 % Atq del usuario +1 |
+| Cuello hoja | Planta | Daño | 60 | 10 | 80 | Si falla, recibe 30 de potencia |
+| Placas vitales | Planta | Daño | 30 | 10 | 100 | Roba 40 % del daño |
+| Sables de historia | Tierra | Daño | 30 | 20 | 100 | Roba 20 % del daño |
+| Mordida certera | Tierra | Daño | 90 | 5 | 75 | Si acierta: roba 30 % y Atq del usuario +1 |
+| Trompada | Normal | Daño | 35 | 10 | 100 | — |
+| Plancha terrestre | Tierra | Daño | 45 | 10 | 100 | Vel del rival −1 |
+| Carga pesada | Tierra | Daño | 100 | 3 | 75 | Si acierta: Def del usuario +2 |
+| Forcejeo 🟡 | Normal | Daño | 20 | ∞ | 100 | Retroceso de 1/4 del daño (solo sin PA) |
+
+🟡 Interpretaciones (🔴 a confirmar): el tipo de **Tsunami** no estaba indicado, así que se asumió Agua. **Fotosíntesis** se interpretó como una curación de 40 PS. **Octocontrol** no tenía PA, así que se le puso 10. Para **Guillotina**, "puede hacerlo retroceder" se fijó en 30 %. Grito dragón se tomó como movimiento Normal de estado.
+
+### 10.7 IA del rival 🟡
+- **Rival del tutorial ("suave"):** 60 % de las veces elige su movimiento más débil y 40 % uno al azar. Nunca usa objetos.
+- **Líder:** 70 % elige el movimiento con **mayor daño esperado** (potencia × efectividad × precisión) y 30 % uno al azar entre los que tienen PA. No repite un movimiento de estado si ya tiene +2 en esa estadística. Sin objetos.
+
+### 10.8 Fin del combate
+- **Victoria:** "¡Ganaste!" y se entregan las monedas (sección 11).
+- **Derrota:** sección 11.3.
+- 🟡 Al salir del combate **se mantienen los PS y los PA**, y la **quemadura se cura** (para simplificar).
+
+---
+
+## 11. Economía y objetos ✅
+
+### 11.1 Monedas
+| Evento | Monedas |
+|---|---|
+| Inicio de partida | **150** |
+| Ganar un combate | **+25** |
+| Perder un combate | **−10** (🟡 nunca baja de 0) |
+| Vencer a Steller | **+100** (🟡 en lugar de las 25) |
+
+### 11.2 Objetos
+| Objeto | Efecto | Cómo se consigue |
+|---|---|---|
+| **Poción** | Cura 20 PS | Empiezas con **5**. Arthur las vende a **50 monedas** |
+| **Superpoción** | Cura 40 PS (el doble de la Poción) | Solo como premio de Steller (1 unidad) |
+
+🟡 Los objetos no se pueden usar con un dino debilitado (para eso está Josefina).
+
+### 11.3 Derrota 🟡
+Como en Rojo Fuego: pantalla en negro, se pierden 10 monedas y el equipo se cura.
+- En el **Nivel 1**, el jugador reaparece **junto a Josefina**.
+- En el **Nivel 0** (tutorial), el combate se repite (sección 7.1).
+
+---
+
+## 12. Sistemas técnicos (Godot) 🟡
+
+### 12.1 Autoloads (singletons)
+| Autoload | Responsabilidad |
+|---|---|
+| `EstadoJuego` | Personaje elegido, nombre, monedas, mochila, equipo (dino inicial con PS/PA actuales), estadísticas generadas de cada especie, equipo de Steller, banderas de progreso (`bolsa_abierta`, `tutorial_hecho`, `steller_vencido`) y escena actual. Guardar y cargar en `user://save.json`. |
+| `Catalogo` | Carga todos los `.tres` de `res://data/` y ofrece `obtener_especie(id)` y `obtener_movimiento(id)`. |
+| `Transicion` | Fundido a negro y cambio de escena. |
+| `Dialogo` | Caja de texto letra por letra y menús de opciones (Comprar/Salir, etc.). |
+
+### 12.2 Recursos de datos
+```gdscript
+# res://scripts/datos/movimiento.gd
+class_name Movimiento extends Resource
+@export var id: StringName
+@export var nombre: String
+@export_enum("Normal","Fuego","Agua","Planta","Tierra") var tipo: String
+@export_enum("Dano","Estado","Curacion") var categoria: String
+@export var potencia: int = 0
+@export var pa_max: int = 10
+@export var precision: int = 100
+@export var efectos: Array[Dictionary] = []
+# ej.: {"efecto":"quemar","prob":15}, {"efecto":"etapa","objetivo":"rival","stat":"def","cambio":-1}
+#      {"efecto":"robo_vida","porcentaje":40}, {"efecto":"multigolpe","min":3,"max":6}
+#      {"efecto":"recarga"}, {"efecto":"no_consecutivo"}, {"efecto":"retroceso_al_fallar","potencia":30}
+
+# res://scripts/datos/dino_especie.gd
+class_name DinoEspecie extends Resource
+@export var id: StringName
+@export var nombre: String
+@export_enum("Fuego","Agua","Planta","Tierra") var tipo: String
+@export var total_stats: int
+@export var perfil: Dictionary  # {"ps":"alta","atq":"normal",...}
+@export var movimientos: Array[Movimiento]
+@export var sprite_frente: Texture2D
+@export var sprite_espalda: Texture2D
+```
+
+### 12.3 Combate como máquina de estados
+`INTRO → ELEGIR_ACCION → ELEGIR_MOVIMIENTO / MOCHILA → RESOLVER_TURNO → FIN_DE_TURNO → (ELEGIR_ACCION | CAMBIO_RIVAL | VICTORIA | DERROTA | HUIDA)`
+
+La lógica (`motor_combate.gd`, sin nodos visuales) va **separada** de la interfaz (`pantalla_combate.tscn`). El motor emite señales (`mensaje`, `ps_cambiado`, `combate_terminado`) y la interfaz las muestra en orden. Así se puede probar la lógica sin la interfaz.
+
+### 12.4 Movimiento en el mapa
+- Movimiento por casillas con `Tween`, unos 0.2 s por casilla. No se puede cambiar de dirección a mitad de una casilla.
+- Para detectar colisiones, se revisa la casilla destino con un `RayCast2D` (o consultando el `TileMapLayer`) antes de moverse.
+- Interactuar: `aceptar` revisa la casilla que está al frente del jugador.
+
+### 12.5 Capas de colisión
+| # | Capa |
+|---|---|
+| 1 | Muros |
+| 2 | Jugador |
+| 3 | NPC |
+| 4 | Interactuables |
+| 5 | Salidas |
+
+### 12.6 Estructura de carpetas
+```
+Juego Dino-dots/                 ← raíz del proyecto (project.godot)
+├── docs/
+│   ├── GDD.md                   ← este archivo
+│   ├── PROJECT_CONTEXT.md       ← resumen corto para la IA (hito 0)
+│   └── referencias/
+│       ├── Diseños_Juego_Dino.docx
+│       └── Historia_del_Juego_2D.docx
+├── scenes/
+│   ├── entidades/   jugador.tscn, npc.tscn
+│   ├── niveles/     nivel_0_prado.tscn, nivel_1_guanaco.tscn
+│   ├── combate/     pantalla_combate.tscn
+│   ├── ui/          titulo.tscn, elegir_personaje.tscn, elegir_inicial.tscn, menu_pausa.tscn, caja_dialogo.tscn, tienda.tscn
+│   └── cinematicas/ intro.tscn
+├── scripts/
+│   ├── autoload/    estado_juego.gd, catalogo.gd, transicion.gd, dialogo.gd
+│   ├── datos/       movimiento.gd, dino_especie.gd, generador_stats.gd
+│   ├── combate/     motor_combate.gd, ia_rival.gd, tabla_tipos.gd
+│   └── (un .gd por escena)
+├── data/
+│   ├── especies/    t_rey.tres, mozza.tres, trice.tres, … (14)
+│   └── movimientos/ aranazo.tres, meneo.tres, … (36)
+├── assets/
+│   ├── sprites/  personajes/  dinos/  tiles/  ui/  cinematica/
+│   ├── audio/    musica/  efectos/
+│   └── fuentes/
+└── tests/           pruebas de tipos, daño y generación de stats
+```
+
+### 12.7 Menú de pausa (`menu`)
+**Dinos** (estadísticas y movimientos de tu dino) · **Mochila** · **Guardar** · **Salir al título**.
+
+---
+
+## 13. Fuera de alcance en esta versión
+- Niveles 2 y 3 (los trae el autor 🔴).
+- Captura de dinos, equipo de más de un dino y cambio de dino en combate 🔴.
+- Experiencia, subida de nivel y evolución 🔴.
+- Combates salvajes en hierba alta 🔴. **Nota:** sin ellos, en esta versión solo se ganan monedas con el tutorial y con Steller.
+- Multijugador, mundo abierto, mapas aleatorios, diálogos con ramas.
+
+---
+
+## 14. Micro-hitos (un commit de Git por hito)
+
+| Hito | Qué se construye | Criterio de aceptación |
+|---|---|---|
+| **0 · Proyecto** | `project.godot` en la carpeta raíz, GL Compatibility, 240×160 ×4, filtro Nearest, acciones de la sección 5, capas de la 12.5, carpetas, `.gitignore`, `git init`, `PROJECT_CONTEXT.md` | Abre con F5 una escena vacía a la resolución correcta |
+| **1 · Datos** | `movimiento.gd`, `dino_especie.gd`, los 36 movimientos y las 14 especies en `.tres`, y el autoload `Catalogo` | Una prueba imprime las 14 especies con sus 4 movimientos |
+| **2 · Generador de stats** | `generador_stats.gd` (sección 8.1) | 1000 generaciones: la suma siempre es exacta y el perfil siempre se respeta |
+| **3 · Estado global y guardado** | `EstadoJuego` y `save.json` | Guardar, cerrar y cargar mantiene monedas, stats y banderas |
+| **4 · Motor de combate (sin interfaz)** | `tabla_tipos.gd`, `motor_combate.gd`, efectos y etapas | Prueba por consola: 100 combates simulados terminan sin errores y ningún dino con PS completos cae de un golpe |
+| **5 · Pantalla de combate** | Interfaz estilo GBA, menús Luchar/Mochila/Huir, barras de PS y texto | Se juega un combate completo con teclado |
+| **6 · Jugador y mapa greybox** | Movimiento por casillas, cámara y Nivel 0 con cajas grises | Camina y choca sin quedar entre dos casillas |
+| **7 · Nivel 0 completo** | Bolsa, elección del inicial, combate tutorial y salida norte | Se juega de inicio a fin con los 3 iniciales |
+| **8 · Nivel 1 completo** | Arthur (tienda), Josefina (curar), Steller (líder, recompensa, se aparta) | Se puede comprar, curar, perder y volver a intentar, ganar y ver abierta la salida |
+| **9 · Título, cinemática y elegir personaje** | Pantalla de título, intro de 5 partes y Hombre/Mujer | Una partida nueva recorre todo el flujo de la sección 3 |
+| **10 · Arte y sonido** | Reemplazar las cajas grises por arte ocre, sprites de dinos, música y efectos | Todo el juego se ve con el estilo definido |
+| **11 · Exportar** | Build para Windows | El `.exe` corre en otra carpeta sin abrir Godot |
+
+---
+
+## 15. Decisiones pendientes 🔴
+
+- [ ] ¿El jugador escribe su nombre? (propuesta: sí, 8 caracteres)
+- [ ] Normalizar o no el ataque de Agua y Planta (sección 9.2).
+- [ ] Confirmar las interpretaciones de la sección 10.6 (Tsunami, Fotosíntesis, Octocontrol, Guillotina, Coletazo marino).
+- [ ] ¿La curación de Josefina es gratis?
+- [ ] ¿Las 100 monedas de Steller se suman a las 25 o las reemplazan?
+- [ ] ¿Huir en el tutorial? (propuesta: bloqueado)
+- [ ] Más especies de tipo Tierra (hoy hay 2).
+- [ ] Captura, equipo, experiencia y niveles.
+- [ ] ¿Hay combates salvajes? Sin ellos casi no hay forma de ganar monedas.
+- [ ] Niveles 2 y 3: bioma, líder y tipo.
+- [ ] Música y efectos de sonido (estilo).
+- [ ] Papel de la lanza del neandertal.
+
+### 15.1 Decisiones tomadas durante la implementación
+| Hito | Decisión |
+|---|---|
+| 0 | Se usa Godot 4.7.2 estable (la versión instalada). |
+| 0 | Los `.docx` se quedan en la raíz del proyecto (no se mueven a `docs/referencias/`), por indicación del autor. |
+| 0 | Los textos de diálogo se copian tal cual del `.docx` de historia, aunque el GDD los tenga con otra puntuación. |
+| 0 | La escena principal provisional es `scenes/arranque.tscn` hasta el Hito 9 (pantalla de título). |
+
+---
+
+## 16. Registro de cambios
+| Fecha | Cambio |
+|---|---|
+| 2026-12-02 | GDD v1 armado desde los documentos de diseño e historia del autor. |

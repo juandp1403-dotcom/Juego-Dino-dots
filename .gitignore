@@ -1,0 +1,19 @@
+# Godot 4
+.godot/
+.import/
+*.translation
+export.cfg
+export_credentials.cfg
+
+# Exportaciones
+build/
+exports/
+*.exe
+*.pck
+*.zip
+
+# Archivos temporales de Word / sistema
+~$*
+*.tmp
+Thumbs.db
+.DS_Store
