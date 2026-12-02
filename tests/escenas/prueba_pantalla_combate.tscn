@@ -24,35 +24,35 @@ offset_left = 8.0
 offset_top = 4.0
 offset_right = 232.0
 offset_bottom = 17.0
-text = "Prueba de combate (Hito 5)"
+text = "Combate de prueba · Z aceptar · X volver"
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 20.0
+offset_top = 18.0
 offset_right = 236.0
-offset_bottom = 106.0
+offset_bottom = 114.0
 
 [node name="Menu" type="Control" parent="Panel"]
 anchors_preset = 0
 offset_left = 6.0
 offset_top = 4.0
 offset_right = 226.0
-offset_bottom = 82.0
+offset_bottom = 92.0
 script = ExtResource("2_menu")
 ancho_columna = 210.0
 
 [node name="Info" type="Label" parent="."]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 110.0
+offset_top = 116.0
 offset_right = 232.0
-offset_bottom = 136.0
+offset_bottom = 142.0
 autowrap_mode = 2
 
 [node name="Estado" type="Label" parent="."]
 layout_mode = 0
 offset_left = 8.0
-offset_top = 140.0
+offset_top = 144.0
 offset_right = 232.0
-offset_bottom = 153.0
+offset_bottom = 157.0

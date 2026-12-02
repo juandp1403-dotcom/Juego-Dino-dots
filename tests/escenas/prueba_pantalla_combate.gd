@@ -10,7 +10,9 @@ const ESCENARIOS: PackedStringArray = [
 	"Líder Steller (2 de Planta)",
 	"Aleatorio 1 vs 1 (puedes huir)",
 	"Curar a tu dino",
+	"Volver al inicio",
 ]
+const ESCENA_INICIO: String = "res://scenes/arranque.tscn"
 
 @onready var menu: MenuOpciones = $Panel/Menu
 @onready var estado: Label = $Estado
@@ -50,6 +52,9 @@ func _bucle() -> void:
 				await _combate([EstadoJuego.crear_dino(id)] as Array[DinoInstancia], {"modo_ia": IaRival.MODO_LIDER})
 			5:
 				EstadoJuego.curar_equipo()
+			6:
+				get_tree().change_scene_to_file(ESCENA_INICIO)
+				return
 
 
 func _tutorial(inicial: StringName, rival: StringName) -> void:

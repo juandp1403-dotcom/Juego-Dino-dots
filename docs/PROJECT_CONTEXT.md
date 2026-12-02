@@ -72,7 +72,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `tests/prueba_pantalla_combate.gd`: 3 combates completos en la interfaz con teclas al azar (tutorial, líder y normal); comprueba premios, castigos y objetos.
 
 ## Escenas principales
-- `scenes/arranque.tscn`: escena principal provisional: título, prueba en vivo de las 7 acciones y un bloque que se mueve por casillas.
+- `scenes/arranque.tscn`: escena principal provisional (F5), hasta el título del Hito 9. Tiene una guía de teclas que se ilumina al pulsarlas y un menú: "Probar combate" (va a `tests/escenas/prueba_pantalla_combate.tscn`) y "Salir del juego". Cada hito jugable añade aquí su entrada.
 
 ## Interfaz
 - Fuente pixel original `assets/fuentes/dino_pixel.fnt` (11 px de alto, línea de 13 px). Se regenera con `python tests/herramientas/generar_fuente_pixel.py`.
