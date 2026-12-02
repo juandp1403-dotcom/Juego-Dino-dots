@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://byx1wk4cc2abp"
+path="res://.godot/imported/dino_pixel.fnt-1239541e7f51e930e48ee9b223e8194b.fontdata"
+
+[deps]
+
+source_file="res://assets/fuentes/dino_pixel.fnt"
+dest_files=["res://.godot/imported/dino_pixel.fnt-1239541e7f51e930e48ee9b223e8194b.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

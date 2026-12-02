@@ -591,6 +591,8 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 0 | Los `.docx` se quedan en la raíz del proyecto (no se mueven a `docs/referencias/`), por indicación del autor. |
 | 0 | Los textos de diálogo se copian tal cual del `.docx` de historia, aunque el GDD los tenga con otra puntuación. |
 | 0 | La escena principal provisional es `scenes/arranque.tscn` hasta el Hito 9 (pantalla de título). |
+| 0 | Fuente pixel **original** `DinoPixel` (5×7, con acentos, ñ, ¿¡, ▶▼) generada por `tests/herramientas/generar_fuente_pixel.py` en formato BMFont, para que el texto se lea a 240×160. Tema global: `res://assets/tema_dino.tres`. |
+| 0 | Con la ventana maximizada, la escala entera deja franjas negras a los lados: es el comportamiento esperado de `scale mode = integer`. |
 
 ---
 

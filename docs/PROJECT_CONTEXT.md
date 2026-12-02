@@ -27,7 +27,11 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 (ninguno todavía)
 
 ## Escenas principales
-- `scenes/arranque.tscn`: escena principal provisional (borde de 240×160 y cuadrícula de 16 px).
+- `scenes/arranque.tscn`: escena principal provisional: título, prueba en vivo de las 7 acciones y un bloque que se mueve por casillas.
+
+## Interfaz
+- Fuente pixel original `assets/fuentes/dino_pixel.fnt` (11 px de alto, línea de 13 px). Se regenera con `python tests/herramientas/generar_fuente_pixel.py`.
+- Tema global `assets/tema_dino.tres` (`gui/theme/custom`): fuente DinoPixel de 11 px y texto color `#2B1D12`.
 
 ## Decisiones
 Ver GDD sección 15 (subsección "Decisiones tomadas durante la implementación").
