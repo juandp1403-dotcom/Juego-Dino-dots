@@ -1,0 +1,389 @@
+extends PruebaBase
+## Hito 4: reglas del motor de combate (GDD 10) y 100 combates simulados.
+## Criterio: los 100 combates terminan sin errores y ningún dino con PS completos cae de un golpe.
+
+const COMBATES_SIMULADOS: int = 100
+const MAX_TURNOS: int = 300
+
+var catalogo: Node
+var rng: RandomNumberGenerator
+var mensajes: PackedStringArray = []
+var golpes: Array = []          # [lado, dano, ps_antes, ps_despues]
+var usados: Array = []          # [lado, id_movimiento]
+var objetos_usados: Array[StringName] = []
+
+
+func ejecutar() -> void:
+	catalogo = autoload("Catalogo")
+	rng = RandomNumberGenerator.new()
+	rng.seed = 777
+	_prueba_formula()
+	_prueba_golpe_unico()
+	_prueba_quemadura()
+	_prueba_retroceso()
+	_prueba_recarga()
+	_prueba_no_consecutivo()
+	_prueba_robo_vida()
+	_prueba_multigolpe()
+	_prueba_forcejeo()
+	_prueba_retroceso_al_fallar()
+	_prueba_huir_y_objetos()
+	_prueba_etapas()
+	_prueba_cambio_de_rival()
+	_prueba_curacion()
+	_simular_combates()
+
+
+# --- Utilidades ---
+
+func _stats(ps: int, atq: int, def: int, atqe: int, defe: int, vel: int) -> Dictionary[String, int]:
+	return {"ps": ps, "atq": atq, "def": def, "atqe": atqe, "defe": defe, "vel": vel}
+
+
+## Especie copiada con otros movimientos (para probar un efecto concreto).
+func _especie(id: StringName, ids_movs: Array = []) -> DinoEspecie:
+	var base: DinoEspecie = catalogo.obtener_especie(id)
+	if ids_movs.is_empty():
+		return base
+	var copia: DinoEspecie = base.duplicate()
+	var movs: Array[Movimiento] = []
+	for m: Variant in ids_movs:
+		movs.append(m if m is Movimiento else catalogo.obtener_movimiento(StringName(m)))
+	copia.movimientos = movs
+	return copia
+
+
+func _mov(id: StringName, cambios: Dictionary = {}) -> Movimiento:
+	var copia: Movimiento = catalogo.obtener_movimiento(id).duplicate(true)
+	for clave: String in cambios:
+		copia.set(clave, cambios[clave])
+	return copia
+
+
+func _dino(especie: DinoEspecie, stats: Dictionary[String, int]) -> DinoInstancia:
+	return DinoInstancia.crear(especie, stats)
+
+
+func _motor(jugador: DinoInstancia, rivales: Array[DinoInstancia], opciones: Dictionary = {}) -> MotorCombate:
+	mensajes.clear()
+	golpes.clear()
+	usados.clear()
+	objetos_usados.clear()
+	var motor: MotorCombate = MotorCombate.new(jugador, rivales, opciones, rng)
+	motor.mensaje.connect(func(t: String) -> void: mensajes.append(t))
+	motor.golpe_recibido.connect(func(l: int, d: int, a: int, b: int, _m: int) -> void: golpes.append([l, d, a, b]))
+	motor.movimiento_usado.connect(func(l: int, m: Movimiento) -> void: usados.append([l, m.id]))
+	motor.objeto_usado.connect(func(id: StringName) -> void: objetos_usados.append(id))
+	motor.iniciar()
+	return motor
+
+
+func _hay_mensaje(fragmento: String) -> bool:
+	for m: String in mensajes:
+		if fragmento in m:
+			return true
+	return false
+
+
+func _usos(lado: int) -> int:
+	return usados.filter(func(u: Array) -> bool: return u[0] == lado).size()
+
+
+# --- Pruebas de reglas ---
+
+func _prueba_formula() -> void:
+	var a: Luchador = Luchador.new(_dino(_especie(&"t_rey"), _stats(60, 50, 40, 70, 30, 80)), 0, "A")
+	var d: Luchador = Luchador.new(_dino(_especie(&"trice"), _stats(60, 50, 40, 70, 30, 80)), 1, "D")
+	var motor: MotorCombate = MotorCombate.new(a.dino, [d.dino] as Array[DinoInstancia], {}, rng)
+	var mov_normal: Movimiento = _mov(&"hojas_vibrantes", {"tipo": "Normal"})  # potencia 40
+	# 40 × (50/40) × 0.4 = 20
+	comprobar(motor.calcular_dano(a, d, mov_normal, 1.0) == 20, "Fórmula: 40 × 50/40 × 0.4 = 20")
+	comprobar(motor.calcular_dano(a, d, mov_normal, 0.85) == 17, "Fórmula con azar 0.85 = 17")
+	# Fuego (40) contra Planta: 40 × 70/30 × 0.4 × 1.5 = 56
+	var mov_fuego: Movimiento = _mov(&"lanzallamas")
+	comprobar(motor.calcular_dano(a, d, mov_fuego, 1.0) == 56, "Fuego vs Planta ×1.5 = 56 (obtenido %d)" % motor.calcular_dano(a, d, mov_fuego, 1.0))
+	for i: int in 200:
+		var dano: int = motor.calcular_dano(a, d, mov_normal)
+		if not comprobar(dano >= 17 and dano <= 20, "El azar queda entre 0.85 y 1.00 (%d)" % dano):
+			break
+	var debil: Luchador = Luchador.new(_dino(_especie(&"trice"), _stats(60, 20, 300, 20, 300, 20)), 0, "DEBIL")
+	comprobar(motor.calcular_dano(debil, d, _mov(&"coletazo", {"potencia": 1}), 0.85) == 1, "Daño mínimo = 1")
+
+
+func _prueba_golpe_unico() -> void:
+	var fuerte: DinoInstancia = _dino(_especie(&"mamuthus", ["carga_pesada"]), _stats(60, 400, 50, 50, 50, 99))
+	var fragil: DinoInstancia = _dino(_especie(&"trice", ["meneo"]), _stats(20, 20, 20, 20, 20, 10))
+	var motor: MotorCombate = _motor(fuerte, [fragil] as Array[DinoInstancia])
+	motor.rng = _rng_fijo(5)
+	var carga: Movimiento = _mov(&"carga_pesada", {"precision": 100})
+	fuerte.especie.movimientos = [carga] as Array[Movimiento]
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(fragil.ps_actual == 1, "Con PS completos, un golpe letal deja 1 PS (quedan %d)" % fragil.ps_actual)
+	comprobar(_hay_mensaje("aguantó el golpe"), "Mensaje de 'aguantó el golpe'")
+	comprobar(not motor.ha_terminado(), "El combate sigue tras aguantar")
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(fragil.ps_actual == 0, "Sin PS completos, el segundo golpe sí lo debilita")
+	comprobar(motor.estado == MotorCombate.Estado.VICTORIA, "Victoria al debilitar al último rival")
+	comprobar(_hay_mensaje("¡Ganaste!"), "Mensaje '¡Ganaste!'")
+
+
+func _prueba_quemadura() -> void:
+	var j: DinoInstancia = _dino(_especie(&"t_rey", ["meneo"]), _stats(60, 50, 50, 50, 50, 50))
+	var r: DinoInstancia = _dino(_especie(&"trice", ["meneo"]), _stats(60, 50, 50, 50, 50, 50))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	motor._intentar_quemar(motor.rival)
+	comprobar(motor.rival.quemadura_turnos == Balance.QUEMADURA_TURNOS, "La quemadura dura 3 turnos")
+	var ps_inicial: int = r.ps_actual
+	for t: int in 3:
+		motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+		comprobar(r.ps_actual == ps_inicial - 3 * (t + 1), "Turno %d: la quemadura quita 3 PS (PS %d)" % [t + 1, r.ps_actual])
+	comprobar(not motor.rival.esta_quemado(), "Tras 3 turnos ya no está quemado")
+	comprobar(_hay_mensaje("ya no está quemado"), "Mensaje de fin de quemadura")
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(r.ps_actual == ps_inicial - 9, "El cuarto turno no quema")
+	motor._intentar_quemar(motor.jugador)
+	comprobar(not motor.jugador.esta_quemado(), "Los de tipo Fuego son inmunes a la quemadura")
+	motor._intentar_quemar(motor.rival)
+	motor.rival.quemadura_turnos = 1
+	motor._intentar_quemar(motor.rival)
+	comprobar(motor.rival.quemadura_turnos == 1, "No hay dos quemaduras a la vez (no se reinicia)")
+
+
+func _prueba_retroceso() -> void:
+	var pirico: Movimiento = _mov(&"mordisco_pirico", {"efectos": [{"efecto": "retroceso", "prob": 100}] as Array[Dictionary]})
+	# El usuario actúa primero: el rival pierde su acción.
+	var rapido: DinoInstancia = _dino(_especie(&"veloraz", [pirico]), _stats(80, 50, 50, 20, 50, 99))
+	var lento: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(80, 50, 50, 50, 50, 10))
+	var motor: MotorCombate = _motor(rapido, [lento] as Array[DinoInstancia])
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(_usos(MotorCombate.RIVAL) == 0, "Retroceso: el rival más lento pierde su acción")
+	comprobar(_hay_mensaje("retrocedió"), "Mensaje de retroceso")
+	# El usuario actúa segundo: no tiene efecto (ni en este turno ni en el siguiente).
+	var rapido2: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(80, 50, 50, 50, 50, 99))
+	var lento2: DinoInstancia = _dino(_especie(&"veloraz", [pirico]), _stats(80, 50, 50, 20, 50, 10))
+	motor = _motor(lento2, [rapido2] as Array[DinoInstancia])
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(_usos(MotorCombate.RIVAL) == 2, "Retroceso sin efecto si el usuario actuó segundo")
+	comprobar(not _hay_mensaje("retrocedió"), "No hay mensaje de retroceso si actuó segundo")
+
+
+func _prueba_recarga() -> void:
+	var fragua: Movimiento = _mov(&"fragua_viva", {"precision": 100})
+	var j: DinoInstancia = _dino(_especie(&"dracobeast", [fragua, "garrazo"]), _stats(200, 50, 200, 30, 200, 99))
+	var r: DinoInstancia = _dino(_especie(&"mamuthus", ["meneo"]), _stats(200, 50, 200, 50, 200, 10))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(motor.jugador_debe_recargar(), "Fragua viva obliga a recargar")
+	var pa_antes: Array[int] = j.pa_actuales.duplicate()
+	mensajes.clear()
+	usados.clear()
+	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
+	comprobar(_hay_mensaje("necesita descansar"), "Mensaje 'necesita descansar'")
+	comprobar(_usos(MotorCombate.JUGADOR) == 0, "El turno de recarga no usa movimientos")
+	comprobar(j.pa_actuales == pa_antes, "Recargar no gasta PA")
+	comprobar(not motor.jugador_debe_recargar(), "La recarga dura un solo turno")
+	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
+	comprobar(_usos(MotorCombate.JUGADOR) == 1, "Tras recargar vuelve a atacar")
+
+
+func _prueba_no_consecutivo() -> void:
+	var j: DinoInstancia = _dino(_especie(&"dracobeast", ["grito_dragon", "garrazo"]), _stats(200, 50, 200, 50, 200, 99))
+	var r: DinoInstancia = _dino(_especie(&"mamuthus", ["meneo"]), _stats(200, 50, 200, 50, 200, 10))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	comprobar(motor.movimiento_seleccionable(motor.jugador, 0), "Grito dragón disponible al inicio")
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(motor.jugador.etapas["atq"] == 1 and motor.jugador.etapas["atqe"] == 1, "Grito dragón sube Atq y AtqE")
+	comprobar(not motor.movimiento_seleccionable(motor.jugador, 0), "No se puede usar dos turnos seguidos")
+	comprobar(motor.movimiento_seleccionable(motor.jugador, 1), "Los demás movimientos siguen disponibles")
+	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
+	comprobar(motor.movimiento_seleccionable(motor.jugador, 0), "Disponible de nuevo un turno después")
+
+
+func _prueba_robo_vida() -> void:
+	var j: DinoInstancia = _dino(_especie(&"estegostrius", ["placas_vitales"]), _stats(100, 80, 50, 20, 50, 99))
+	var r: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(100, 50, 40, 20, 50, 10))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	j.ps_actual = 50
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	var dano: int = golpes[0][1]
+	comprobar(j.ps_actual == 50 + roundi(dano * 0.4), "Placas vitales roba el 40%% del daño (%d de %d)" % [j.ps_actual - 50, dano])
+	comprobar(_hay_mensaje("robó"), "Mensaje de robo de vida")
+
+
+func _prueba_multigolpe() -> void:
+	var conteo: Dictionary = {}
+	for i: int in 60:
+		var j: DinoInstancia = _dino(_especie(&"veloraz", ["corte_volcanico"]), _stats(100, 50, 50, 30, 50, 99))
+		var r: DinoInstancia = _dino(_especie(&"mamuthus", ["meneo"]), _stats(300, 50, 300, 50, 300, 10))
+		var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+		motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+		var n: int = golpes.filter(func(g: Array) -> bool: return g[0] == MotorCombate.RIVAL).size()
+		conteo[n] = conteo.get(n, 0) + 1
+		comprobar(n >= 3 and n <= 6, "Multigolpe da entre 3 y 6 golpes (%d)" % n)
+		comprobar(_hay_mensaje("¡Golpeó %d veces!" % n), "Mensaje '¡Golpeó %d veces!'" % n)
+	comprobar(conteo.size() >= 3, "El número de golpes varía (%s)" % conteo)
+
+
+func _prueba_forcejeo() -> void:
+	var j: DinoInstancia = _dino(_especie(&"t_rey"), _stats(100, 50, 50, 50, 50, 99))
+	var r: DinoInstancia = _dino(_especie(&"mamuthus", ["meneo"]), _stats(100, 50, 50, 50, 50, 10))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	for i: int in j.pa_actuales.size():
+		j.pa_actuales[i] = 0
+	comprobar(motor.debe_usar_forcejeo(motor.jugador), "Sin PA se debe usar Forcejeo")
+	var ps_antes: int = j.ps_actual
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(usados.has([MotorCombate.JUGADOR, &"forcejeo"]), "Se usó Forcejeo")
+	var dano: int = golpes.filter(func(g: Array) -> bool: return g[0] == MotorCombate.RIVAL)[0][1]
+	comprobar(ps_antes - j.ps_actual == maxi(1, roundi(dano * 0.25)), "Forcejeo: el usuario recibe 1/4 del daño")
+	comprobar(j.pa_actuales.max() == 0, "Forcejeo no cambia los PA")
+
+
+func _prueba_retroceso_al_fallar() -> void:
+	var cuello: Movimiento = _mov(&"cuello_hoja", {"precision": 0})
+	var j: DinoInstancia = _dino(_especie(&"brontopress", [cuello]), _stats(100, 60, 50, 50, 50, 99))
+	var r: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(100, 50, 50, 50, 50, 10))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(_hay_mensaje("falló"), "Cuello hoja falla")
+	comprobar(r.ps_actual == r.ps_max(), "Al fallar no daña al rival")
+	var propio: Array = golpes.filter(func(g: Array) -> bool: return g[0] == MotorCombate.JUGADOR)
+	comprobar(propio.size() == 1, "Al fallar, el usuario recibe un golpe")
+	var a: Luchador = motor.jugador
+	var esperado_max: int = roundi(30 * (60.0 / 50.0) * Balance.FACTOR_DANO)
+	comprobar(propio.size() == 1 and propio[0][1] <= esperado_max and propio[0][1] >= roundi(esperado_max * 0.85) - 1,
+		"El golpe propio equivale a potencia 30 Normal (%s)" % [propio])
+	comprobar(a.dino.ps_actual < a.dino.ps_max(), "El usuario perdió PS")
+
+
+func _prueba_huir_y_objetos() -> void:
+	var j: DinoInstancia = _dino(_especie(&"trice", ["meneo"]), _stats(100, 50, 50, 50, 50, 5))
+	var r: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(100, 50, 50, 50, 50, 99))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia], {"puede_huir": false})
+	motor.elegir_accion({"tipo": "huir"})
+	comprobar(_hay_mensaje("¡Ahora no puedes huir!"), "En el tutorial no se puede huir")
+	comprobar(motor.estado == MotorCombate.Estado.ELEGIR_ACCION and motor.turno == 0, "Intentar huir no gasta el turno")
+	j.ps_actual = 50
+	comprobar(motor.puede_usar_objeto(Objetos.POCION), "Se puede usar una poción con PS incompletos")
+	motor.elegir_accion({"tipo": "objeto", "id": Objetos.POCION})
+	comprobar(objetos_usados.size() == 1 and objetos_usados[0] == Objetos.POCION, "Se emite objeto_usado")
+	comprobar(usados.size() == 1 and usados[0][0] == MotorCombate.RIVAL, "El rival actúa después del objeto")
+	comprobar(mensajes.find("¡Usaste Poción!") < mensajes.find("¡MOZZA rival usó CHAPOTEO!"), "El objeto va primero aunque el jugador sea más lento")
+	comprobar(j.ps_actual == 70, "La poción cura 20 PS")
+	j.ps_actual = j.ps_max() - 5
+	motor.elegir_accion({"tipo": "objeto", "id": Objetos.SUPERPOCION})
+	comprobar(j.ps_actual == j.ps_max(), "La curación no pasa del máximo")
+	comprobar(not motor.puede_usar_objeto(Objetos.POCION), "Con PS completos no se puede usar un objeto")
+	motor = _motor(j, [r] as Array[DinoInstancia], {"puede_huir": true})
+	motor.elegir_accion({"tipo": "huir"})
+	comprobar(motor.estado == MotorCombate.Estado.HUIDA, "Se puede huir cuando está permitido")
+
+
+func _prueba_etapas() -> void:
+	var j: DinoInstancia = _dino(_especie(&"parasiphon", ["salto_agil"]), _stats(100, 50, 50, 50, 50, 99))
+	var r: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(100, 50, 50, 50, 50, 10))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(motor.jugador.etapas["vel"] == 1, "Salto ágil: Vel +1")
+	comprobar(motor.jugador.etapas["atq"] == -1, "Chapoteo del rival: Atq −1")
+	comprobar(_hay_mensaje("¡La Velocidad de PARASIPHON subió!"), "Mensaje de subida de etapa")
+	comprobar(_hay_mensaje("¡El Ataque de PARASIPHON bajó!"), "Mensaje de bajada de etapa")
+	for i: int in 8:
+		motor.cambiar_etapa(motor.jugador, "vel", 1)
+	comprobar(motor.jugador.etapas["vel"] == 6, "Las etapas no pasan de +6")
+	comprobar(_hay_mensaje("no puede subir más"), "Mensaje de tope de etapa")
+	motor.cambiar_etapa(motor.rival, "def", 2)
+	comprobar(_hay_mensaje("subió mucho"), "Mensaje de +2")
+
+
+func _prueba_cambio_de_rival() -> void:
+	var j: DinoInstancia = _dino(_especie(&"t_rey", [_mov(&"explosion_de_almas", {"precision": 100, "pa_max": 50})]), _stats(100, 50, 50, 900, 50, 99))
+	var r1: DinoInstancia = _dino(_especie(&"trice", ["meneo"]), _stats(60, 50, 50, 50, 10, 10))
+	var r2: DinoInstancia = _dino(_especie(&"parasiphon", ["coletazo"]), _stats(60, 50, 50, 50, 10, 10))
+	var enviados: Array = []
+	var motor: MotorCombate = _motor(j, [r1, r2] as Array[DinoInstancia], {"nombre_entrenador": "Steller"})
+	motor.rival_enviado.connect(func(l: Luchador) -> void: enviados.append(l.dino.especie.id))
+	comprobar(_hay_mensaje("¡Steller envía a TRICE!"), "Mensaje de entrada del líder")
+	var guardia: int = 0
+	while not motor.ha_terminado() and guardia < 10:
+		motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+		guardia += 1
+	comprobar(enviados == [&"parasiphon"], "El líder envía a su segundo dino")
+	comprobar(_hay_mensaje("¡Steller envía a PARASIPHON!"), "Mensaje '¡Steller envía a PARASIPHON!'")
+	comprobar(motor.estado == MotorCombate.Estado.VICTORIA, "Victoria tras vencer a los 2 dinos")
+	comprobar(motor.rival.etapas["def"] == 0, "El dino nuevo empieza sin etapas")
+
+
+func _prueba_curacion() -> void:
+	var foto: Movimiento = _mov(&"fotosintesis", {"precision": 100})
+	var j: DinoInstancia = _dino(_especie(&"trice", [foto]), _stats(100, 50, 50, 50, 50, 99))
+	var r: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(100, 50, 50, 50, 50, 10))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	j.ps_actual = 30
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(j.ps_actual == 70, "Fotosíntesis cura 40 PS")
+	j.ps_actual = j.ps_max() - 10
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(j.ps_actual == j.ps_max(), "Fotosíntesis no pasa del máximo")
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(_hay_mensaje("ya están al máximo"), "Mensaje con PS al máximo")
+
+
+# --- 100 combates simulados ---
+
+func _simular_combates() -> void:
+	var ids: Array[StringName] = catalogo.ids_especies()
+	var forcejeo: Movimiento = catalogo.movimiento_forcejeo()
+	var terminados: int = 0
+	# Las lambdas capturan las variables locales por valor: se usa un Dictionary como contador.
+	var cayeron: Dictionary = {"n": 0}
+	var turnos_totales: int = 0
+	var turnos_1v1: Array[int] = []
+	var resultados: Dictionary = {}
+	for n: int in COMBATES_SIMULADOS:
+		var stats_partida: Dictionary = {}
+		for id: StringName in ids:
+			stats_partida[id] = GeneradorStats.generar(catalogo.obtener_especie(id), rng)
+		var id_j: StringName = ids[rng.randi_range(0, ids.size() - 1)]
+		var jugador: DinoInstancia = _dino(catalogo.obtener_especie(id_j), stats_partida[id_j])
+		var rivales: Array[DinoInstancia] = []
+		var es_lider: bool = n % 3 == 0
+		for k: int in (2 if es_lider else 1):
+			var id_r: StringName = ids[rng.randi_range(0, ids.size() - 1)]
+			rivales.append(_dino(catalogo.obtener_especie(id_r), stats_partida[id_r]))
+		var motor: MotorCombate = MotorCombate.new(jugador, rivales, {
+			"modo_ia": IaRival.MODO_LIDER if es_lider else [IaRival.MODO_SUAVE, IaRival.MODO_AZAR][n % 2],
+			"nombre_entrenador": "Steller" if es_lider else "",
+			"puede_huir": false, "forcejeo": forcejeo}, rng)
+		motor.golpe_recibido.connect(func(_lado: int, _d: int, antes: int, despues: int, ps_max: int) -> void:
+			if antes >= ps_max and despues <= 0:
+				cayeron["n"] += 1)
+		motor.iniciar()
+		var modo_jugador: String = [IaRival.MODO_LIDER, IaRival.MODO_AZAR][n % 2]
+		while not motor.ha_terminado() and motor.turno < MAX_TURNOS:
+			var indice: int = IaRival.elegir(modo_jugador, motor.jugador, motor.rival, motor.movimientos_disponibles(motor.jugador), rng)
+			motor.elegir_accion({"tipo": "movimiento", "indice": maxi(indice, 0)})
+		if motor.ha_terminado():
+			terminados += 1
+		turnos_totales += motor.turno
+		if not es_lider:
+			turnos_1v1.append(motor.turno)
+		var nombre_resultado: String = MotorCombate.Estado.keys()[motor.estado]
+		resultados[nombre_resultado] = resultados.get(nombre_resultado, 0) + 1
+
+	turnos_1v1.sort()
+	var promedio_1v1: float = turnos_1v1.reduce(func(a: int, b: int) -> int: return a + b, 0) / float(turnos_1v1.size())
+	print("")
+	print("Combates simulados: %d, terminados: %d, resultados: %s" % [COMBATES_SIMULADOS, terminados, resultados])
+	print("Turnos promedio: %.1f en total; 1 contra 1: promedio %.1f, mediana %d (mín %d, máx %d)" % [
+		float(turnos_totales) / COMBATES_SIMULADOS, promedio_1v1, turnos_1v1[turnos_1v1.size() / 2], turnos_1v1[0], turnos_1v1[-1]])
+	print("")
+	comprobar(terminados == COMBATES_SIMULADOS, "Todos los combates terminan (%d de %d)" % [terminados, COMBATES_SIMULADOS])
+	comprobar(cayeron["n"] == 0, "Ningún dino con PS completos cae de un golpe (%d casos)" % cayeron["n"])
+
+
+func _rng_fijo(semilla: int) -> RandomNumberGenerator:
+	var r: RandomNumberGenerator = RandomNumberGenerator.new()
+	r.seed = semilla
+	return r

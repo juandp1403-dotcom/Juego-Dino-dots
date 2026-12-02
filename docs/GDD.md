@@ -602,6 +602,13 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 3 | Nombres por defecto del jugador (si se deja vacío): **Kum** (Hombre) y **Ara** (Mujer). Máximo 8 caracteres. |
 | 3 | `save.json` lleva un campo `version` (1). Si el archivo está dañado o es de otra versión, no se carga y el estado no cambia. |
 | 3 | El equipo de Steller se guarda como 2 ids de especie. Sus dinos se crean al empezar el combate con las stats de la partida y los PS al máximo. |
+| 4 | **Recarga:** Fragua viva obliga a descansar el turno siguiente siempre que se usa, aunque falle (el texto del autor dice "después de usarlo"). |
+| 4 | **Quemadura:** el primer daño se aplica al final del mismo turno en que se produce (3 turnos × 3 PS). La quemadura puede debilitar. |
+| 4 | **Golpe único:** la protección se aplica a cada golpe de un movimiento, incluido el golpe propio de Cuello hoja. No se aplica a la quemadura ni al retroceso de Forcejeo. Cuando se activa sale "¡X aguantó el golpe!". |
+| 4 | El robo de vida y el retroceso de Forcejeo son de al menos 1 PS. En el multigolpe, el robo se calcula sobre el daño total. |
+| 4 | **IA suave:** el "movimiento más débil" es el movimiento de daño con menor daño esperado. **IA de líder:** el daño esperado multiplica por los golpes promedio en el multigolpe (4.5). Ninguna IA elige movimientos de estado con todas sus etapas en ±2, ni curación con los PS llenos. |
+| 4 | En los mensajes, el dino rival se nombra "TRICE rival". Los objetos no se pueden usar con los PS al máximo. El motor no toca la mochila: emite `objeto_usado` y la pantalla descuenta el objeto. |
+| 4 | Balance comprobado con `FACTOR_DANO = 0.4`: en 100 combates simulados, un 1 contra 1 dura de media 5.5 turnos (mediana 5), dentro del objetivo de 4 a 7. |
 
 ---
 
