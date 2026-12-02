@@ -597,6 +597,8 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 1 | Forcejeo tiene `pa_max = 0`, que significa PA infinitos. No está en ningún moveset: el motor lo usa cuando no quedan PA. |
 | 1 | `DinoEspecie` suma dos campos: `es_inicial` y `color_principal` (color de las cajas del arte provisional). |
 | 1 | Los `.tres` se crearon una sola vez con `tests/herramientas/generar_datos.gd`. Desde entonces, los `.tres` son la fuente de verdad. |
+| 2 | El redondeo del paso 4 de 8.1 usa el método del **mayor resto**: se toma la parte entera de cada stat y se reparte +1 a las de mayor parte decimal hasta llegar al total. |
+| 2 | Todas las constantes de balance (pesos, ×0.4, `PROTECCION_GOLPE_UNICO`, `NORMALIZAR_ATAQUES`, quemadura, economía…) están en `scripts/datos/balance.gd` (`Balance`). |
 
 ---
 
