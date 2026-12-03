@@ -3,9 +3,9 @@ extends PruebaBase
 
 const TABLA_GDD: Dictionary = {
 	# atacante: [vs Fuego, vs Agua, vs Planta, vs Tierra]
-	"Fuego": [1.0, 0.75, 1.5, 1.0],
-	"Agua": [1.5, 1.0, 0.75, 1.0],
-	"Planta": [0.75, 1.5, 1.0, 1.0],
+	"Fuego": [1.0, 0.7, 1.5, 1.0],
+	"Agua": [1.5, 1.0, 0.7, 1.0],
+	"Planta": [0.7, 1.5, 1.0, 1.0],
 	"Tierra": [1.0, 1.0, 1.0, 1.25],
 	"Normal": [1.0, 1.0, 1.0, 1.0],
 }

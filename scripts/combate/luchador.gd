@@ -14,11 +14,10 @@ var etiqueta: String
 var etapas: Dictionary[String, int] = {}
 var quemadura_turnos: int = 0
 var debe_recargar: bool = false
+## Retrocedió: pierde su turno (este o, si ya actuó, el siguiente).
 var retrocedio: bool = false
 ## Abrazo de oso: no puede moverse este turno.
 var abrazado: bool = false
-## Pierde su siguiente acción (aunque sea en el turno que viene).
-var aturdido: bool = false
 ## Movimiento no consecutivo que no se puede elegir este turno.
 var bloqueado: StringName = &""
 ## Movimiento no consecutivo usado en el turno en curso (pasa a `bloqueado` al final del turno).

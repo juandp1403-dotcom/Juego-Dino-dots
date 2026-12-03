@@ -4,9 +4,9 @@ extends RefCounted
 
 ## Multiplicadores distintos de ×1 (tipo del movimiento → tipo del defensor).
 const TABLA: Dictionary = {
-	"Fuego": {"Agua": 0.75, "Planta": 1.5},
-	"Agua": {"Fuego": 1.5, "Planta": 0.75},
-	"Planta": {"Fuego": 0.75, "Agua": 1.5},
+	"Fuego": {"Agua": 0.7, "Planta": 1.5},
+	"Agua": {"Fuego": 1.5, "Planta": 0.7},
+	"Planta": {"Fuego": 0.7, "Agua": 1.5},
 	"Tierra": {"Tierra": 1.25},
 }
 

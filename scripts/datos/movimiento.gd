@@ -5,7 +5,7 @@ extends Resource
 ## Formato de `efectos` (cada efecto es un Dictionary con la clave "efecto"):
 ##   {"efecto":"quemar", "prob":15}
 ##   {"efecto":"etapa", "objetivo":"rival"|"usuario", "stat":"def", "cambio":-1, "prob":100}
-##   {"efecto":"retroceso", "prob":10}             (el rival pierde su acción si el usuario actuó primero)
+##   {"efecto":"retroceso", "prob":10}             (el rival pierde su turno: este o, si ya actuó, el siguiente)
 ##   {"efecto":"robo_vida", "porcentaje":40}
 ##   {"efecto":"multigolpe", "min":3, "max":6}
 ##   {"efecto":"recarga"}
@@ -14,7 +14,6 @@ extends Resource
 ##   {"efecto":"curar", "cantidad":40}
 ##   {"efecto":"prioridad"}                        (actúa antes, sin importar la Velocidad)
 ##   {"efecto":"abrazo"}                           (el rival no puede moverse este turno)
-##   {"efecto":"aturdir", "prob":15}               (el rival pierde su siguiente acción)
 ##   {"efecto":"autodano", "fraccion":0.25}        (Forcejeo: el usuario recibe esa fracción del daño causado)
 
 const TIPO_NORMAL: String = "Normal"
@@ -38,7 +37,6 @@ const EFECTO_RETROCESO_AL_FALLAR: String = "retroceso_al_fallar"
 const EFECTO_CURAR: String = "curar"
 const EFECTO_PRIORIDAD: String = "prioridad"
 const EFECTO_ABRAZO: String = "abrazo"
-const EFECTO_ATURDIR: String = "aturdir"
 const EFECTO_AUTODANO: String = "autodano"
 
 const OBJETIVO_RIVAL: String = "rival"
@@ -76,13 +74,12 @@ func describir() -> String:
 						NOMBRES_STAT.get(e["stat"], ""), " del rival" if e["objetivo"] == OBJETIVO_RIVAL else " de tu dino"]
 				frases.append(frase + (" (%d %%)." % int(e["prob"]) if int(e.get("prob", 100)) < 100 else "."))
 			EFECTO_RETROCESO:
-				frases.append("Puede hacerlo retroceder y perder su turno (%d %%)." % int(e["prob"]))
+				frases.append("Lo hace retroceder: pierde su turno." if int(e["prob"]) >= 100 \
+						else "Puede hacerlo retroceder: pierde su turno (%d %%)." % int(e["prob"]))
 			EFECTO_PRIORIDAD:
 				frases.append("Actúa primero.")
 			EFECTO_ABRAZO:
 				frases.append("El rival no puede moverse este turno.")
-			EFECTO_ATURDIR:
-				frases.append("Puede aturdirlo: pierde su siguiente acción (%d %%)." % int(e["prob"]))
 			EFECTO_ROBO_VIDA:
 				frases.append("Tu dino recupera el %d %% del daño." % int(e["porcentaje"]))
 			EFECTO_MULTIGOLPE:

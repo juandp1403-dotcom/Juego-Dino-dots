@@ -10,8 +10,8 @@ tipo = "Agua"
 categoria = "Dano"
 potencia = 80
 pa_max = 5
-precision = 60
+precision = 70
 efectos = Array[Dictionary]([{
 "efecto": "retroceso",
-"prob": 30
+"prob": 100
 }])

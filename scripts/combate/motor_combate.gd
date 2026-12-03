@@ -284,9 +284,11 @@ func _ejecutar(luchador: Luchador, accion: Dictionary) -> void:
 	var objetivo: Luchador = rival if luchador == jugador else jugador
 	match accion["tipo"]:
 		ACCION_RECARGAR:
+			luchador.retrocedio = false   # ya está perdiendo el turno
 			luchador.debe_recargar = false
 			mensaje.emit("¡%s necesita descansar!" % luchador.etiqueta)
 		ACCION_OBJETO:
+			luchador.retrocedio = false
 			_usar_objeto(StringName(accion["id"]), int(accion.get("objetivo", indice_activo)), int(accion.get("ataque", 0)))
 		ACCION_CAMBIO:
 			_cambiar_jugador(int(accion["indice"]))
@@ -305,13 +307,11 @@ func _ejecutar(luchador: Luchador, accion: Dictionary) -> void:
 func _no_puede_moverse(luchador: Luchador) -> bool:
 	if luchador.abrazado:
 		mensaje.emit("¡%s no puede soltarse del abrazo!" % luchador.etiqueta)
-	elif luchador.aturdido:
-		luchador.aturdido = false
-		mensaje.emit("¡%s está aturdido y no puede moverse!" % luchador.etiqueta)
 	elif luchador.retrocedio:
-		mensaje.emit("¡%s retrocedió y no pudo moverse!" % luchador.etiqueta)
+		mensaje.emit("¡%s retrocedió y perdió su turno!" % luchador.etiqueta)
 	else:
 		return false
+	luchador.retrocedio = false
 	return true
 
 
@@ -353,7 +353,6 @@ func _al_salir(luchador: Luchador) -> void:
 	luchador.debe_recargar = false
 	luchador.retrocedio = false
 	luchador.abrazado = false
-	luchador.aturdido = false
 	luchador.bloqueado = &""
 	luchador.no_consecutivo_este_turno = &""
 
@@ -438,12 +437,8 @@ func _ataque_con_dano(usuario: Luchador, objetivo: Luchador, mov: Movimiento) ->
 			_intentar_quemar(objetivo)
 		var retroceso_efecto: Dictionary = mov.obtener_efecto(Movimiento.EFECTO_RETROCESO)
 		if not retroceso_efecto.is_empty() and _probabilidad(int(retroceso_efecto["prob"])):
-			# Solo tiene efecto si el objetivo todavía no actuó en este turno (GDD 10.5).
+			# Si el objetivo ya actuó en este turno, pierde el siguiente (regla del autor, GDD 15.1).
 			objetivo.retrocedio = true
-		var aturdir: Dictionary = mov.obtener_efecto(Movimiento.EFECTO_ATURDIR)
-		if not aturdir.is_empty() and not objetivo.aturdido and _probabilidad(int(aturdir["prob"])):
-			objetivo.aturdido = true
-			mensaje.emit("¡%s quedó aturdido!" % objetivo.etiqueta)
 	_aplicar_etapas(usuario, objetivo, mov)
 
 
@@ -563,7 +558,6 @@ func _fin_de_turno() -> void:
 	_anunciar_debilitados()
 
 	for luchador: Luchador in [jugador, rival]:
-		luchador.retrocedio = false
 		luchador.abrazado = false
 		luchador.bloqueado = luchador.no_consecutivo_este_turno
 		luchador.no_consecutivo_este_turno = &""

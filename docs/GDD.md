@@ -913,6 +913,8 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Postgame | Con el postgame ganado, "Continuar" muestra el prado del Nivel 0 con la frase de la historia y repite la cinemática final. |
 | Postgame | El prado destrozado cambia: charca seca y agrietada (antes, lava) y más huesos, como dice la escena 8. |
 | Postgame | Textos redactados para el juego: revisar la mochila, gracias de la contraparte, Josefina y Arthur, "X tomó el equipo de dinos de Y.", "¡¡¡GROOOAAAR!!!", "¡ARCTODUS huyó!" y el aviso de que no se puede salir de la cueva. |
+| Autor | **Segundo ajuste de balance** (del documento de diseño): Explosión de almas potencia **90** (era 80), Mordisco **30** (20), Embestida de calor **75** (65), Guillotina precisión **70** (60) y **siempre** hace retroceder si acierta (30 %), y los golpes poco eficaces hacen **×0.70** (×0.75). Cambia las tablas 9.1 y 10.6. |
+| Autor | **Aturdir y hacer retroceder son lo mismo:** el rival pierde su turno y sale "¡X retrocedió y perdió su turno!". Si ya había actuado, pierde el siguiente. Cambia la sección 10.5, donde no tenía efecto si el rival ya había actuado. |
 
 ---
 
@@ -934,3 +936,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Cambios del autor antes del Hito 14: sin niveles, hoja de datos, tabla de tipos, Steller con 1 dino, Hierba Med., menos repeticiones y colores de los Niveles 4 y 5. Anotados en la sección 15.1. |
 | 2026-12-03 | Hito 14: decisiones de los dos finales anotadas en la sección 15.1. |
 | 2026-12-03 | Arctodus y postgame completo (las dos rutas y sus tres finales), a pedido del autor: anotados en la sección 15.1. |
+| 2026-12-03 | Segundo ajuste de balance del autor y regla de retroceder, anotados en la sección 15.1. |

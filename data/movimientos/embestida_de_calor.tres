@@ -8,7 +8,7 @@ id = &"embestida_de_calor"
 nombre = "Embestida de calor"
 tipo = "Fuego"
 categoria = "Dano"
-potencia = 65
+potencia = 75
 pa_max = 7
 efectos = Array[Dictionary]([{
 "cambio": 1,

@@ -183,14 +183,14 @@ func _prueba_retroceso() -> void:
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
 	comprobar(_usos(MotorCombate.RIVAL) == 0, "Retroceso: el rival más lento pierde su acción")
 	comprobar(_hay_mensaje("retrocedió"), "Mensaje de retroceso")
-	# El usuario actúa segundo: no tiene efecto (ni en este turno ni en el siguiente).
+	# El usuario actúa segundo: el rival pierde el turno siguiente (solo uno).
 	var rapido2: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(80, 50, 50, 50, 50, 99))
 	var lento2: DinoInstancia = _dino(_especie(&"veloraz", [pirico]), _stats(80, 50, 50, 20, 50, 10))
 	motor = _motor(lento2, [rapido2] as Array[DinoInstancia])
-	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
-	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
-	comprobar(_usos(MotorCombate.RIVAL) == 2, "Retroceso sin efecto si el usuario actuó segundo")
-	comprobar(not _hay_mensaje("retrocedió"), "No hay mensaje de retroceso si actuó segundo")
+	for i: int in 3:
+		motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(_usos(MotorCombate.RIVAL) == 1, "Retroceso: si el rival ya actuó, pierde el turno siguiente")
+	comprobar(_hay_mensaje("perdió su turno"), "Mensaje de retroceso en el turno siguiente")
 
 
 func _prueba_recarga() -> void:
@@ -293,15 +293,15 @@ func _prueba_arctodus() -> void:
 	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
 	comprobar(_usos(MotorCombate.RIVAL) == 1, "El abrazo dura un solo turno")
 
-	# RompeHuesos: si aturde a un rival que ya actuó, pierde su siguiente acción.
-	var golpe: Movimiento = _mov(&"rompehuesos", {"potencia": 5, "efectos": [{"efecto": "aturdir", "prob": 100}] as Array[Dictionary]})
+	# RompeHuesos: hace retroceder; un rival que ya actuó pierde su siguiente turno.
+	var golpe: Movimiento = _mov(&"rompehuesos", {"potencia": 5, "efectos": [{"efecto": "retroceso", "prob": 100}] as Array[Dictionary]})
 	j = _dino(_especie(&"arctodus", [golpe, _mov(&"meneo")]), _stats(100, 50, 50, 50, 50, 5))
 	r = _dino(_especie(&"mozza", ["mordisco"]), _stats(100, 50, 50, 50, 50, 99))
 	motor = _motor(j, [r] as Array[DinoInstancia])
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
-	comprobar(_usos(MotorCombate.RIVAL) == 1 and _hay_mensaje("quedó aturdido"), "RompeHuesos aturde")
+	comprobar(_usos(MotorCombate.RIVAL) == 1 and not _hay_mensaje("retrocedió"), "RompeHuesos golpea a un rival que ya actuó")
 	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
-	comprobar(_usos(MotorCombate.RIVAL) == 1 and _hay_mensaje("está aturdido"), "El aturdido pierde su siguiente acción")
+	comprobar(_usos(MotorCombate.RIVAL) == 1 and _hay_mensaje("retrocedió"), "El rival retrocede y pierde su siguiente turno")
 	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
 	comprobar(_usos(MotorCombate.RIVAL) == 2, "Después vuelve a moverse")
 
