@@ -130,6 +130,7 @@ func _esperar_aceptar() -> void:
 		tiempo += get_process_delta_time()
 		_indicador.visible = fmod(tiempo, PERIODO_PARPADEO * 2.0) < PERIODO_PARPADEO
 		if Input.is_action_just_pressed(&"aceptar"):
+			Sonido.efecto(&"texto")
 			break
 	esperando = false
 	_indicador.visible = false

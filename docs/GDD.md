@@ -780,7 +780,7 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 - [ ] Más especies de tipo Tierra (hoy hay 2).
 - [ ] Captura, experiencia y niveles.
 - [ ] ¿Hay combates salvajes? Sin ellos casi no hay forma de ganar monedas.
-- [ ] Música y efectos de sonido (estilo).
+- [x] ~~Música y efectos de sonido (estilo)~~ 8 bits con tambores neandertales (15.1).
 - [ ] Papel de la lanza del neandertal.
 - [x] ~~¿El golpe crítico multiplica por 1.5?~~ Sí (el autor).
 - [x] ~~¿Rosendo y Kelvin dan 100 monedas como Steller?~~ Sí (el autor).
@@ -915,6 +915,11 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Postgame | Textos redactados para el juego: revisar la mochila, gracias de la contraparte, Josefina y Arthur, "X tomó el equipo de dinos de Y.", "¡¡¡GROOOAAAR!!!", "¡ARCTODUS huyó!" y el aviso de que no se puede salir de la cueva. |
 | Autor | **Segundo ajuste de balance** (del documento de diseño): Explosión de almas potencia **90** (era 80), Mordisco **30** (20), Embestida de calor **75** (65), Guillotina precisión **70** (60) y **siempre** hace retroceder si acierta (30 %), y los golpes poco eficaces hacen **×0.70** (×0.75). Cambia las tablas 9.1 y 10.6. |
 | Autor | **Aturdir y hacer retroceder son lo mismo:** el rival pierde su turno y sale "¡X retrocedió y perdió su turno!". Si ya había actuado, pierde el siguiente. Cambia la sección 10.5, donde no tenía efecto si el rival ya había actuado. |
+| Autor | **Sonido creado desde cero en 8 bits:** música con tambores y sonidos neandertales, una canción más vibrante para las batallas y ambiente al **75 %** del volumen. Los dinos hacen su ruido en su hoja de datos, al entrar en combate (uno por uno) y al caer derrotados (más lento, de dolor). |
+| 15 | **Música:** 8 canciones en bucle con tambores, huesos, flauta de hueso, cuerno, tronco soplado y cantos: título y cinemática, prado, tribus, volcán, combate, victoria, final feliz y final triste. |
+| 15 | **Gritos según animales de hoy:** T-Rey (caimán), Veloraz (halcón), Carnivex (cocodrilo), Dracobeast (ciervo), Mozza (orca y varano), Ictiorey (delfín), Dunkletipus (pez sapo), Spirokraken (nautilo), Trice (rinoceronte y toro), Parasiphon (su cresta, como un trombón), Brontopress (elefante y ballena), Estegostrius (avestruz), Saberbeast (tigre), Mamuthus (barrito de elefante) y Arctodus (oso). La música baja mientras ruge un dino. |
+| 15 | **Ambiente:** lava (Niveles 4 y 5), fuego (Nivel 3, hasta vencer a Kelvin), pájaros, viento y grillos; en las cinemáticas, temblores, lava que salpica, el destello de las leyendas y los rugidos. |
+| 15 | **Arte:** cada ataque suelta chispas, llamas, gotas, hojas o rocas según su tipo (más si el golpe quita un 35 % de los PS o más), y la lista del equipo muestra el dibujo de cada dino. |
 
 ---
 
@@ -937,3 +942,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Hito 14: decisiones de los dos finales anotadas en la sección 15.1. |
 | 2026-12-03 | Arctodus y postgame completo (las dos rutas y sus tres finales), a pedido del autor: anotados en la sección 15.1. |
 | 2026-12-03 | Segundo ajuste de balance del autor y regla de retroceder, anotados en la sección 15.1. |
+| 2026-12-03 | Hito 15: decisiones de sonido y arte anotadas en la sección 15.1. |

@@ -30,6 +30,15 @@ const TINTE_RUINA: Color = Color(0.72, 0.56, 0.58)
 const SITIOS: Array[Vector2] = [Vector2(42, 146), Vector2(198, 146), Vector2(92, 112), Vector2(154, 112), Vector2(122, 121)]
 const CERCA: int = 2
 
+## [música, ambiente] de cada final.
+const SONIDOS: Dictionary[Final, Array] = {
+	Final.BUENO: [&"final_feliz", &"grillos"],
+	Final.MALO: [&"final_triste", &"viento"],
+	Final.POSTGAME: [&"final_feliz", &"grillos"],
+	Final.RENACER: [&"final_feliz", &"pajaros"],
+	Final.RUINA: [&"final_triste", &"temblor"],
+}
+
 ## Para las pruebas.
 var tipo: Final = Final.BUENO
 var terminado: bool = false
@@ -38,6 +47,8 @@ var terminado: bool = false
 func _ready() -> void:
 	super()
 	tipo = _elegir_final()
+	Sonido.musica(SONIDOS[tipo][0])
+	Sonido.ambiente(SONIDOS[tipo][1])
 	match tipo:
 		Final.BUENO:
 			await _volver_al_prado()

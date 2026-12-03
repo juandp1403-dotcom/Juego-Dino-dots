@@ -52,7 +52,18 @@ const TEXTO_SIN_EFECTO: String = "No tendrá ningún efecto."
 const POSICION_PUNTOS_RIVAL: Vector2 = Vector2(12, 41)
 const Y_RETRATO: float = 4.0
 const POSICION_PUNTOS_JUGADOR: Vector2 = Vector2(158, 101)
+const RUTA_GOLPE: String = "res://assets/sprites/ui/golpe_%s.png"
+## Cómo saltan las piezas de cada tipo de ataque: [velocidad, gravedad, giro por segundo].
+const PIEZAS_GOLPE: Dictionary[String, Array] = {
+	"normal": [60.0, Vector2.ZERO, 0.0],
+	"fuego": [38.0, Vector2(0, -90), 0.0],
+	"agua": [70.0, Vector2(0, 190), 0.0],
+	"planta": [62.0, Vector2(0, 40), 400.0],
+	"tierra": [80.0, Vector2(0, 230), 250.0],
+}
 const SEGUNDOS_RETRATO: float = 0.3
+## Un golpe que quita esta parte de los PS suena más fuerte.
+const PARTE_GOLPE_FUERTE: float = 0.35
 
 @onready var fondo: Control = $Fondo
 @onready var sprite_rival: SpriteDino = $SpriteRival
@@ -86,6 +97,8 @@ var puntos_jugador: PuntosEquipo
 var retrato: TextureRect
 var _cola: Array[Dictionary] = []
 var _opciones: Dictionary = {}
+## Tipo del último ataque usado, en minúsculas.
+var _ataque: String = "normal"
 var _ids_mochila: Array[StringName] = []
 
 ## El dibujo no conserva la textura: se guarda aquí.
@@ -121,12 +134,17 @@ func combatir(equipo: Array[DinoInstancia], rivales: Array[DinoInstancia], opcio
 	_opciones = opciones
 	if not opciones.has("forcejeo"):
 		opciones["forcejeo"] = Catalogo.movimiento_forcejeo()
+	var musica_anterior: StringName = Sonido.musica_actual
+	Sonido.musica(&"combate")
 	motor = MotorCombate.new(equipo, rivales, opciones, rng)
 	_conectar_motor()
 	_preparar_interfaz()
 	await _fundir(0.0)
 
 	motor.iniciar()
+	# Primero ruge el rival, al presentarse; luego, el del jugador, con "¡Adelante…!".
+	_cola.insert(_cola.size() - 1, {"tipo": "grito", "lado": MotorCombate.JUGADOR})
+	_cola.insert(_cola.size() - 3, {"tipo": "grito", "lado": MotorCombate.RIVAL})
 	await _procesar_cola()
 	for texto: String in opciones.get("mensajes_primer_turno", []):
 		await caja_texto.mostrar(texto)
@@ -145,6 +163,8 @@ func combatir(equipo: Array[DinoInstancia], rivales: Array[DinoInstancia], opcio
 
 	await _mostrar_final()
 	await _fundir(1.0)
+	Sonido.callar_gritos()
+	Sonido.musica(musica_anterior)
 	combate_finalizado.emit(resultado)
 	return resultado
 
@@ -152,15 +172,17 @@ func combatir(equipo: Array[DinoInstancia], rivales: Array[DinoInstancia], opcio
 func _conectar_motor() -> void:
 	motor.mensaje.connect(func(t: String) -> void: _cola.append({"tipo": "mensaje", "texto": t}))
 	motor.ps_cambiado.connect(func(l: int, ps: int, maximo: int) -> void: _cola.append({"tipo": "ps", "lado": l, "ps": ps, "max": maximo}))
-	motor.golpe_recibido.connect(func(l: int, _d: int, _a: int, _b: int, _m: int) -> void: _cola.append({"tipo": "golpe", "lado": l}))
-	motor.movimiento_usado.connect(func(l: int, _m: Movimiento) -> void: _cola.append({"tipo": "movimiento", "lado": l}))
+	motor.golpe_recibido.connect(func(l: int, d: int, _a: int, _b: int, m: int) -> void: _cola.append({"tipo": "golpe", "lado": l, "fuerte": d >= m * PARTE_GOLPE_FUERTE}))
+	motor.movimiento_usado.connect(func(l: int, m: Movimiento) -> void: _cola.append({"tipo": "movimiento", "lado": l, "ataque": m.tipo}))
 	motor.estado_cambiado.connect(func(l: int, q: bool) -> void: _cola.append({"tipo": "estado", "lado": l, "quemado": q}))
 	motor.dino_debilitado.connect(func(l: int) -> void: _cola.append({"tipo": "debilitado", "lado": l}))
 	motor.rival_enviado.connect(func(l: Luchador) -> void: _cola.append({"tipo": "rival", "dino": l.dino}))
 	motor.jugador_retirado.connect(func(_l: Luchador) -> void: _cola.append({"tipo": "retirada"}))
 	motor.jugador_enviado.connect(func(l: Luchador) -> void: _cola.append({"tipo": "enviado", "luchador": l, "ps": l.dino.ps_actual}))
 	motor.entrenador_habla.connect(func(t: Array) -> void: _cola.append({"tipo": "entrenador", "textos": t}))
-	motor.objeto_usado.connect(func(id: StringName) -> void: EstadoJuego.quitar_objeto(id))
+	motor.objeto_usado.connect(func(id: StringName) -> void:
+		EstadoJuego.quitar_objeto(id)
+		_cola.append({"tipo": "objeto"}))
 	motor.combate_terminado.connect(func(r: int) -> void: resultado = r)
 
 
@@ -375,15 +397,24 @@ func _procesar_cola() -> void:
 					var enviado: Dictionary = _cola.pop_front()
 					_mostrar_dino_jugador(enviado["luchador"], enviado["ps"])
 					_actualizar_puntos()
+					_gritar(sprite_jugador)
 					var aparicion: Tween = _aparecer_tween(sprite_jugador)
 					await caja_texto.mostrar(evento["texto"], 0.0, auto)
 					if aparicion.is_running():
 						await aparicion.finished
 				else:
 					await caja_texto.mostrar(evento["texto"], 0.0, auto)
+			"grito":
+				_gritar(_sprite(evento["lado"]))
+			"objeto":
+				Sonido.efecto(&"curar")
 			"movimiento":
+				_ataque = String(evento["ataque"]).to_lower()
+				Sonido.efecto("ataque_" + _ataque)
 				await _embestir(evento["lado"])
 			"golpe":
+				Sonido.efecto(&"golpe_fuerte" if evento["fuerte"] else &"golpe")
+				_salpicar(_sprite(evento["lado"]), 14 if evento["fuerte"] else 8)
 				await _parpadear(evento["lado"])
 			"ps":
 				var barra: BarraPS = barra_jugador if evento["lado"] == MotorCombate.JUGADOR else barra_rival
@@ -391,18 +422,23 @@ func _procesar_cola() -> void:
 			"estado":
 				var etiqueta: Label = quemado_jugador if evento["lado"] == MotorCombate.JUGADOR else quemado_rival
 				etiqueta.visible = evento["quemado"]
+				if evento["quemado"]:
+					Sonido.efecto(&"quemado")
 			"debilitado":
+				_gritar(_sprite(evento["lado"]), true)
 				await _caer(evento["lado"])
 				_actualizar_puntos()
 			"rival":
 				_mostrar_dino_rival(evento["dino"])
 				_actualizar_puntos()
+				_gritar(sprite_rival)
 				await _aparecer(sprite_rival)
 			"retirada":
 				await _retirar(sprite_jugador)
 			"enviado":
 				_mostrar_dino_jugador(evento["luchador"], evento["ps"])
 				_actualizar_puntos()
+				_gritar(sprite_jugador)
 				await _aparecer(sprite_jugador)
 			"entrenador":
 				await _hablar_entrenador(evento["textos"])
@@ -410,6 +446,10 @@ func _procesar_cola() -> void:
 
 func _sprite(lado: int) -> SpriteDino:
 	return sprite_jugador if lado == MotorCombate.JUGADOR else sprite_rival
+
+
+func _gritar(sprite: SpriteDino, herido: bool = false) -> void:
+	Sonido.grito(sprite.especie.id, herido)
 
 
 func _embestir(lado: int) -> void:
@@ -420,6 +460,28 @@ func _embestir(lado: int) -> void:
 	tween.tween_property(sprite, "position:x", origen.x + DISTANCIA_EMBESTIDA * direccion, SEGUNDOS_EMBESTIDA)
 	tween.tween_property(sprite, "position:x", origen.x, SEGUNDOS_EMBESTIDA)
 	await tween.finished
+
+
+## Llamas, gotas, hojas, rocas o chispas que saltan del dino golpeado.
+func _salpicar(sprite: SpriteDino, cuantas: int) -> void:
+	var piezas: CPUParticles2D = CPUParticles2D.new()
+	piezas.texture = load(RUTA_GOLPE % _ataque)
+	piezas.one_shot = true
+	piezas.explosiveness = 0.85
+	piezas.amount = cuantas
+	piezas.lifetime = 0.6
+	piezas.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	piezas.emission_sphere_radius = 14.0
+	piezas.direction = Vector2.UP
+	piezas.spread = 180.0
+	piezas.initial_velocity_min = PIEZAS_GOLPE[_ataque][0] * 0.5
+	piezas.initial_velocity_max = PIEZAS_GOLPE[_ataque][0]
+	piezas.gravity = PIEZAS_GOLPE[_ataque][1]
+	piezas.angular_velocity_max = PIEZAS_GOLPE[_ataque][2]
+	piezas.position = sprite.position + Vector2(sprite.size.x / 2.0, sprite.size.y - 30.0)
+	add_child(piezas)
+	move_child(piezas, $CajaRival.get_index())   # delante de los dinos y detrás de los recuadros
+	piezas.finished.connect(piezas.queue_free)
 
 
 func _parpadear(lado: int) -> void:
@@ -500,6 +562,7 @@ func _al_cambiar_ps_jugador(ps: int) -> void:
 func _mostrar_final() -> void:
 	match resultado:
 		MotorCombate.Resultado.VICTORIA:
+			Sonido.musica(&"victoria")
 			# Como en Rojo Fuego, el entrenador vencido aparece para hablar.
 			if not sprite_rival.visible:
 				await _mostrar_retrato(true)
@@ -508,12 +571,16 @@ func _mostrar_final() -> void:
 					await _decir_entrenador(paso)
 				elif paso is Dictionary and paso.has("monedas"):
 					EstadoJuego.sumar_monedas(int(paso["monedas"]))
+					Sonido.efecto(&"monedas")
 					await caja_texto.mostrar("¡Recibiste %d monedas!" % int(paso["monedas"]))
 				elif paso is Dictionary and paso.has("objeto"):
 					var id: StringName = StringName(paso["objeto"])
 					EstadoJuego.agregar_objeto(id)
+					Sonido.efecto(&"objeto")
 					await caja_texto.mostrar("¡Recibiste una %s!" % Objetos.nombre(id).to_upper())
 		MotorCombate.Resultado.DERROTA:
+			Sonido.musica(&"")
+			Sonido.efecto(&"derrota")
 			var textos: Array = _opciones.get("textos_derrota", [])
 			if not textos.is_empty():
 				if sprite_rival.visible:

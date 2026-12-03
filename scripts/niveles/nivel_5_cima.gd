@@ -100,6 +100,7 @@ func _elegir_bestia() -> StringName:
 	var elegida: StringName = await pantalla.elegir(ids)
 	var otra: StringName = ids[0] if elegida == ids[1] else ids[1]
 	if EstadoJuego.agregar_dino(elegida):
+		Sonido.efecto(&"se_une")
 		await Dialogo.decir(TEXTO_SE_UNE % Catalogo.obtener_especie(elegida).nombre.to_upper())
 	pantalla.queue_free()
 	await _bajar(bestias[elegida])

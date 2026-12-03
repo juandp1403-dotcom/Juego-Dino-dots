@@ -136,6 +136,8 @@ func _ready() -> void:
 	if EstadoJuego.bandera(EstadoJuego.BANDERA_KELVIN_VENCIDO):
 		_quitar_tribu()
 		fuego.queue_free()
+	else:
+		Sonido.ambiente(&"fuego")
 
 
 func _quitar_tribu() -> void:
@@ -146,6 +148,7 @@ func _quitar_tribu() -> void:
 # --- Postgame ---
 
 func _preparar_postgame() -> void:
+	Sonido.escena("nivel_0_prado")   # la ladera ya es verde
 	($Fondo as Sprite2D).texture = FONDO_VERDE
 	_quitar_tribu()
 	fuego.queue_free()
@@ -287,6 +290,7 @@ func _luchar_con_amigo(amigo: Npc, retrato: Texture2D, tipos: Array[String], exc
 ## Alfi lanza la piedra, que gira en el aire y cae mostrando el resultado (50 %).
 func _lanzar(piedra: Sprite2D) -> int:
 	var lado: int = rng.randi_range(CARA, CRUZ)
+	Sonido.suceso(&"piedra")
 	piedra.texture = TEXTURA_PIEDRA
 	piedra.hframes = 3
 	piedra.z_index = 1
@@ -342,6 +346,8 @@ func _se_van() -> void:
 		nodo.visible = false
 	await get_tree().create_timer(0.3).timeout
 	await Transicion.desde_negro()
+	Sonido.ambiente(&"viento")
+	Sonido.suceso(&"apagar")
 	for hijo: Node in fuego.get_children():
 		if hijo is Llama:
 			hijo.apagar()

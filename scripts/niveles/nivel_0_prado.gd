@@ -77,6 +77,7 @@ func _revisar_esqueleto(_jugador: Node) -> void:
 		var id: StringName = await pantalla.elegir(INICIALES)
 		EstadoJuego.dar_dino_inicial(id)
 		EstadoJuego.poner_bandera(EstadoJuego.BANDERA_BOLSA_ABIERTA)
+		Sonido.efecto(&"se_une")
 		await Dialogo.decir(TEXTO_SE_UNE % EstadoJuego.dino_principal().nombre_mayusculas())
 		pantalla.queue_free()
 		await _explicar_tipos()

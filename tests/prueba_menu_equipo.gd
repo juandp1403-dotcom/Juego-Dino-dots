@@ -117,7 +117,7 @@ func ejecutar() -> void:
 	await _tocar(&"mover_abajo")
 	await _tocar(&"aceptar")
 	await _cuadros(6)
-	comprobar(_menu.get_children().any(func(n: Node) -> bool: return n is PanelTipos), "TIPOS muestra la tabla")
+	comprobar(_menu.get_children().any(func(n: Node) -> bool: return n.has_method("resaltar")), "TIPOS muestra la tabla")
 	await _hasta(func() -> bool: return _toca_hasta_cerrar())
 	await _cuadros(4)
 	await _tocar(&"cancelar")
@@ -149,7 +149,7 @@ func _hoja() -> Node:
 	if _equipo() == null:
 		return null
 	for hijo: Node in _equipo().get_children():
-		if hijo is HojaDino and not hijo.is_queued_for_deletion():
+		if hijo.has_method("esta_abierta") and not hijo.is_queued_for_deletion():
 			return hijo
 	return null
 

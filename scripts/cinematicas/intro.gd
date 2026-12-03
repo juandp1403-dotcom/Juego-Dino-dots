@@ -6,14 +6,14 @@ const ESCENA_SIGUIENTE: String = "res://scenes/ui/elegir_personaje.tscn"
 ## Las imágenes miden 272 px de ancho: la cámara se desliza lo que sobra de la pantalla.
 const ESCENAS: Array[Dictionary] = [
 	{"imagen": preload("res://assets/sprites/cinematica/intro_1.png"),
-		"texto": "Érase una vez, en una época muy antigua,"},
+		"ambiente": &"pajaros", "grito": &"parasiphon", "texto": "Érase una vez, en una época muy antigua,"},
 	{"imagen": preload("res://assets/sprites/cinematica/intro_2.png"),
-		"texto": "cuando por azares de la vida los homínidos evolucionaron millones de años antes…"},
+		"ambiente": &"fuego", "texto": "cuando por azares de la vida los homínidos evolucionaron millones de años antes…"},
 	{"imagen": preload("res://assets/sprites/cinematica/intro_3.png"),
-		"texto": "Estos seres razonantes encontraron que los dinosaurios se valían de los elementos naturales…"},
+		"ambiente": &"viento", "grito": &"t_rey", "efecto": &"ataque_fuego", "texto": "Estos seres razonantes encontraron que los dinosaurios se valían de los elementos naturales…"},
 	{"imagen": preload("res://assets/sprites/cinematica/intro_4.png"),
-		"texto": "…y los usaron a su conveniencia."},
-	{"texto": "Ahora todos tienen su propio monstruo para luchar y defenderse en este mundo cambiante."},
+		"ambiente": &"viento", "grito": &"carnivex", "texto": "…y los usaron a su conveniencia."},
+	{"ambiente": &"lava", "texto": "Ahora todos tienen su propio monstruo para luchar y defenderse en este mundo cambiante."},
 ]
 const CAPAS: Array[Texture2D] = [
 	preload("res://assets/sprites/cinematica/intro_5_cielo.png"),
@@ -84,6 +84,7 @@ func _reproducir() -> void:
 		if _saltar:
 			break
 		await _fundir(1.0)
+	Sonido.ambiente(&"")
 	while Transicion.ocupada:
 		await get_tree().process_frame
 	Transicion.cambiar_escena(ESCENA_SIGUIENTE)
@@ -116,6 +117,12 @@ func _preparar(i: int) -> void:
 	_texto.text = ESCENAS[i]["texto"]
 	_texto.visible_characters = 0
 	_mover_capas()
+	Sonido.ambiente(ESCENAS[i]["ambiente"])
+	Sonido.callar_gritos()
+	if ESCENAS[i].has("grito"):
+		Sonido.grito(ESCENAS[i]["grito"])
+	if ESCENAS[i].has("efecto"):
+		Sonido.efecto(ESCENAS[i]["efecto"])
 
 
 ## Humo que sube del cráter o chispas de lava que saltan.

@@ -109,15 +109,18 @@ func _process(_delta: float) -> void:
 	elif Input.is_action_just_pressed(&"aceptar"):
 		activo = false
 		_resultado = indice
+		Sonido.efecto(&"aceptar")
 		elegido.emit(indice)
 		return
 	elif Input.is_action_just_pressed(&"cancelar") and permite_cancelar:
 		activo = false
 		_resultado = -1
+		Sonido.efecto(&"cancelar")
 		cancelado.emit()
 		return
 	if nuevo != indice:
 		indice = nuevo
+		Sonido.efecto(&"cursor")
 		_actualizar_cursor()
 		seleccion_cambiada.emit(indice)
 

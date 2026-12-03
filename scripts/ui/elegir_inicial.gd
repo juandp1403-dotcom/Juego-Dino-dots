@@ -102,11 +102,14 @@ func _esperar_aceptar() -> bool:
 			indice += 1
 			_actualizar()
 		elif Input.is_action_just_pressed(&"aceptar"):
+			Sonido.efecto(&"aceptar")
 			return true
 	return false
 
 
 func _actualizar() -> void:
+	if _activo:
+		Sonido.efecto(&"cursor")
 	for i: int in _cartas.size():
 		_cartas[i].seleccionada = i == indice
 	var especie: DinoEspecie = _especies[indice]

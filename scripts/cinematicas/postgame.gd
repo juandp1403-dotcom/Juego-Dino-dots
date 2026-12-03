@@ -27,6 +27,9 @@ var nota: Panel
 
 func _ready() -> void:
 	super()
+	var ruinas: bool = EstadoJuego.bandera(EstadoJuego.BANDERA_FINAL_MALO) and not EstadoJuego.bandera(EstadoJuego.BANDERA_POSTGAME_GANADO)
+	Sonido.musica(&"final_triste" if ruinas else &"prado")
+	Sonido.ambiente(&"viento" if ruinas else &"pajaros")
 	if EstadoJuego.bandera(EstadoJuego.BANDERA_POSTGAME_GANADO):
 		await _epilogo()
 	elif EstadoJuego.bandera(EstadoJuego.BANDERA_FINAL_MALO):

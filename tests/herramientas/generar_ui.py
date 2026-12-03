@@ -13,7 +13,7 @@ import math
 import random
 import re
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 
 RAIZ = Path(__file__).resolve().parents[2]
 UI = RAIZ / "assets/sprites/ui"
@@ -245,10 +245,77 @@ def objeto(nombre: str, tinte: tuple = (1, 1, 1)) -> Image.Image:
 	return Image.merge("RGBA", [c.point(lambda v, f=f: int(v * f)) for c, f in zip((r, g, b), tinte)] + [a])
 
 
+# Lo que salta al golpear con cada tipo de ataque (golpe_<tipo>.png): 9×9 píxeles.
+GOLPES = {
+	"normal": ({"#": "#FFFFFF", "o": "#FFE27A", "x": "#B4641E"}, """
+....x....
+...xox...
+...x#x...
+.xxo#oxx.
+xo#####ox
+.xxo#oxx.
+...x#x...
+...xox...
+....x...."""),
+	"fuego": ({"#": "#FFF0A0", "o": "#FFA028", "x": "#D8401E"}, """
+....x....
+...xx....
+...xox.x.
+..xoox.x.
+.xxooxxx.
+.xoo#oox.
+.xo###ox.
+.xxo#oxx.
+...xxx..."""),
+	"agua": ({"#": "#E8FBFF", "o": "#58B8F0", "x": "#1E5AA8"}, """
+....x....
+....x....
+...xox...
+...xox...
+..xooox..
+.xo#ooox.
+.xo#ooox.
+.xxooox..
+...xxx..."""),
+	"planta": ({"#": "#C8F078", "o": "#58B030", "x": "#1E5A28"}, """
+......xxx
+....xxoox
+..xxooo#x
+.xooo#oox
+.xoo#ooox
+xoo#ooox.
+xo#ooox..
+x#xxxx...
+x........"""),
+	"tierra": ({"#": "#D8B07C", "o": "#9A6C40", "x": "#4A2E1C"}, """
+...xxxx..
+.xx##oox.
+.x##oooox
+x##ooooox
+x#oooooox
+xoooooxox
+.xoooooox
+.xxoooxx.
+...xxx..."""),
+}
+
+
+def golpe(tipo: str) -> Image.Image:
+	colores, dibujo = GOLPES[tipo]
+	img = Image.new("RGBA", (9, 9))
+	for y, fila in enumerate(dibujo.split()):
+		for x, letra in enumerate(fila):
+			if letra != ".":
+				img.putpixel((x, y), ImageColor.getrgb(colores[letra]) + (255,))
+	return img
+
+
 if __name__ == "__main__":
 	UI.mkdir(parents=True, exist_ok=True)
 	for dibujo in (panel, marco, tecla, logo):
 		dibujo().save(UI / (dibujo.__name__ + ".png"))
+	for tipo in GOLPES:
+		golpe(tipo).save(UI / ("golpe_%s.png" % tipo))
 	for nombre, ambiente in FONDOS.items():
 		combate(ambiente).save(UI / (nombre + ".png"))
 	print("Interfaz generada en", UI)

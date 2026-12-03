@@ -57,6 +57,7 @@ func _hablar_con_josefina(_jugador: Node) -> void:
 		return
 	await josefina.decir(TEXTOS_JOSEFINA_CURA[0])
 	EstadoJuego.curar_equipo()
+	Sonido.efecto(&"curar")
 	await josefina.decir([TEXTOS_JOSEFINA_CURA[1], TEXTO_JOSEFINA_ADIOS])
 
 
@@ -100,6 +101,7 @@ func _regalar_dino(excluidas: Array[StringName], bandera: StringName, cartas: Ar
 	var id: StringName = await pantalla.elegir(cartas)
 	EstadoJuego.poner_bandera(bandera)
 	if EstadoJuego.agregar_dino(id):
+		Sonido.efecto(&"se_une")
 		await Dialogo.decir(TEXTO_SE_UNE % Catalogo.obtener_especie(id).nombre.to_upper())
 	pantalla.queue_free()
 

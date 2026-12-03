@@ -132,6 +132,7 @@ func _combatir_con_sekita(textos_derrota: Array[String] = []) -> bool:
 
 func _unir(id: StringName) -> void:
 	if EstadoJuego.agregar_dino(id):
+		Sonido.efecto(&"se_une")
 		await Dialogo.decir(TEXTO_SE_UNE % Catalogo.obtener_especie(id).nombre.to_upper())
 
 
@@ -368,6 +369,7 @@ func _suelta_la_presa() -> void:
 
 func _rugir() -> void:
 	_temblar(0.9)
+	Sonido.grito(EstadoJuego.ESPECIE_ARCTODUS)
 	await Dialogo.decir(TEXTO_RUGIDO, Catalogo.obtener_especie(EstadoJuego.ESPECIE_ARCTODUS).nombre if EstadoJuego.bandera(EstadoJuego.BANDERA_ARCTODUS) else DESCONOCIDO)
 
 
@@ -379,6 +381,7 @@ func _saltar(sprite: Sprite2D) -> void:
 
 
 func _temblar(segundos: float) -> void:
+	Sonido.suceso(&"temblor", segundos)
 	var tween: Tween = create_tween()
 	for i: int in int(segundos / 0.05):
 		tween.tween_callback(jugador.camara.set_offset.bind(Vector2(randi_range(-2, 2), randi_range(-1, 1))))
@@ -388,6 +391,7 @@ func _temblar(segundos: float) -> void:
 
 ## Gotas de lava donde algo sale del volcán.
 func _salpicar(centro: Vector2) -> void:
+	Sonido.suceso(&"salpicar")
 	var gotas: CPUParticles2D = CPUParticles2D.new()
 	gotas.one_shot = true
 	gotas.explosiveness = 0.5
@@ -410,6 +414,7 @@ func _salpicar(centro: Vector2) -> void:
 
 ## El ataque de las dos leyendas: un destello que se lleva a Sekita y su trono.
 func _destello() -> void:
+	Sonido.suceso(&"destello")
 	var luz: ColorRect = ColorRect.new()
 	luz.size = Vector2(240, 160)
 	luz.z_index = 2

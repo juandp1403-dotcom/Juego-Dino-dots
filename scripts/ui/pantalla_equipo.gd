@@ -1,7 +1,7 @@
 class_name PantallaEquipo
 extends Panel
 ## Pantalla del equipo (GDD 6.2), como la de los RPG de GBA: una fila por dino (hasta 5) con
-## nombre, tipo, barra y PS. El que lucha va marcado y los debilitados, en gris.
+## dibujo, nombre, tipo, barra y PS. El que lucha va marcado y los debilitados, en gris.
 ## Se usa en combate (CAMBIAR / DATOS), al usar un objeto y en el menú de pausa (DATOS / MOVER).
 ## Uso:  var pantalla: PantallaEquipo = PantallaEquipo.new(); padre.add_child(pantalla)
 ##       pantalla.configurar(EstadoJuego.equipo, indice_activo)
@@ -11,6 +11,8 @@ extends Panel
 
 signal aviso_cerrado
 
+const RUTA_MINI: String = "res://assets/sprites/dinos/mini/%s.png"
+const ANCHO_MINI: float = 36.0
 const ALTO_FILA: float = 24.0
 const MARGEN_SUPERIOR: float = 4.0
 const RECT_AYUDA: Rect2 = Rect2(0, 128, 240, 32)
@@ -46,7 +48,7 @@ func _ready() -> void:
 	_ayuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel_ayuda.add_child(_ayuda)
 	lista = MenuOpciones.new()
-	lista.position = Vector2(8, MARGEN_SUPERIOR + 2.0)
+	lista.position = Vector2(4.0 + ANCHO_MINI, MARGEN_SUPERIOR + 2.0)
 	lista.alto_fila = ALTO_FILA
 	lista.ancho_columna = 80.0
 	add_child(lista)
@@ -149,18 +151,22 @@ func _crear_fila(dino: DinoInstancia, i: int) -> Panel:
 	add_child(fila)
 	if i == indice_activo:
 		fila.self_modulate = COLOR_ACTIVO
-	_etiqueta(fila, dino.tipo(), Vector2(104, 2)).add_theme_color_override(&"font_color", CartaDino.color_de_tipo(dino.tipo()).darkened(0.2))
+	var mini: TextureRect = TextureRect.new()
+	mini.texture = load(RUTA_MINI % dino.especie.id)
+	mini.position = Vector2(4.0 + floorf((30.0 - mini.texture.get_width()) / 2.0), ALTO_FILA - 2.0 - mini.texture.get_height())
+	fila.add_child(mini)
+	_etiqueta(fila, dino.tipo(), Vector2(122, 2)).add_theme_color_override(&"font_color", CartaDino.color_de_tipo(dino.tipo()).darkened(0.2))
 	var estado: String = TEXTO_DEBILITADO if dino.esta_debilitado() else (TEXTO_LUCHANDO if i == indice_activo else "")
 	var etiqueta_estado: Label = _etiqueta(fila, estado, Vector2(160, 2))
 	etiqueta_estado.size = Vector2(66, 13)
 	etiqueta_estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_etiqueta(fila, "PS", Vector2(11, 11))
+	_etiqueta(fila, "PS", Vector2(ANCHO_MINI + 7.0, 11))
 	var barra: BarraPS = BarraPS.new()
-	barra.position = Vector2(26, 15)
-	barra.size = Vector2(80, 5)
+	barra.position = Vector2(ANCHO_MINI + 22.0, 15)
+	barra.size = Vector2(78, 5)
 	fila.add_child(barra)
 	barra.fijar(dino.ps_actual, dino.ps_max())
-	_etiqueta(fila, "%d/%d" % [dino.ps_actual, dino.ps_max()], Vector2(112, 11))
+	_etiqueta(fila, "%d/%d" % [dino.ps_actual, dino.ps_max()], Vector2(ANCHO_MINI + 106.0, 11))
 	if dino.esta_debilitado():
 		fila.modulate = COLOR_DEBILITADO
 	return fila

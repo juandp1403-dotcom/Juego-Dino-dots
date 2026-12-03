@@ -6,6 +6,7 @@ Uso (desde la raíz del proyecto):
 Salida:
   assets/sprites/dinos/<id>.png             píxeles originales (o exactamente la mitad), mirando a la
                                             izquierda; el dino del jugador se dibuja reflejado
+  assets/sprites/dinos/mini/<id>.png        los mismos, en pequeño, para la lista del equipo
   assets/sprites/personajes/retratos/*.png  cuerpo entero del jugador y de los NPC (combate y menús)
 """
 import sys
@@ -38,6 +39,8 @@ MIRAN_A_LA_DERECHA = ["trice"]
 # Filas con el nombre escrito que se borran antes: id -> (desde, hasta).
 TEXTOS = {"ictiorey": (158, 200), "dunkletipus": (0, 20)}
 
+MINI = (30, 21)   # tamaño máximo
+
 NPC = "r0t2j0r0t2j0r0t2.jpg"
 PAREJA = "68y85k68y85k68y8.jpg"
 # nombre: (archivo, tamaño de su píxel, reducir, recorte nativo x0 y0 x1 y1 o None, opciones)
@@ -63,6 +66,13 @@ def guardar(img: np.ndarray, ruta: str) -> None:
 	print("%-52s %dx%d" % (ruta, *final.size))
 
 
+def miniaturas() -> None:
+	(RAIZ / "assets/sprites/dinos/mini").mkdir(exist_ok=True)
+	for nombre in DINOS:
+		img = np.array(Image.open(RAIZ / "assets/sprites/dinos" / (nombre + ".png")).convert("RGBA"))
+		guardar(reducida(img, min(MINI[0] / img.shape[1], MINI[1] / img.shape[0])), "assets/sprites/dinos/mini/%s.png" % nombre)
+
+
 def main(carpeta: Path) -> None:
 	leidas = {}
 
@@ -83,6 +93,7 @@ def main(carpeta: Path) -> None:
 		if nombre in MIRAN_A_LA_DERECHA:
 			img = img[:, ::-1]
 		guardar(img, "assets/sprites/dinos/%s.png" % nombre)
+	miniaturas()
 	for nombre, (archivo, celda, mitad, recorte, opciones) in RETRATOS.items():
 		a = leer(archivo, celda)
 		if recorte:

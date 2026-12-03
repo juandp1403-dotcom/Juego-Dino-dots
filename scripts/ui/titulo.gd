@@ -38,6 +38,7 @@ var _hay_partida: bool = false
 
 
 func _ready() -> void:
+	Sonido.escena("titulo")
 	_hay_partida = EstadoJuego.existe_partida()
 	_crear_titulo()
 	_crear_menu()
@@ -109,7 +110,7 @@ func _bucle_menu() -> void:
 				Transicion.cambiar_escena(ESCENA_PRUEBA_COMBATE)
 				return
 			Opcion.SALIR:
-				get_tree().quit()
+				Sonido.cerrar_juego()
 				return
 
 

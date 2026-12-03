@@ -173,10 +173,12 @@ func _usar_objeto(id: StringName) -> void:
 			var ataque: int = await pantalla_equipo.elegir_ataque(indice)
 			if ataque >= 0 and EstadoJuego.quitar_objeto(id):
 				dino.restaurar_pa(ataque)
+				Sonido.efecto(&"curar")
 				await pantalla_equipo.avisar("¡%s recuperó los PA de %s!" % [dino.nombre_mayusculas(), dino.movimientos()[ataque].nombre])
 				break
 		elif EstadoJuego.quitar_objeto(id):
 			var curado: int = dino.curar_ps(Objetos.cura(id))
+			Sonido.efecto(&"curar")
 			pantalla_equipo.configurar(EstadoJuego.equipo)
 			pantalla_equipo.lista.indice = indice
 			await pantalla_equipo.avisar("¡%s recuperó %d PS!" % [dino.nombre_mayusculas(), curado])
@@ -201,6 +203,7 @@ func _guardar() -> void:
 	var respuesta: int = await Dialogo.preguntar("¿Quieres guardar la partida?", SI_NO)
 	if respuesta == 0:
 		if EstadoJuego.guardar() == OK:
+			Sonido.efecto(&"guardar")
 			await Dialogo.decir("%s guardó la partida." % EstadoJuego.nombre_visible())
 		else:
 			await Dialogo.decir("No se pudo guardar la partida.")

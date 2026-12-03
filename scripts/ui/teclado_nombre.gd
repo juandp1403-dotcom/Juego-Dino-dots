@@ -83,10 +83,12 @@ func _process(delta: float) -> void:
 		if nombre.is_empty():
 			_terminar("")
 		else:
+			Sonido.efecto(&"cancelar")
 			_borrar()
 
 
 func _mover(dx: int, dy: int) -> void:
+	Sonido.efecto(&"cursor")
 	var x: float = _posicion(columna, fila).x
 	fila = posmod(fila + dy, FILAS.size() + 1)
 	if dy != 0:
@@ -101,6 +103,7 @@ func _mover(dx: int, dy: int) -> void:
 
 
 func _pulsar() -> void:
+	Sonido.efecto(&"aceptar")
 	if fila < FILAS.size():
 		if nombre.length() < EstadoJuego.LARGO_MAX_NOMBRE:
 			var letra: String = FILAS[fila][columna]

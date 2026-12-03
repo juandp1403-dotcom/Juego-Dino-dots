@@ -21,6 +21,7 @@ var menu_abierto: bool = false
 
 
 func _ready() -> void:
+	Sonido.escena(scene_file_path.get_file().get_basename())
 	var punto: StringName = EstadoJuego.punto_entrada
 	EstadoJuego.punto_entrada = &""
 	if punto == &"" and EstadoJuego.escena_actual == scene_file_path and not _bloqueada(EstadoJuego.posicion_jugador):
@@ -77,6 +78,7 @@ func _al_pisar_salida(salida: Node) -> void:
 		jugador.bloqueado = false
 		return
 	EstadoJuego.punto_entrada = salida.punto_destino
+	Sonido.efecto(&"paso")
 	await Transicion.cambiar_escena(salida.destino)
 
 
@@ -103,6 +105,7 @@ func abrir_menu_pausa() -> void:
 	menu_abierto = true
 	jugador.bloqueado = true
 	_guardar_posicion()
+	Sonido.efecto(&"menu")
 	var menu: MenuPausa = ESCENA_MENU_PAUSA.instantiate()
 	add_child(menu)
 	await menu.abrir()

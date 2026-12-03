@@ -13,6 +13,9 @@ func _initialize() -> void:
 	await process_frame
 	print("== %s ==" % get_script().resource_path.get_file())
 	await ejecutar()
+	# Que el audio suelte lo que suena antes de salir.
+	autoload("Sonido").callar_todo()
+	await create_timer(0.2, true, false, true).timeout
 	print("-- %d comprobaciones, %d fallos --" % [_comprobaciones, _fallos])
 	print("RESULTADO: %s" % ("OK" if _fallos == 0 else "FALLO"))
 	quit(0 if _fallos == 0 else 1)

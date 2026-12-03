@@ -120,6 +120,7 @@ func _comprar(articulo: Dictionary) -> void:
 		return
 	for k: int in n:
 		EstadoJuego.comprar(id, precio)
+	Sonido.efecto(&"monedas")
 	_actualizar()
 	await _decir(TEXTO_GRACIAS)
 
@@ -161,6 +162,7 @@ func _process(_delta: float) -> void:
 		cantidad_elegida.emit(0)
 		return
 	if cantidad != anterior:
+		Sonido.efecto(&"cursor")
 		_mostrar_cantidad()
 
 

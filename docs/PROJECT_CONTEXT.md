@@ -11,9 +11,9 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 
 ## Estado actual
-- Último hito completado: **14 · Finales** ✅ y el **postgame** ✅ (historia, escenas 8 a 10)
+- Último hito completado: **15 · Arte y sonido** ✅ (antes, el **postgame** ✅, escenas 8 a 10 de la historia)
 - Después del Hito 9 se hizo la **mejora visual** con 4 referencias del autor (GDD 15.1, "Arte"). Ese estilo es el estándar de todos los visuales del juego.
-- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 15 · Arte y sonido**, cuando el autor lo diga.
+- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 16 · Exportar**, cuando el autor lo diga.
 
 | Hito | Estado |
 |---|---|
@@ -33,7 +33,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 | 13 · Niveles 4 y 5 — Cueva y cima | ✅ (`tests/prueba_nivel_4.gd`, `tests/prueba_nivel_5.gd`; manual: vencer a Kelvin y entrar en la cueva) |
 | 14 · Finales | ✅ (`tests/prueba_nivel_5.gd`; manual: vencer a Sekita o perder contra él) |
 | Postgame (Arctodus) | ✅ (`tests/prueba_postgame.gd`; manual: terminar la historia y pulsar Continuar) |
-| 15 · Arte y sonido | pendiente (antes hay que acordar el arte y el sonido con el autor) |
+| 15 · Arte y sonido | ✅ (`tests/prueba_sonido.gd`; manual: F5 con altavoces) |
 | 16 · Exportar | pendiente |
 
 ## Configuración del proyecto
@@ -46,7 +46,8 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `EstadoJuego` (`scripts/autoload/estado_juego.gd`): personaje, nombre, monedas, mochila, equipo (`Array[DinoInstancia]`), `stats_especies`, `equipo_steller`, `equipo_rosendo`, `equipo_kelvin`, `equipo_sekita`, banderas (`bolsa_abierta`, `tutorial_hecho`, `steller_vencido`, `regalo_nivel_2`, `subordinado_vencido`, `rosendo_vencido`, `regalo_nivel_3`, `amigos_vencidos`, `kelvin_vencido`, `albeiro_cueva`, `final_bueno`, `final_malo`), escena, posición y dirección. API: `nueva_partida()`, `dar_dino_inicial()`, `crear_dino()`, `crear_equipo_steller()`, `crear_equipo_rosendo()`, `crear_equipo_subordinado()`, `crear_equipo_kelvin()`, `crear_equipo_sekita(bestia)`, `crear_equipo_de_tipos(tipos, excluidas)` (Alfi y Lucía), `agregar_dino(id) -> bool` (máximo `Balance.MAX_EQUIPO` = 5), `equipo_lleno()`, `intercambiar_dinos(a, b)`, `equipo_puede_luchar()`, `curar_equipo()`, `sumar_monedas()`/`restar_monedas()` (mínimo 0), `comprar()`, `quitar_objeto()`, `bandera()`/`poner_bandera()`, `guardar()`/`cargar()`/`existe_partida()`. Señales: `monedas_cambiadas` y `mochila_cambiada`. `ruta_guardado` se puede cambiar en las pruebas. `nueva_partida()` lee el guardado anterior para no repetir los equipos de los líderes (`MAX_REPETIDOS`) ni los regalos (`regalos_ofrecidos`, `regalos_anteriores`).
 - `Transicion` (`scripts/autoload/transicion.gd`, capa 100): `await cambiar_escena(ruta)` (fundido a negro de 0.3 s), `a_negro()`, `desde_negro()`. `ocupada` es true durante el cambio.
 - `Dialogo` (`scripts/autoload/dialogo.gd`, capa 20): `await decir(texto o [textos], quien)`, `await preguntar(texto, opciones, permite_cancelar, quien) -> int` (−1 = cancelado) y `await subtitulo(texto)` (texto centrado sobre la pantalla oscurecida). `activo` es true mientras está abierto.
-- Orden de los autoloads: Catalogo → EstadoJuego → Transicion → Dialogo.
+- `Sonido` (`scripts/autoload/sonido.gd`): `escena(nombre)` (tabla `ESCENAS`), `musica(id)`, `ambiente(id)`, `grito(especie, herido)` (en cola: nunca se mezclan), `efecto(id)` y `suceso(id, segundos)`. Los volúmenes están en los canales de `default_bus_layout.tres` (Ambiente al 75 %; Musica baja sola con los gritos).
+- Orden de los autoloads: Sonido → Catalogo → EstadoJuego → Transicion → Dialogo.
 - `EstadoJuego.punto_entrada` (no se guarda): marcador por el que se entra al siguiente nivel.
 
 ## Datos
@@ -83,7 +84,13 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `scenes/combate/pantalla_combate.tscn` (`PantallaCombate`, CanvasLayer): `await pantalla.combatir(equipo, rivales, opciones)` devuelve `MotorCombate.Resultado`. Acciones LUCHAR / DINOS / MOCHILA (el menú recuerda la última). Opciones extra: `mensajes_primer_turno`, `premios_victoria` (String, `{"monedas":n}` o `{"objeto":id}`), `monedas_derrota`, `quien` (nombre que se ve cuando habla el entrenador), `textos_derrota` (lo que dice el entrenador si el jugador pierde) y `retrato_entrenador` (Texture2D: entra cuando el entrenador habla entre dinos y al ganar). Descuenta los objetos de `EstadoJuego` al usarlos. El fondo es `assets/sprites/ui/combate_<escena>.png` (tabla `FONDOS` de `generar_ui.py`) o, si no existe, `combate_fondo.png`. Los eventos del motor se encolan y se reproducen después; por eso "enviado" lleva los PS del momento en que salió el dino.
 - `scripts/combate/sprite_dino.gd` (`SpriteDino`): dibuja `sprite_frente` a tamaño real (52 a 92 px), apoyado abajo. Con `de_espaldas`, usa `sprite_espalda` o el frente reflejado. Sin imagen, dibuja la caja de color.
 
+## Sonido
+- Todo se sintetiza con Python (numpy y scipy), sin grabaciones: `python tests/herramientas/generar_musica.py [canción]` (partituras en texto) y `generar_sonidos.py` (gritos, efectos y ambiente). `chip.py` tiene los instrumentos. Salida: WAV de 8 bits en `assets/audio/`; los bucles llevan su marca dentro del archivo.
+- Una especie nueva necesita `assets/audio/gritos/<id>.wav` y `assets/sprites/dinos/mini/<id>.png`.
+- Para ejecutar capturas sin que suenen: `--audio-driver Dummy`.
+
 ## Pruebas
+- `tests/prueba_sonido.gd`: existen todos los sonidos que pide el código, los bucles se repiten, los gritos esperan su turno y suenan en orden en un combate.
 - Pruebas de interfaz: simula teclas con `Input.parse_input_event(InputEventAction)`, NO con `Input.action_press()`, porque desde una corrutina la pulsación puede no verse. No pongas tipos de clases que usan autoloads (p. ej. `PantallaCombate`) en scripts `-s`: usa `Node`.
 - En Windows, `timeout` de Git Bash no mata el Godot hijo. Las pruebas largas deben limitarse a sí mismas (MAX_SEGUNDOS).
 - Capturas de combate: `godot_console --path . -s res://tests/herramientas/captura_combate.gd -- <carpeta>`.

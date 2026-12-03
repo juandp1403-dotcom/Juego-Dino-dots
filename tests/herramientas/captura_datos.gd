@@ -16,7 +16,7 @@ func _initialize() -> void:
 	for dino: DinoInstancia in estado.equipo:
 		dino.ps_actual -= 17
 		dino.pa_actuales[1] = 0
-		var hoja: HojaDino = HojaDino.new()
+		var hoja: Node = load("res://scripts/ui/hoja_dino.gd").new()
 		root.add_child(hoja)
 		hoja.mostrar(dino)
 		await _captura("hoja_%s" % dino.especie.id)
@@ -26,7 +26,7 @@ func _initialize() -> void:
 				await _captura("hoja_%s_%d" % [dino.especie.id, i])
 				hoja.detalle.free()
 		hoja.queue_free()
-	var tabla: PanelTipos = PanelTipos.new()
+	var tabla: Node = load("res://scripts/ui/panel_tipos.gd").new()
 	root.add_child(tabla)
 	tabla.resaltar("Fuego")
 	root.get_node("Dialogo").decir("FUEGO: fuerte contra Planta y débil contra Agua.")
@@ -40,7 +40,7 @@ func _initialize() -> void:
 	menu.abrir()
 	await _captura("menu")
 	menu.queue_free()
-	var equipo: PantallaEquipo = PantallaEquipo.new()
+	var equipo: Node = load("res://scripts/ui/pantalla_equipo.gd").new()
 	root.add_child(equipo)
 	equipo.configurar(estado.equipo)
 	equipo.elegir_ataque(0)

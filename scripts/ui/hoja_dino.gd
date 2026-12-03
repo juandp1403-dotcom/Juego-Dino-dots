@@ -78,6 +78,8 @@ func mostrar(dino: DinoInstancia) -> void:
 	add_child(carta)
 	carta.mostrar(dino.especie)
 	_abierta = true
+	Sonido.callar_gritos()
+	Sonido.grito(dino.especie.id)
 	_usar()
 
 
