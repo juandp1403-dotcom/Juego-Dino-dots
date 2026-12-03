@@ -47,6 +47,7 @@ TINTAS = {
 	"w": (236, 236, 240), "g": (186, 188, 196),
 	"M": (74, 72, 42), "N": (108, 106, 60), "O": (150, 146, 88),
 	"R": (196, 58, 48), "T": (44, 128, 142), "f": (44, 40, 42), "F": (76, 70, 72), "o": (226, 150, 52), "n": (172, 100, 40),
+	"b": (34, 36, 48), "B": (78, 86, 106), "u": (190, 168, 130), "U": (142, 122, 94),
 	"V": (156, 60, 46), "v": (112, 42, 36), "r": (236, 104, 84),
 }
 
@@ -79,8 +80,16 @@ PERFILES = {   # cabezas de perfil, mirando a la derecha
 		"..KKK....K..K...", ".KWiWKK.KWKKWK..", "KWiiiiWKKiKKiK..", "KiijiiiiWiKiiKK.", "KijiijiiiiiiiiWK", "KjiiiiKKiiiiijWK",
 		".KjjiiKKKiiiijK.", ".KKjjjiijjjiKKK.", "..KddKKKKKKKKK..", "..KddddsssKWsK..", "..KfddfssssssdK.", "..KfffffFffffK..", "..KffFfffFffK...", "...KffffFffK....",
 	],
+	"sekita": [
+		".....KKKKKK.....", "...KKbBBbbbKK...", "..KbbbbBBbbbbK..", ".KbbbbbbbBBbbK..", ".KbbbbbbbbbssK..", ".KbbbbsssssssK..", ".KbbbdssKKKKKK..",
+		"..KbKdsKKgwKgwK.", "..KKKdssKKKsKK..", "...KKddsssssssK.", "....KKddssKKKK..", "......KKddddK...", "........KKKK....",
+	],
 }
 ESPALDAS = {
+	"sekita": [
+		"....KKKKKKKK....", "...KbbBBbbbbK...", "..KbbbbBBbbbbK..", "..KbBbbbbBBbbK..", "..KbbBbbbbbbbK..", "..KbbbBBbbbbbK..", "..KsbbbbBbbbsK..",
+		"..KdbbbbbbbbdK..", "...KbbbbbbbbK...", "...KKbbbbbbKK...", "....KdssssdK....", ".....KdssdK.....",
+	],
 	"steller": [
 		".....KKKKKK.....", "...KKWiiiiWKK...", "..KWiiiiiiiijK..", "..KiiijiiijiijK.", "..KjiiiiiiiijjK.", "..KjjiijjiijjjK.",
 		"..KKjjjKKjjjKKK.", "..KhhKKhhKKhhhK.", "..KhhhhhhhhhhhK.", "..KhhphhhhphhhK.", "...KhhhphhhhhK..", "...KKhhhhhhhKK..", "....KKhKhhKhK...",
@@ -111,6 +120,10 @@ ESPALDAS = {
 	],
 }
 FRENTES = {
+	"sekita": [
+		"....KKKKKKKK....", "...KbbBBbbbbK...", "..KbbBBbbbBbbK..", "..KbBbbbBBbbbK..", "..KbbsssssbbbK..", "..KbsssssssbbK..", "..KKKKKKKKKKKK..",
+		"..KsKgwKKgwKsK..", "..KdKwgKKwgKdK..", "...KsKKssKKsK...", "...KdsssdsssK...", "....KdKKKKdK....", ".....KddddK.....",
+	],
 	"subordinado": [
 		".....KKKKKK.....", "...KKNOONNMKK...", "..KNOONKNNNMMK..", "..KNNKNNNKNNMK..", ".KNOONNKNNNNMMK.", ".KMNNMNNMMNMMMK.",
 		".KKKKKKKKKKKKKK.", "..KhKKKssKKKhK..", "..KhsWKssKWshK..", "..KKssssssssKK..", "...KsssddsssK...", "...KdsKKKKsdK...", "....KddssddK....", "...WKWKKKKWKW...",
@@ -381,6 +394,13 @@ def main(carpeta: Path) -> None:
 	torso = tenir(frente, *rojo)
 	torso.alpha_composite(rejilla(["VVsasasVV", "VVassasVV", "KVsadasVK", "KVdsdsdVK", "KjjiijijK"]), (3, 0))
 	npc("alfi", pasos_frente(montar(FRENTES["alfi"], torso, -1, 1)), rojo)
+
+	# Sekita: bata raída abierta sobre la túnica naranja.
+	bata = ((88, 72, 56), (196, 174, 136))
+	torso = tenir(tenir(frente, *bata), *bata, True)
+	torso.alpha_composite(rejilla(["uKsdsKu", "uKnooKu", "uKonnKu", "uKKKKKu", "UKnonKU", "UKKnKKU"]), (4, 0))
+	npc("sekita", pasos_frente(montar(FRENTES["sekita"], torso, -1, 1)), bata,
+		perfil_=tenir(perfil, *bata, True), espalda_=tenir(espalda, *bata, True))
 
 	# Kelvin: el Hombre de la referencia con la ropa gastada y el cráneo de velociraptor.
 	gastada = ((62, 50, 40), (142, 118, 88))

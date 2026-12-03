@@ -22,6 +22,7 @@ const BANDERA_ROSENDO_VENCIDO: StringName = &"rosendo_vencido"
 const BANDERA_REGALO_NIVEL_3: StringName = &"regalo_nivel_3"
 const BANDERA_AMIGOS_VENCIDOS: StringName = &"amigos_vencidos"
 const BANDERA_KELVIN_VENCIDO: StringName = &"kelvin_vencido"
+const BANDERA_ALBEIRO_CUEVA: StringName = &"albeiro_cueva"
 
 ## Candidatos al equipo de Steller (GDD 7.2): 2 de tipo Planta, sin repetir.
 const CANDIDATOS_STELLER: Array[StringName] = [&"trice", &"parasiphon", &"brontopress", &"estegostrius"]
@@ -44,6 +45,8 @@ var stats_especies: Dictionary = {}
 var equipo_steller: Array[StringName] = []
 var equipo_rosendo: Array[StringName] = []
 var equipo_kelvin: Array[StringName] = []
+## Los 3 primeros dinos de Sekita; el cuarto es la bestia que no eligió el jugador.
+var equipo_sekita: Array[StringName] = []
 var banderas: Dictionary[StringName, bool] = {}
 var escena_actual: String = ""
 var posicion_jugador: Vector2i = Vector2i.ZERO
@@ -70,6 +73,7 @@ func nueva_partida(p_personaje: String, p_nombre: String, rng: RandomNumberGener
 	equipo_steller = _sortear(CANDIDATOS_STELLER, TAMANO_EQUIPO_STELLER, rng)
 	equipo_rosendo = _sortear(_ids_de_tipo(Movimiento.TIPO_AGUA), TAMANO_EQUIPO_ROSENDO, rng)
 	equipo_kelvin = _sortear_kelvin(rng)
+	equipo_sekita = _sortear_sekita(rng)
 	partida_iniciada = true
 	monedas_cambiadas.emit(monedas)
 	mochila_cambiada.emit()
@@ -86,6 +90,7 @@ func reiniciar() -> void:
 	equipo_steller = []
 	equipo_rosendo = []
 	equipo_kelvin = []
+	equipo_sekita = []
 	banderas = {}
 	escena_actual = ""
 	posicion_jugador = Vector2i.ZERO
@@ -185,6 +190,35 @@ func _sortear_kelvin(rng: RandomNumberGenerator) -> Array[StringName]:
 	var ids: Array[StringName] = _sortear(_ids_de_tipo(Movimiento.TIPO_PLANTA), 1, rng)
 	ids.append_array(_sortear(_ids_de_tipo(Movimiento.TIPO_FUEGO, [ESPECIE_KELVIN]), 1, rng))
 	ids.append(ESPECIE_KELVIN)
+	return ids
+
+
+## Un inicial, uno no inicial de otro tipo, otro cualquiera y la bestia, en ese orden (GDD 7.7).
+func crear_equipo_sekita(bestia: StringName) -> Array[DinoInstancia]:
+	if equipo_sekita.is_empty():  # partidas guardadas antes del Nivel 5
+		equipo_sekita = _sortear_sekita(_rng_nuevo())
+	var ids: Array[StringName] = equipo_sekita.duplicate()
+	ids.append(bestia)
+	return _crear_dinos(ids)
+
+
+func _sortear_sekita(rng: RandomNumberGenerator) -> Array[StringName]:
+	var iniciales: Array[StringName] = []
+	var otros: Array[StringName] = []
+	for id: StringName in Catalogo.ids_especies():
+		var especie: DinoEspecie = Catalogo.obtener_especie(id)
+		if especie.es_inicial:
+			iniciales.append(id)
+		elif especie.tipo != Movimiento.TIPO_TIERRA:
+			otros.append(id)
+	var ids: Array[StringName] = _sortear(iniciales, 1, rng)
+	var tipo: String = Catalogo.obtener_especie(ids[0]).tipo
+	var de_otro_tipo: Array[StringName] = otros.filter(func(id: StringName) -> bool: return Catalogo.obtener_especie(id).tipo != tipo)
+	ids.append_array(_sortear(de_otro_tipo, 1, rng))
+	var resto: Array[StringName] = iniciales + otros
+	for id: StringName in ids:
+		resto.erase(id)
+	ids.append_array(_sortear(resto, 1, rng))
 	return ids
 
 
@@ -313,6 +347,7 @@ func a_diccionario() -> Dictionary:
 		"equipo_steller": equipo_steller.map(func(id: StringName) -> String: return String(id)),
 		"equipo_rosendo": equipo_rosendo.map(func(id: StringName) -> String: return String(id)),
 		"equipo_kelvin": equipo_kelvin.map(func(id: StringName) -> String: return String(id)),
+		"equipo_sekita": equipo_sekita.map(func(id: StringName) -> String: return String(id)),
 		"banderas": banderas_datos,
 		"escena_actual": escena_actual,
 		"posicion_jugador": [posicion_jugador.x, posicion_jugador.y],
@@ -382,6 +417,8 @@ func desde_diccionario(datos: Dictionary) -> bool:
 		equipo_rosendo.append(StringName(id))
 	for id: String in datos.get("equipo_kelvin", []):
 		equipo_kelvin.append(StringName(id))
+	for id: String in datos.get("equipo_sekita", []):
+		equipo_sekita.append(StringName(id))
 	for nombre: String in datos.get("banderas", {}):
 		banderas[StringName(nombre)] = bool(datos["banderas"][nombre])
 	escena_actual = datos.get("escena_actual", "")

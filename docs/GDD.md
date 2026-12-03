@@ -888,6 +888,11 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Texto | **Quién habla** (a pedido del autor): la caja de texto empieza con el nombre en color ("Alfi: …"), en el mapa y en combate. La primera vez que un personaje habla, se presenta. Los nombres completos salen de la historia (Lucía "La Tatacoa" Márquez, Alfi "El Rojo" González y Kelvin "La Pared" Zuleta); los demás no tienen apellido y se presentan con su nombre y oficio. El subordinado no tiene nombre. Las presentaciones se redactaron para el juego; el resto de los textos no cambia. |
 | Arte | **Colores más fáciles de distinguir** (a pedido del autor, con su imagen del Nivel 3 como guía). Nivel 2: arena clara con manchas verdes, camino rojizo y árboles verdes. Nivel 3: muros de roca fríos y oscuros, suelo cálido, camino claro y, con los píxeles de la guía, charca azul, pasto, arbusto quemado, hoguera y tronco ardiendo. |
 | Arte | **Un fondo de combate por escenario:** aldea Guanaco de día, sabana de los Tesos al atardecer, ladera en llamas y cima con lava. Los combates sin fondo propio usan el del prado. |
+| 13 | **Nivel 4 (Cueva)**, 15×10: camino en zigzag de sur a norte con tres pozos de lava animada, suelo azulado y muros oscuros. Albeiro habla al llegar frente a él, en (7,1), y se aparta a un lado. La imagen del volcán de la carpeta no se usó como recurso. |
+| 13 | **Nivel 5 (Cima)**, 15×10: la boca del volcán arriba, SaberBeast y Mamuthus sobre dos rocas y Sekita en medio. Todo ocurre solo: el jugador sube, escucha, camina hasta la boca, elige y lucha. Sekita se presenta después de "Vaya, vaya, vaya…". Se agregan los textos "Soy el Profesor Sekita, investigador de dinos." y "El Profesor Sekita se queda con X.". |
+| 13 | El combate final usa la IA de líder, no da ni quita monedas y no cura al equipo antes de empezar: la pregunta de la cueva permite volver con Josefina. |
+| 13 | **Final provisional** hasta el Hito 14: tras el combate sale "El final de esta historia llegará muy pronto." y se vuelve al título **sin guardar**, para poder repetir el combate con Continuar. En el Hito 14, el resultado quedará guardado (7.8). |
+| 13 | Las partidas guardadas antes de este hito sortean el equipo de Sekita al retarlo. |
 
 ---
 
@@ -905,3 +910,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Hito 11: decisiones del Nivel 2 (Tribu de los Tesos) anotadas en la sección 15.1. |
 | 2026-12-03 | Hito 12: decisiones del Nivel 3 (Ladera del volcán) anotadas en la sección 15.1. |
 | 2026-12-03 | Nombres y presentaciones en los diálogos, colores de los Niveles 2 y 3 y fondos de combate por escenario, a pedido del autor: anotados en la sección 15.1. |
+| 2026-12-03 | Hito 13: decisiones de los Niveles 4 (Cueva) y 5 (Cima) anotadas en la sección 15.1. |

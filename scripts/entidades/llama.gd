@@ -1,17 +1,19 @@
 class_name Llama
 extends Sprite2D
-## Llama animada del mapa (Nivel 3). Cada una va a su ritmo. `apagar()` la encoge y la borra.
+## Llama animada del mapa (Nivel 3) y lava (Niveles 4 y 5). Cada una va a su ritmo.
+## `apagar()` la encoge y la borra.
 
-const SEGUNDOS_CUADRO: float = 0.13
 const SEGUNDOS_APAGAR: float = 0.9
 
-var _tiempo: float = randf() * SEGUNDOS_CUADRO
+@export var segundos_cuadro: float = 0.13
+
+var _tiempo: float = randf() * segundos_cuadro
 
 
 func _process(delta: float) -> void:
 	_tiempo += delta
-	if _tiempo >= SEGUNDOS_CUADRO:
-		_tiempo -= SEGUNDOS_CUADRO
+	if _tiempo >= segundos_cuadro:
+		_tiempo -= segundos_cuadro
 		frame = (frame + 1) % hframes
 
 

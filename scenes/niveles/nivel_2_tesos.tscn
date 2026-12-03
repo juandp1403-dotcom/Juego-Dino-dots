@@ -21,104 +21,104 @@ size = Vector2(14, 14)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7h3qw"]
 size = Vector2(14, 14)
 
-[node name="Nivel2Tesos" type="Node2D" unique_id=2033629943]
+[node name="Nivel2Tesos" type="Node2D" unique_id=1453783960]
 script = ExtResource("1_413xk")
 
-[node name="Fondo" type="Sprite2D" parent="." unique_id=867808546]
+[node name="Fondo" type="Sprite2D" parent="." unique_id=1332689075]
 texture = ExtResource("2_k6b7q")
 centered = false
 
-[node name="Suelo" type="TileMapLayer" parent="." unique_id=1424059700]
+[node name="Suelo" type="TileMapLayer" parent="." unique_id=321946543]
 visible = false
 tile_map_data = PackedByteArray("AAAAAAAAAAACAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAAHAAIAAAAGAAAAAAAHAAMAAAAHAAAAAAAHAAMAAAAIAAAAAAAHAAMAAAAJAAAAAAAFAAMAAAAKAAAAAAACAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAAEAAAACAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAEAAAAAAAAAAAAFAAEAAAADAAIAAAAGAAEAAAADAAMAAAAHAAEAAAAHAAMAAAAIAAEAAAADAAMAAAAJAAEAAAABAAMAAAAKAAEAAAAAAAAAAAALAAEAAAACAAAAAAAMAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAOAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAABAAIAAAAAAAAAAAACAAIAAAACAAAAAAADAAIAAAAAAAAAAAAEAAIAAAAAAAAAAAAFAAIAAAAAAAAAAAAGAAIAAAAAAAAAAAAHAAIAAAAFAAIAAAAIAAIAAAAAAAAAAAAJAAIAAAAAAAAAAAAKAAIAAAAAAAAAAAALAAIAAAAAAAAAAAAMAAIAAAACAAAAAAANAAIAAAAAAAAAAAAOAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAACAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAAAAAAAAAAHAAMAAAAFAAIAAAAIAAMAAAACAAAAAAAJAAMAAAAAAAAAAAAKAAMAAAAAAAAAAAALAAMAAAAAAAAAAAAMAAMAAAAAAAAAAAANAAMAAAACAAAAAAAOAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAACAAAAAAAFAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAFAAIAAAAIAAQAAAAAAAAAAAAJAAQAAAACAAAAAAAKAAQAAAAAAAAAAAALAAQAAAAAAAAAAAAMAAQAAAAAAAAAAAANAAQAAAAAAAAAAAAOAAQAAAACAAAAAAAAAAUAAAACAAMAAAABAAUAAAACAAMAAAACAAUAAAACAAMAAAADAAUAAAACAAMAAAAEAAUAAAACAAMAAAAFAAUAAAACAAMAAAAGAAUAAAACAAMAAAAHAAUAAAAFAAMAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAACAAAAAAALAAUAAAAAAAAAAAAMAAUAAAAAAAAAAAANAAUAAAAAAAAAAAAOAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAABAAYAAAACAAAAAAACAAYAAAAAAAAAAAADAAYAAAAAAAAAAAAEAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAGAAYAAAACAAAAAAAHAAYAAAAFAAIAAAAIAAYAAAAAAAAAAAAJAAYAAAAAAAAAAAAKAAYAAAAGAAQAAAALAAYAAAAGAAUAAAAMAAYAAAAEAAUAAAANAAYAAAAAAAAAAAAOAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAABAAcAAAAAAAAAAAACAAcAAAACAAAAAAADAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAAAAAAAAAAHAAcAAAAFAAIAAAAIAAcAAAAAAAAAAAAJAAcAAAAAAAAAAAAKAAcAAAAHAAQAAAALAAcAAAAHAAUAAAAMAAcAAAAFAAUAAAANAAcAAAAAAAAAAAAOAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAABAAgAAAAAAAAAAAACAAgAAAAAAAAAAAADAAgAAAACAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAGAAgAAAAAAAAAAAAHAAgAAAAFAAIAAAAIAAgAAAACAAAAAAAJAAgAAAAAAAAAAAAKAAgAAAADAAQAAAALAAgAAAADAAUAAAAMAAgAAAABAAUAAAANAAgAAAACAAAAAAAOAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAkAAAACAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAFAAIAAAAIAAkAAAAAAAAAAAAJAAkAAAACAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAOAAkAAAACAAAAAAA=")
 tile_set = ExtResource("3_qhd1e")
 
-[node name="Obstaculos" type="TileMapLayer" parent="." unique_id=1068525375]
+[node name="Obstaculos" type="TileMapLayer" parent="." unique_id=757006115]
 visible = false
 tile_map_data = PackedByteArray("AAAAAAAAAAAFAAAAAAABAAAAAAADAAAAAAACAAAAAAADAAAAAAADAAAAAAADAAAAAAAEAAAAAAADAAAAAAAKAAAAAAADAAAAAAALAAAAAAADAAAAAAAMAAAAAAADAAAAAAANAAAAAAADAAAAAAAOAAAAAAAFAAAAAAAAAAEAAAAFAAAAAAABAAEAAAAEAAAAAAACAAEAAAAEAAAAAAADAAEAAAAEAAAAAAAEAAEAAAAEAAAAAAAKAAEAAAAEAAAAAAALAAEAAAAEAAAAAAAMAAEAAAAEAAAAAAANAAEAAAAEAAAAAAAOAAEAAAAFAAAAAAAAAAIAAAAFAAAAAAAFAAIAAAAGAAAAAAALAAIAAAABAAEAAAANAAIAAAAHAAAAAAAOAAIAAAAFAAAAAAAAAAMAAAAFAAAAAAACAAMAAAADAAEAAAADAAMAAAAEAAEAAAAOAAMAAAAFAAAAAAAAAAQAAAAFAAAAAAACAAQAAAAFAAEAAAADAAQAAAAGAAEAAAAOAAQAAAAFAAAAAAANAAUAAAAAAAEAAAAOAAUAAAAFAAAAAAAAAAYAAAAFAAAAAAACAAYAAAAHAAAAAAAOAAYAAAAFAAAAAAAAAAcAAAAFAAAAAAAEAAcAAAAHAAEAAAAOAAcAAAAFAAAAAAAAAAgAAAAFAAAAAAABAAgAAAAGAAAAAAAOAAgAAAAFAAAAAAAAAAkAAAAFAAAAAAABAAkAAAAFAAAAAAACAAkAAAAFAAAAAAADAAkAAAAFAAAAAAAEAAkAAAAFAAAAAAAFAAkAAAAFAAAAAAAGAAkAAAAFAAAAAAAIAAkAAAAFAAAAAAAJAAkAAAAFAAAAAAAKAAkAAAAFAAAAAAALAAkAAAAFAAAAAAAMAAkAAAAFAAAAAAANAAkAAAAFAAAAAAAOAAkAAAAFAAAAAAA=")
 tile_set = ExtResource("3_qhd1e")
 
-[node name="Entidades" type="Node2D" parent="." unique_id=1822085100]
+[node name="Entidades" type="Node2D" parent="." unique_id=427647649]
 y_sort_enabled = true
 
-[node name="Jugador" parent="Entidades" unique_id=591883418 instance=ExtResource("4_6up7n")]
+[node name="Jugador" parent="Entidades" unique_id=923543064 instance=ExtResource("4_6up7n")]
 position = Vector2(120, 136)
 
-[node name="Josefina" parent="Entidades" unique_id=133873206 instance=ExtResource("5_nl0yj")]
+[node name="Josefina" parent="Entidades" unique_id=911765980 instance=ExtResource("5_nl0yj")]
 position = Vector2(72, 72)
 textura = ExtResource("6_bgu0p")
 nombre = "Josefina"
 textos = PackedStringArray()
 
-[node name="Albeiro" parent="Entidades" unique_id=1989854564 instance=ExtResource("5_nl0yj")]
+[node name="Albeiro" parent="Entidades" unique_id=1101962091 instance=ExtResource("5_nl0yj")]
 position = Vector2(184, 72)
 textura = ExtResource("7_em3bv")
 nombre = "Albeiro"
 textos = PackedStringArray()
 
-[node name="Rosendo" parent="Entidades" unique_id=1268753358 instance=ExtResource("5_nl0yj")]
+[node name="Rosendo" parent="Entidades" unique_id=433515388 instance=ExtResource("5_nl0yj")]
 position = Vector2(120, 40)
 textura = ExtResource("8_w10fw")
 nombre = "Jefe Rosendo"
 textos = PackedStringArray()
 
-[node name="Subordinado1" parent="Entidades" unique_id=343236970 instance=ExtResource("5_nl0yj")]
+[node name="Subordinado1" parent="Entidades" unique_id=582488596 instance=ExtResource("5_nl0yj")]
 position = Vector2(88, 24)
 textura = ExtResource("9_joi6l")
 nombre = "Subordinado"
 textos = PackedStringArray()
 
-[node name="Subordinado2" parent="Entidades" unique_id=470703759 instance=ExtResource("5_nl0yj")]
+[node name="Subordinado2" parent="Entidades" unique_id=1635689351 instance=ExtResource("5_nl0yj")]
 position = Vector2(104, 24)
 textura = ExtResource("9_joi6l")
 nombre = "Subordinado"
 textos = PackedStringArray()
 
-[node name="Subordinado3" parent="Entidades" unique_id=221360935 instance=ExtResource("5_nl0yj")]
+[node name="Subordinado3" parent="Entidades" unique_id=1829470618 instance=ExtResource("5_nl0yj")]
 position = Vector2(120, 24)
 textura = ExtResource("9_joi6l")
 nombre = "Subordinado"
 textos = PackedStringArray()
 
-[node name="Subordinado4" parent="Entidades" unique_id=780142821 instance=ExtResource("5_nl0yj")]
+[node name="Subordinado4" parent="Entidades" unique_id=705567340 instance=ExtResource("5_nl0yj")]
 position = Vector2(136, 24)
 textura = ExtResource("9_joi6l")
 nombre = "Subordinado"
 textos = PackedStringArray()
 
-[node name="Subordinado5" parent="Entidades" unique_id=30986292 instance=ExtResource("5_nl0yj")]
+[node name="Subordinado5" parent="Entidades" unique_id=1728624952 instance=ExtResource("5_nl0yj")]
 position = Vector2(152, 24)
 textura = ExtResource("9_joi6l")
 nombre = "Subordinado"
 textos = PackedStringArray()
 
-[node name="Contraparte" parent="Entidades" unique_id=1490999014 instance=ExtResource("5_nl0yj")]
+[node name="Contraparte" parent="Entidades" unique_id=473201473 instance=ExtResource("5_nl0yj")]
 position = Vector2(-24, 88)
 textura = ExtResource("10_e6ajk")
 nombre = "Contraparte"
 textos = PackedStringArray()
 
-[node name="Puntos" type="Node2D" parent="." unique_id=46990013]
+[node name="Puntos" type="Node2D" parent="." unique_id=701347495]
 
-[node name="Inicio" type="Marker2D" parent="Puntos" unique_id=2056551848]
+[node name="Inicio" type="Marker2D" parent="Puntos" unique_id=599436810]
 position = Vector2(120, 136)
 metadata/direccion = Vector2i(0, -1)
 
-[node name="Sur" type="Marker2D" parent="Puntos" unique_id=374527896]
+[node name="Sur" type="Marker2D" parent="Puntos" unique_id=1162978269]
 position = Vector2(120, 136)
 metadata/direccion = Vector2i(0, -1)
 
-[node name="Norte" type="Marker2D" parent="Puntos" unique_id=468564239]
+[node name="Norte" type="Marker2D" parent="Puntos" unique_id=1316725517]
 position = Vector2(120, 24)
 metadata/direccion = Vector2i(0, 1)
 
-[node name="JuntoJosefina" type="Marker2D" parent="Puntos" unique_id=1418145475]
+[node name="JuntoJosefina" type="Marker2D" parent="Puntos" unique_id=279345628]
 position = Vector2(72, 88)
 metadata/direccion = Vector2i(0, -1)
 
-[node name="Salidas" type="Node2D" parent="." unique_id=1525162229]
+[node name="Salidas" type="Node2D" parent="." unique_id=275033746]
 
-[node name="SalidaNorte" type="Area2D" parent="Salidas" unique_id=1117714198]
+[node name="SalidaNorte" type="Area2D" parent="Salidas" unique_id=1910972271]
 position = Vector2(120, 8)
 collision_layer = 16
 collision_mask = 0
@@ -127,10 +127,10 @@ script = ExtResource("11_3ydoj")
 destino = "res://scenes/niveles/nivel_3_ladera.tscn"
 punto_destino = &"Sur"
 
-[node name="Forma" type="CollisionShape2D" parent="Salidas/SalidaNorte" unique_id=602545087]
+[node name="Forma" type="CollisionShape2D" parent="Salidas/SalidaNorte" unique_id=379028109]
 shape = SubResource("RectangleShape2D_by078")
 
-[node name="SalidaSur" type="Area2D" parent="Salidas" unique_id=91467432]
+[node name="SalidaSur" type="Area2D" parent="Salidas" unique_id=1922555519]
 position = Vector2(120, 152)
 collision_layer = 16
 collision_mask = 0
@@ -139,15 +139,15 @@ script = ExtResource("11_3ydoj")
 destino = "res://scenes/niveles/nivel_1_guanaco.tscn"
 punto_destino = &"Norte"
 
-[node name="Forma" type="CollisionShape2D" parent="Salidas/SalidaSur" unique_id=1616929927]
+[node name="Forma" type="CollisionShape2D" parent="Salidas/SalidaSur" unique_id=356379258]
 shape = SubResource("RectangleShape2D_htgrq")
 
-[node name="SalidaOeste" type="Area2D" parent="Salidas" unique_id=1518950]
+[node name="SalidaOeste" type="Area2D" parent="Salidas" unique_id=1020887764]
 position = Vector2(8, 88)
 collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("11_3ydoj")
 
-[node name="Forma" type="CollisionShape2D" parent="Salidas/SalidaOeste" unique_id=1133552876]
+[node name="Forma" type="CollisionShape2D" parent="Salidas/SalidaOeste" unique_id=1278067719]
 shape = SubResource("RectangleShape2D_7h3qw")

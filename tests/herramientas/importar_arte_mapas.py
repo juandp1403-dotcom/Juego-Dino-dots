@@ -8,7 +8,7 @@ nativo, se recorta cada objeto y se le quita el césped: un relleno desde los bo
 que solo avanza por verdes y se detiene en el contorno oscuro del objeto.
 Los originales NO se copian al repositorio. Salida: assets/sprites/mapas/objetos/<nombre>.png
         assets/sprites/mapas/nivel_0_prado.png y nivel_1_guanaco.png (las pantallas sin los personajes)
-        assets/sprites/mapas/efectos/ (llamas, Dracobeast pequeño y piedra del cara o cruz del Nivel 3)
+        assets/sprites/mapas/efectos/ (llamas, dinos pequeños y piedra del cara o cruz del Nivel 3)
         assets/sprites/ui/titulo_fondo.png (paisaje de la pantalla de título, sin la interfaz)
 """
 import random
@@ -229,7 +229,7 @@ def objetos_ladera(ruta: Path) -> None:
 
 
 def efectos() -> None:
-	"""Llamas (4 cuadros de 12x16) con los píxeles de la fogata, Dracobeast a la mitad y la piedra."""
+	"""Llamas (4 cuadros de 12x16) con los píxeles de la fogata, dinos a la mitad y la piedra."""
 	destino = SALIDA.parent / "efectos"
 	destino.mkdir(parents=True, exist_ok=True)
 	fogata = Image.open(SALIDA / "fogata.png").convert("RGBA")
@@ -248,8 +248,9 @@ def efectos() -> None:
 		tira.paste(img, (i * 12 + (12 - img.width) // 2, 16 - img.height), img)
 	tira.save(destino / "llama.png")
 
-	draco = np.array(Image.open(RAIZ / "assets/sprites/dinos/dracobeast.png").convert("RGBA"))
-	Image.fromarray(a_la_mitad(draco)).save(destino / "dracobeast.png")
+	for dino in ("dracobeast", "saberbeast", "mamuthus"):
+		grande = np.array(Image.open(RAIZ / "assets/sprites/dinos" / (dino + ".png")).convert("RGBA"))
+		Image.fromarray(a_la_mitad(grande)).save(destino / (dino + ".png"))
 
 	# Piedra del cara o cruz: la roca de la referencia de frente, de canto y por detrás (3 cuadros de 16x16).
 	roca = Image.open(SALIDA / "roca.png").convert("RGBA")

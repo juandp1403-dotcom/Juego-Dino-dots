@@ -9,6 +9,7 @@ extends Node2D
 ## Coloca al jugador, ajusta la cámara y atiende interacciones, salidas y el menú de pausa.
 
 const ESCENA_MENU_PAUSA: PackedScene = preload("res://scenes/ui/menu_pausa.tscn")
+const ESCENA_COMBATE: PackedScene = preload("res://scenes/combate/pantalla_combate.tscn")
 const PUNTO_INICIO: StringName = &"Inicio"
 const TEXTO_PROXIMAMENTE: String = "Próximamente…"
 
@@ -77,6 +78,23 @@ func _al_pisar_salida(salida: Node) -> void:
 		return
 	EstadoJuego.punto_entrada = salida.punto_destino
 	await Transicion.cambiar_escena(salida.destino)
+
+
+## Muestra el combate y devuelve su resultado. Si el jugador pierde, la pantalla se queda en
+## negro: el nivel decide qué mostrar después.
+func _combatir(rivales: Array[DinoInstancia], opciones: Dictionary) -> int:
+	var pantalla: PantallaCombate = ESCENA_COMBATE.instantiate()
+	add_child(pantalla)
+	var resultado: int = await pantalla.combatir(EstadoJuego.equipo, rivales, opciones)
+	if resultado != MotorCombate.Resultado.VICTORIA:
+		await Transicion.a_negro(0.0)
+	pantalla.queue_free()
+	return resultado
+
+
+func _caminar(npc: Npc, direccion: Vector2i, casillas: int) -> void:
+	for i: int in casillas:
+		await npc.caminar(direccion)
 
 
 func abrir_menu_pausa() -> void:

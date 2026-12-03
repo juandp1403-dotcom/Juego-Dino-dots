@@ -5,7 +5,6 @@ extends Nivel
 ## contra el inicial débil frente al elegido, con explicaciones; si pierde, se cura y
 ## se repite. 5. Subtítulo final y se abre la salida norte.
 
-const ESCENA_COMBATE: PackedScene = preload("res://scenes/combate/pantalla_combate.tscn")
 const ESCENA_ELEGIR_INICIAL: PackedScene = preload("res://scenes/ui/elegir_inicial.tscn")
 
 ## En el orden de la historia: "Trice, T-Rey y Mozza".

@@ -5,6 +5,7 @@ extends PruebaNivel
 
 const ESCENA: String = "res://scenes/niveles/nivel_3_ladera.tscn"
 const ESCENA_NIVEL_2: String = "res://scenes/niveles/nivel_2_tesos.tscn"
+const ESCENA_NIVEL_4: String = "res://scenes/niveles/nivel_4_cueva.tscn"
 const RUTA_PRUEBA: String = "user://prueba_nivel_3.json"
 const CONTRAPARTE: Vector2i = Vector2i(7, 5)
 const KELVIN: Vector2i = Vector2i(7, 2)
@@ -140,11 +141,9 @@ func _prueba_kelvin() -> void:
 func _prueba_salidas_y_guardado() -> void:
 	jugador.colocar(Vector2i(7, 2), Vector2i.UP)
 	await _fisica(2)
-	_tecla(&"mover_arriba", true)
-	await _esperar(func() -> bool: return dialogo.activo)
-	_tecla(&"mover_arriba", false)
-	comprobar(jugador.casilla == Vector2i(7, 0) and "Próximamente" in _texto_dialogo(), "se puede llegar a la cueva (%s)" % jugador.casilla)
-	await _cerrar_dialogo()
+	await _salir_hacia(&"mover_arriba")
+	comprobar(current_scene.scene_file_path == ESCENA_NIVEL_4 and jugador.casilla == Vector2i(7, 8), "la salida norte lleva a la cueva")
+	await _cargar_nivel(ESCENA)
 	jugador.colocar(Vector2i(7, 7), Vector2i.DOWN)
 	nivel._guardar_posicion()
 	estado.guardar()

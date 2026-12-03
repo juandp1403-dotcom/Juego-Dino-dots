@@ -30,103 +30,103 @@ size = Vector2(14, 14)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cwo0x"]
 size = Vector2(14, 14)
 
-[node name="Nivel3Ladera" type="Node2D" unique_id=2043815754]
+[node name="Nivel3Ladera" type="Node2D" unique_id=852359171]
 script = ExtResource("1_2mk3p")
 
-[node name="Fondo" type="Sprite2D" parent="." unique_id=1814426495]
+[node name="Fondo" type="Sprite2D" parent="." unique_id=912317843]
 texture = ExtResource("2_0qdlc")
 centered = false
 
-[node name="Suelo" type="TileMapLayer" parent="." unique_id=1098188313]
+[node name="Suelo" type="TileMapLayer" parent="." unique_id=1266532694]
 visible = false
 tile_map_data = PackedByteArray("AAAAAAAAAAACAAAAAAABAAAAAAAAAAAAAAACAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAFAAAAAAACAAAAAAAGAAAAAAAAAAAAAAAHAAAAAAAFAAIAAAAIAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAKAAAAAAACAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAABAAEAAAACAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAEAAAAAAAAAAAAFAAEAAAAAAAAAAAAGAAEAAAACAAAAAAAHAAEAAAAFAAIAAAAIAAEAAAAAAAAAAAAJAAEAAAAAAAAAAAAKAAEAAAAAAAAAAAALAAEAAAACAAAAAAAMAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAOAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAABAAIAAAAAAAAAAAACAAIAAAACAAAAAAADAAIAAAAAAAAAAAAEAAIAAAAAAAAAAAAFAAIAAAAAAAAAAAAGAAIAAAAAAAAAAAAHAAIAAAAFAAIAAAAIAAIAAAAAAAAAAAAJAAIAAAAAAAAAAAAKAAIAAAAAAAAAAAALAAIAAAAAAAAAAAAMAAIAAAACAAAAAAANAAIAAAAAAAAAAAAOAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAACAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAAAAAAAAAAHAAMAAAAFAAIAAAAIAAMAAAACAAAAAAAJAAMAAAAAAAAAAAAKAAMAAAAAAAAAAAALAAMAAAAAAAAAAAAMAAMAAAAAAAAAAAANAAMAAAACAAAAAAAOAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAACAAAAAAAFAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAFAAIAAAAIAAQAAAAAAAAAAAAJAAQAAAACAAAAAAAKAAQAAAAAAAAAAAALAAQAAAAAAAAAAAAMAAQAAAAAAAAAAAANAAQAAAAAAAAAAAAOAAQAAAACAAAAAAAAAAUAAAACAAAAAAABAAUAAAAAAAAAAAACAAUAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAUAAAACAAAAAAAGAAUAAAAAAAAAAAAHAAUAAAAFAAIAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAACAAAAAAALAAUAAAAAAAAAAAAMAAUAAAAAAAAAAAANAAUAAAAAAAAAAAAOAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAABAAYAAAACAAAAAAACAAYAAAAAAAAAAAADAAYAAAAAAAAAAAAEAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAGAAYAAAACAAAAAAAHAAYAAAAFAAIAAAAIAAYAAAAAAAAAAAAJAAYAAAAAAAAAAAAKAAYAAAAAAAAAAAALAAYAAAACAAAAAAAMAAYAAAAAAAAAAAANAAYAAAAAAAAAAAAOAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAABAAcAAAAGAAQAAAACAAcAAAAGAAUAAAADAAcAAAAGAAUAAAAEAAcAAAAEAAUAAAAFAAcAAAAAAAAAAAAGAAcAAAAAAAAAAAAHAAcAAAAFAAIAAAAIAAcAAAAAAAAAAAAJAAcAAAAAAAAAAAAKAAcAAAAAAAAAAAALAAcAAAAAAAAAAAAMAAcAAAACAAAAAAANAAcAAAAAAAAAAAAOAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAABAAgAAAADAAQAAAACAAgAAAADAAUAAAADAAgAAAADAAUAAAAEAAgAAAABAAUAAAAFAAgAAAAAAAAAAAAGAAgAAAAAAAAAAAAHAAgAAAAFAAIAAAAIAAgAAAACAAAAAAAJAAgAAAAAAAAAAAAKAAgAAAAAAAAAAAALAAgAAAAAAAAAAAAMAAgAAAAAAAAAAAANAAgAAAACAAAAAAAOAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAABAAkAAAAAAAAAAAACAAkAAAAAAAAAAAADAAkAAAAAAAAAAAAEAAkAAAACAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAFAAIAAAAIAAkAAAAAAAAAAAAJAAkAAAACAAAAAAAKAAkAAAAAAAAAAAALAAkAAAAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAOAAkAAAACAAAAAAA=")
 tile_set = ExtResource("3_68x5m")
 
-[node name="Obstaculos" type="TileMapLayer" parent="." unique_id=1158258163]
+[node name="Obstaculos" type="TileMapLayer" parent="." unique_id=469667796]
 visible = false
 tile_map_data = PackedByteArray("AAAAAAAAAAAGAAAAAAABAAAAAAAGAAAAAAACAAAAAAAGAAAAAAADAAAAAAAGAAAAAAAEAAAAAAAGAAAAAAAFAAAAAAAGAAAAAAAGAAAAAAAGAAAAAAAIAAAAAAAGAAAAAAAJAAAAAAAGAAAAAAAKAAAAAAAGAAAAAAALAAAAAAAGAAAAAAAMAAAAAAAGAAAAAAANAAAAAAAGAAAAAAAOAAAAAAAGAAAAAAAAAAEAAAAGAAAAAAABAAEAAAADAAAAAAACAAEAAAADAAAAAAADAAEAAAADAAAAAAAEAAEAAAADAAAAAAAKAAEAAAADAAAAAAALAAEAAAADAAAAAAAMAAEAAAADAAAAAAANAAEAAAADAAAAAAAOAAEAAAAGAAAAAAAAAAIAAAAGAAAAAAABAAIAAAAEAAAAAAACAAIAAAAEAAAAAAADAAIAAAAEAAAAAAAEAAIAAAAEAAAAAAAKAAIAAAAEAAAAAAALAAIAAAAEAAAAAAAMAAIAAAAEAAAAAAANAAIAAAAEAAAAAAAOAAIAAAAGAAAAAAAAAAMAAAAGAAAAAAABAAMAAAAGAAAAAAACAAMAAAAGAAAAAAADAAMAAAAGAAAAAAAEAAMAAAAGAAAAAAAFAAMAAAAGAAAAAAAJAAMAAAAGAAAAAAAKAAMAAAAGAAAAAAALAAMAAAAGAAAAAAAMAAMAAAAGAAAAAAANAAMAAAAGAAAAAAAOAAMAAAAGAAAAAAAAAAQAAAAGAAAAAAACAAQAAAADAAEAAAADAAQAAAAEAAEAAAAMAAQAAAADAAAAAAAOAAQAAAAGAAAAAAAAAAUAAAAGAAAAAAACAAUAAAAFAAEAAAADAAUAAAAGAAEAAAAKAAUAAAAAAAEAAAAMAAUAAAAEAAAAAAAOAAUAAAAGAAAAAAAAAAYAAAAGAAAAAAABAAYAAAAGAAAAAAACAAYAAAAGAAAAAAADAAYAAAAGAAAAAAAEAAYAAAAGAAAAAAAFAAYAAAAGAAAAAAAGAAYAAAAGAAAAAAAIAAYAAAAGAAAAAAAJAAYAAAAGAAAAAAAKAAYAAAAGAAAAAAALAAYAAAAGAAAAAAAMAAYAAAAGAAAAAAANAAYAAAAGAAAAAAAOAAYAAAAGAAAAAAAAAAcAAAAGAAAAAAAFAAcAAAAHAAAAAAALAAcAAAAGAAAAAAAOAAcAAAAGAAAAAAAAAAgAAAAGAAAAAAALAAgAAAABAAEAAAANAAgAAAAGAAAAAAAOAAgAAAAGAAAAAAAAAAkAAAAGAAAAAAABAAkAAAAGAAAAAAACAAkAAAAGAAAAAAADAAkAAAAGAAAAAAAEAAkAAAAGAAAAAAAFAAkAAAAGAAAAAAAGAAkAAAAGAAAAAAAIAAkAAAAGAAAAAAAJAAkAAAAGAAAAAAAKAAkAAAAGAAAAAAALAAkAAAAGAAAAAAAMAAkAAAAGAAAAAAANAAkAAAAGAAAAAAAOAAkAAAAGAAAAAAA=")
 tile_set = ExtResource("3_68x5m")
 
-[node name="Entidades" type="Node2D" parent="." unique_id=627875069]
+[node name="Entidades" type="Node2D" parent="." unique_id=387862932]
 y_sort_enabled = true
 
-[node name="Jugador" parent="Entidades" unique_id=2067246640 instance=ExtResource("4_fqb0m")]
+[node name="Jugador" parent="Entidades" unique_id=803133868 instance=ExtResource("4_fqb0m")]
 position = Vector2(120, 136)
 
-[node name="Josefina" parent="Entidades" unique_id=383252979 instance=ExtResource("5_o3n4b")]
+[node name="Josefina" parent="Entidades" unique_id=137942868 instance=ExtResource("5_o3n4b")]
 position = Vector2(72, 72)
 textura = ExtResource("6_rd7x4")
 nombre = "Josefina"
 textos = PackedStringArray()
 
-[node name="Contraparte" parent="Entidades" unique_id=925318354 instance=ExtResource("5_o3n4b")]
+[node name="Contraparte" parent="Entidades" unique_id=1375618921 instance=ExtResource("5_o3n4b")]
 position = Vector2(120, 88)
 textura = ExtResource("7_wk2q1")
 nombre = "Contraparte"
 textos = PackedStringArray()
 
-[node name="Lucia" parent="Entidades" unique_id=1492312540 instance=ExtResource("5_o3n4b")]
+[node name="Lucia" parent="Entidades" unique_id=2006775126 instance=ExtResource("5_o3n4b")]
 position = Vector2(104, 56)
 textura = ExtResource("8_v400r")
 nombre = "Lucía"
 textos = PackedStringArray()
 
-[node name="Alfi" parent="Entidades" unique_id=381073231 instance=ExtResource("5_o3n4b")]
+[node name="Alfi" parent="Entidades" unique_id=154445113 instance=ExtResource("5_o3n4b")]
 position = Vector2(120, 56)
 textura = ExtResource("9_dyp2y")
 nombre = "Alfi"
 textos = PackedStringArray()
 
-[node name="Kelvin" parent="Entidades" unique_id=658114794 instance=ExtResource("5_o3n4b")]
+[node name="Kelvin" parent="Entidades" unique_id=1835825916 instance=ExtResource("5_o3n4b")]
 position = Vector2(120, 40)
 textura = ExtResource("10_a0slu")
 nombre = "Kelvin"
 textos = PackedStringArray()
 
-[node name="Dracobeast" type="StaticBody2D" parent="Entidades" unique_id=1735692563]
+[node name="Dracobeast" type="StaticBody2D" parent="Entidades" unique_id=202040962]
 position = Vector2(144, 40)
 collision_layer = 8
 collision_mask = 0
 script = ExtResource("11_hqjf7")
 textos = PackedStringArray()
 
-[node name="Forma" type="CollisionShape2D" parent="Entidades/Dracobeast" unique_id=148664053]
+[node name="Forma" type="CollisionShape2D" parent="Entidades/Dracobeast" unique_id=623865234]
 shape = SubResource("RectangleShape2D_adlxx")
 
-[node name="Sprite" type="Sprite2D" parent="Entidades/Dracobeast" unique_id=1775051947]
+[node name="Sprite" type="Sprite2D" parent="Entidades/Dracobeast" unique_id=1491915107]
 texture = ExtResource("12_10a7i")
 offset = Vector2(2, -14)
 
-[node name="Fuego" type="Node2D" parent="Entidades" unique_id=207490267]
+[node name="Fuego" type="Node2D" parent="Entidades" unique_id=95668732]
 y_sort_enabled = true
 
-[node name="Muro" type="StaticBody2D" parent="Entidades/Fuego" unique_id=502341763]
+[node name="Muro" type="StaticBody2D" parent="Entidades/Fuego" unique_id=642226563]
 position = Vector2(120, 24)
 collision_mask = 0
 
-[node name="Forma" type="CollisionShape2D" parent="Entidades/Fuego/Muro" unique_id=541883740]
+[node name="Forma" type="CollisionShape2D" parent="Entidades/Fuego/Muro" unique_id=1364400402]
 shape = SubResource("RectangleShape2D_d0j22")
 
-[node name="Hoguera" type="Sprite2D" parent="Entidades/Fuego" unique_id=1264068664]
+[node name="Hoguera" type="Sprite2D" parent="Entidades/Fuego" unique_id=221458899]
 position = Vector2(96, 32)
 texture = ExtResource("13_8etk8")
 offset = Vector2(0, -11)
 script = ExtResource("14_sasc7")
 
-[node name="TroncoArdiendo" type="Sprite2D" parent="Entidades/Fuego" unique_id=1076233328]
+[node name="TroncoArdiendo" type="Sprite2D" parent="Entidades/Fuego" unique_id=206620308]
 position = Vector2(146, 32)
 texture = ExtResource("15_gi3bv")
 offset = Vector2(0, -16)
 script = ExtResource("14_sasc7")
 
-[node name="Llama1" type="Sprite2D" parent="Entidades/Fuego" unique_id=1849660672]
+[node name="Llama1" type="Sprite2D" parent="Entidades/Fuego" unique_id=1589842931]
 position = Vector2(84, 28)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
 hframes = 4
 script = ExtResource("14_sasc7")
 
-[node name="Llama2" type="Sprite2D" parent="Entidades/Fuego" unique_id=1259558253]
+[node name="Llama2" type="Sprite2D" parent="Entidades/Fuego" unique_id=496994898]
 position = Vector2(92, 31)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -134,7 +134,7 @@ hframes = 4
 frame = 1
 script = ExtResource("14_sasc7")
 
-[node name="Llama3" type="Sprite2D" parent="Entidades/Fuego" unique_id=1083636451]
+[node name="Llama3" type="Sprite2D" parent="Entidades/Fuego" unique_id=1631153312]
 position = Vector2(100, 28)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -142,7 +142,7 @@ hframes = 4
 frame = 2
 script = ExtResource("14_sasc7")
 
-[node name="Llama4" type="Sprite2D" parent="Entidades/Fuego" unique_id=80196573]
+[node name="Llama4" type="Sprite2D" parent="Entidades/Fuego" unique_id=1935368925]
 position = Vector2(108, 31)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -150,14 +150,14 @@ hframes = 4
 frame = 3
 script = ExtResource("14_sasc7")
 
-[node name="Llama5" type="Sprite2D" parent="Entidades/Fuego" unique_id=1569903586]
+[node name="Llama5" type="Sprite2D" parent="Entidades/Fuego" unique_id=1759707062]
 position = Vector2(116, 28)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
 hframes = 4
 script = ExtResource("14_sasc7")
 
-[node name="Llama6" type="Sprite2D" parent="Entidades/Fuego" unique_id=275583092]
+[node name="Llama6" type="Sprite2D" parent="Entidades/Fuego" unique_id=1523746178]
 position = Vector2(124, 31)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -165,7 +165,7 @@ hframes = 4
 frame = 1
 script = ExtResource("14_sasc7")
 
-[node name="Llama7" type="Sprite2D" parent="Entidades/Fuego" unique_id=1246805006]
+[node name="Llama7" type="Sprite2D" parent="Entidades/Fuego" unique_id=127101969]
 position = Vector2(132, 28)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -173,7 +173,7 @@ hframes = 4
 frame = 2
 script = ExtResource("14_sasc7")
 
-[node name="Llama8" type="Sprite2D" parent="Entidades/Fuego" unique_id=8630218]
+[node name="Llama8" type="Sprite2D" parent="Entidades/Fuego" unique_id=1739667679]
 position = Vector2(140, 31)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -181,14 +181,14 @@ hframes = 4
 frame = 3
 script = ExtResource("14_sasc7")
 
-[node name="Llama9" type="Sprite2D" parent="Entidades/Fuego" unique_id=2100600269]
+[node name="Llama9" type="Sprite2D" parent="Entidades/Fuego" unique_id=869979713]
 position = Vector2(148, 28)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
 hframes = 4
 script = ExtResource("14_sasc7")
 
-[node name="Llama10" type="Sprite2D" parent="Entidades/Fuego" unique_id=1655478403]
+[node name="Llama10" type="Sprite2D" parent="Entidades/Fuego" unique_id=631480189]
 position = Vector2(156, 31)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -196,7 +196,7 @@ hframes = 4
 frame = 1
 script = ExtResource("14_sasc7")
 
-[node name="Llama11" type="Sprite2D" parent="Entidades/Fuego" unique_id=737548756]
+[node name="Llama11" type="Sprite2D" parent="Entidades/Fuego" unique_id=77250903]
 position = Vector2(20, 29)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -204,7 +204,7 @@ hframes = 4
 frame = 2
 script = ExtResource("14_sasc7")
 
-[node name="Llama12" type="Sprite2D" parent="Entidades/Fuego" unique_id=1593305657]
+[node name="Llama12" type="Sprite2D" parent="Entidades/Fuego" unique_id=1111308428]
 position = Vector2(27, 24)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -212,14 +212,14 @@ hframes = 4
 frame = 3
 script = ExtResource("14_sasc7")
 
-[node name="Llama13" type="Sprite2D" parent="Entidades/Fuego" unique_id=1358751911]
+[node name="Llama13" type="Sprite2D" parent="Entidades/Fuego" unique_id=1283842536]
 position = Vector2(25, 36)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
 hframes = 4
 script = ExtResource("14_sasc7")
 
-[node name="Llama14" type="Sprite2D" parent="Entidades/Fuego" unique_id=1482206470]
+[node name="Llama14" type="Sprite2D" parent="Entidades/Fuego" unique_id=168751974]
 position = Vector2(36, 29)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -227,7 +227,7 @@ hframes = 4
 frame = 1
 script = ExtResource("14_sasc7")
 
-[node name="Llama15" type="Sprite2D" parent="Entidades/Fuego" unique_id=1709586871]
+[node name="Llama15" type="Sprite2D" parent="Entidades/Fuego" unique_id=1458184766]
 position = Vector2(43, 24)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -235,7 +235,7 @@ hframes = 4
 frame = 2
 script = ExtResource("14_sasc7")
 
-[node name="Llama16" type="Sprite2D" parent="Entidades/Fuego" unique_id=827375702]
+[node name="Llama16" type="Sprite2D" parent="Entidades/Fuego" unique_id=1288904627]
 position = Vector2(41, 36)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -243,14 +243,14 @@ hframes = 4
 frame = 3
 script = ExtResource("14_sasc7")
 
-[node name="Llama17" type="Sprite2D" parent="Entidades/Fuego" unique_id=798368813]
+[node name="Llama17" type="Sprite2D" parent="Entidades/Fuego" unique_id=1725487469]
 position = Vector2(52, 29)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
 hframes = 4
 script = ExtResource("14_sasc7")
 
-[node name="Llama18" type="Sprite2D" parent="Entidades/Fuego" unique_id=1081926833]
+[node name="Llama18" type="Sprite2D" parent="Entidades/Fuego" unique_id=512966835]
 position = Vector2(59, 24)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -258,7 +258,7 @@ hframes = 4
 frame = 1
 script = ExtResource("14_sasc7")
 
-[node name="Llama19" type="Sprite2D" parent="Entidades/Fuego" unique_id=849970822]
+[node name="Llama19" type="Sprite2D" parent="Entidades/Fuego" unique_id=1447595941]
 position = Vector2(57, 36)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -266,7 +266,7 @@ hframes = 4
 frame = 2
 script = ExtResource("14_sasc7")
 
-[node name="Llama20" type="Sprite2D" parent="Entidades/Fuego" unique_id=1782461423]
+[node name="Llama20" type="Sprite2D" parent="Entidades/Fuego" unique_id=510324013]
 position = Vector2(68, 29)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -274,14 +274,14 @@ hframes = 4
 frame = 3
 script = ExtResource("14_sasc7")
 
-[node name="Llama21" type="Sprite2D" parent="Entidades/Fuego" unique_id=869195383]
+[node name="Llama21" type="Sprite2D" parent="Entidades/Fuego" unique_id=1949165871]
 position = Vector2(75, 24)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
 hframes = 4
 script = ExtResource("14_sasc7")
 
-[node name="Llama22" type="Sprite2D" parent="Entidades/Fuego" unique_id=219476013]
+[node name="Llama22" type="Sprite2D" parent="Entidades/Fuego" unique_id=892936650]
 position = Vector2(73, 36)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -289,7 +289,7 @@ hframes = 4
 frame = 1
 script = ExtResource("14_sasc7")
 
-[node name="Llama23" type="Sprite2D" parent="Entidades/Fuego" unique_id=2067833432]
+[node name="Llama23" type="Sprite2D" parent="Entidades/Fuego" unique_id=1549599046]
 position = Vector2(164, 29)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -297,7 +297,7 @@ hframes = 4
 frame = 2
 script = ExtResource("14_sasc7")
 
-[node name="Llama24" type="Sprite2D" parent="Entidades/Fuego" unique_id=1855955793]
+[node name="Llama24" type="Sprite2D" parent="Entidades/Fuego" unique_id=1550726401]
 position = Vector2(171, 24)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -305,14 +305,14 @@ hframes = 4
 frame = 3
 script = ExtResource("14_sasc7")
 
-[node name="Llama25" type="Sprite2D" parent="Entidades/Fuego" unique_id=407649207]
+[node name="Llama25" type="Sprite2D" parent="Entidades/Fuego" unique_id=567506859]
 position = Vector2(169, 36)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
 hframes = 4
 script = ExtResource("14_sasc7")
 
-[node name="Llama26" type="Sprite2D" parent="Entidades/Fuego" unique_id=625782112]
+[node name="Llama26" type="Sprite2D" parent="Entidades/Fuego" unique_id=480027875]
 position = Vector2(180, 29)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -320,7 +320,7 @@ hframes = 4
 frame = 1
 script = ExtResource("14_sasc7")
 
-[node name="Llama27" type="Sprite2D" parent="Entidades/Fuego" unique_id=1258257915]
+[node name="Llama27" type="Sprite2D" parent="Entidades/Fuego" unique_id=707468823]
 position = Vector2(187, 24)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -328,7 +328,7 @@ hframes = 4
 frame = 2
 script = ExtResource("14_sasc7")
 
-[node name="Llama28" type="Sprite2D" parent="Entidades/Fuego" unique_id=976475067]
+[node name="Llama28" type="Sprite2D" parent="Entidades/Fuego" unique_id=532640106]
 position = Vector2(185, 36)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -336,14 +336,14 @@ hframes = 4
 frame = 3
 script = ExtResource("14_sasc7")
 
-[node name="Llama29" type="Sprite2D" parent="Entidades/Fuego" unique_id=247544686]
+[node name="Llama29" type="Sprite2D" parent="Entidades/Fuego" unique_id=981115943]
 position = Vector2(196, 29)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
 hframes = 4
 script = ExtResource("14_sasc7")
 
-[node name="Llama30" type="Sprite2D" parent="Entidades/Fuego" unique_id=54301230]
+[node name="Llama30" type="Sprite2D" parent="Entidades/Fuego" unique_id=1876710006]
 position = Vector2(203, 24)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -351,7 +351,7 @@ hframes = 4
 frame = 1
 script = ExtResource("14_sasc7")
 
-[node name="Llama31" type="Sprite2D" parent="Entidades/Fuego" unique_id=1568360757]
+[node name="Llama31" type="Sprite2D" parent="Entidades/Fuego" unique_id=1683282085]
 position = Vector2(201, 36)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -359,7 +359,7 @@ hframes = 4
 frame = 2
 script = ExtResource("14_sasc7")
 
-[node name="Llama32" type="Sprite2D" parent="Entidades/Fuego" unique_id=1692936577]
+[node name="Llama32" type="Sprite2D" parent="Entidades/Fuego" unique_id=1637362629]
 position = Vector2(212, 29)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -367,14 +367,14 @@ hframes = 4
 frame = 3
 script = ExtResource("14_sasc7")
 
-[node name="Llama33" type="Sprite2D" parent="Entidades/Fuego" unique_id=946448411]
+[node name="Llama33" type="Sprite2D" parent="Entidades/Fuego" unique_id=1436131394]
 position = Vector2(219, 24)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
 hframes = 4
 script = ExtResource("14_sasc7")
 
-[node name="Llama34" type="Sprite2D" parent="Entidades/Fuego" unique_id=43850566]
+[node name="Llama34" type="Sprite2D" parent="Entidades/Fuego" unique_id=352576664]
 position = Vector2(217, 36)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -382,7 +382,7 @@ hframes = 4
 frame = 1
 script = ExtResource("14_sasc7")
 
-[node name="Llama35" type="Sprite2D" parent="Entidades/Fuego" unique_id=874749301]
+[node name="Llama35" type="Sprite2D" parent="Entidades/Fuego" unique_id=1773404777]
 position = Vector2(196, 77)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -390,7 +390,7 @@ hframes = 4
 frame = 2
 script = ExtResource("14_sasc7")
 
-[node name="Llama36" type="Sprite2D" parent="Entidades/Fuego" unique_id=2097919670]
+[node name="Llama36" type="Sprite2D" parent="Entidades/Fuego" unique_id=522559143]
 position = Vector2(203, 72)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
@@ -398,40 +398,46 @@ hframes = 4
 frame = 3
 script = ExtResource("14_sasc7")
 
-[node name="Llama37" type="Sprite2D" parent="Entidades/Fuego" unique_id=1011189962]
+[node name="Llama37" type="Sprite2D" parent="Entidades/Fuego" unique_id=876562789]
 position = Vector2(201, 84)
 texture = ExtResource("16_byh82")
 offset = Vector2(0, -8)
 hframes = 4
 script = ExtResource("14_sasc7")
 
-[node name="Puntos" type="Node2D" parent="." unique_id=207684734]
+[node name="Puntos" type="Node2D" parent="." unique_id=548284914]
 
-[node name="Inicio" type="Marker2D" parent="Puntos" unique_id=245755006]
+[node name="Inicio" type="Marker2D" parent="Puntos" unique_id=267331837]
 position = Vector2(120, 136)
 metadata/direccion = Vector2i(0, -1)
 
-[node name="Sur" type="Marker2D" parent="Puntos" unique_id=2063203895]
+[node name="Sur" type="Marker2D" parent="Puntos" unique_id=1965133211]
 position = Vector2(120, 136)
 metadata/direccion = Vector2i(0, -1)
 
-[node name="JuntoJosefina" type="Marker2D" parent="Puntos" unique_id=2091169583]
+[node name="Norte" type="Marker2D" parent="Puntos" unique_id=1261749565]
+position = Vector2(120, 24)
+metadata/direccion = Vector2i(0, 1)
+
+[node name="JuntoJosefina" type="Marker2D" parent="Puntos" unique_id=2066174853]
 position = Vector2(72, 88)
 metadata/direccion = Vector2i(0, -1)
 
-[node name="Salidas" type="Node2D" parent="." unique_id=1075988682]
+[node name="Salidas" type="Node2D" parent="." unique_id=1312638526]
 
-[node name="SalidaNorte" type="Area2D" parent="Salidas" unique_id=1079348216]
+[node name="SalidaNorte" type="Area2D" parent="Salidas" unique_id=1267034400]
 position = Vector2(120, 8)
 collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("17_01i41")
+destino = "res://scenes/niveles/nivel_4_cueva.tscn"
+punto_destino = &"Sur"
 
-[node name="Forma" type="CollisionShape2D" parent="Salidas/SalidaNorte" unique_id=1837104193]
+[node name="Forma" type="CollisionShape2D" parent="Salidas/SalidaNorte" unique_id=1019313855]
 shape = SubResource("RectangleShape2D_q5a0m")
 
-[node name="SalidaSur" type="Area2D" parent="Salidas" unique_id=962268646]
+[node name="SalidaSur" type="Area2D" parent="Salidas" unique_id=264672425]
 position = Vector2(120, 152)
 collision_layer = 16
 collision_mask = 0
@@ -440,5 +446,5 @@ script = ExtResource("17_01i41")
 destino = "res://scenes/niveles/nivel_2_tesos.tscn"
 punto_destino = &"Norte"
 
-[node name="Forma" type="CollisionShape2D" parent="Salidas/SalidaSur" unique_id=1722533578]
+[node name="Forma" type="CollisionShape2D" parent="Salidas/SalidaSur" unique_id=1988328803]
 shape = SubResource("RectangleShape2D_cwo0x")

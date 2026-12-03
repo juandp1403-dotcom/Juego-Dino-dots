@@ -4,7 +4,6 @@ extends Nivel
 ## entrenador y, al perder, reaparecer junto a ella (GDD 11.3). También sortea los regalos
 ## de la contraparte (GDD 7.3). Necesita `Entidades/Josefina` y el punto `JuntoJosefina`.
 
-const ESCENA_COMBATE: PackedScene = preload("res://scenes/combate/pantalla_combate.tscn")
 const ESCENA_REGALO: PackedScene = preload("res://scenes/ui/elegir_inicial.tscn")
 const PUNTO_JUNTO_JOSEFINA: StringName = &"JuntoJosefina"
 
@@ -55,19 +54,7 @@ func _hablar_con_josefina(_jugador: Node) -> void:
 	await josefina.decir([TEXTOS_JOSEFINA_CURA[1], TEXTO_JOSEFINA_ADIOS])
 
 
-## Muestra el combate y devuelve su resultado. Si el jugador pierde, la pantalla se queda en
-## negro: hay que llamar después a `_reaparecer_junto_a_josefina()`.
-func _combatir(rivales: Array[DinoInstancia], opciones: Dictionary) -> int:
-	var pantalla: PantallaCombate = ESCENA_COMBATE.instantiate()
-	add_child(pantalla)
-	var resultado: int = await pantalla.combatir(EstadoJuego.equipo, rivales, opciones)
-	if resultado != MotorCombate.Resultado.VICTORIA:
-		await Transicion.a_negro(0.0)
-	pantalla.queue_free()
-	return resultado
-
-
-## Derrota (GDD 11.3): equipo curado y el jugador junto a Josefina. Las monedas ya las
+## Después de perder con `_combatir` (GDD 11.3): equipo curado y el jugador junto a Josefina. Las monedas ya las
 ## descontó la pantalla de combate.
 func _reaparecer_junto_a_josefina() -> void:
 	EstadoJuego.curar_equipo()
@@ -95,11 +82,6 @@ func _vestir_contraparte(npc: Npc) -> void:
 	npc.nombre = NOMBRES_CONTRAPARTE.get(EstadoJuego.personaje, NOMBRES_CONTRAPARTE["hombre"])
 	npc.presentacion = TEXTO_CONTRAPARTE_PRESENTACION % npc.nombre
 	npc.sprite.texture = TEXTURAS_CONTRAPARTE.get(EstadoJuego.personaje, TEXTURAS_CONTRAPARTE["hombre"])
-
-
-func _caminar(npc: Npc, direccion: Vector2i, casillas: int) -> void:
-	for i: int in casillas:
-		await npc.caminar(direccion)
 
 
 ## Una especie al azar de Fuego, otra de Agua y otra de Planta, sin las `excluidas` ni las

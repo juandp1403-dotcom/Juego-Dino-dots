@@ -14,13 +14,15 @@ const RUTA_NIVEL_0: String = "res://scenes/niveles/nivel_0_prado.tscn"
 const RUTA_NIVEL_1: String = "res://scenes/niveles/nivel_1_guanaco.tscn"
 const RUTA_NIVEL_2: String = "res://scenes/niveles/nivel_2_tesos.tscn"
 const RUTA_NIVEL_3: String = "res://scenes/niveles/nivel_3_ladera.tscn"
+const RUTA_NIVEL_4: String = "res://scenes/niveles/nivel_4_cueva.tscn"
+const RUTA_NIVEL_5: String = "res://scenes/niveles/nivel_5_cima.tscn"
 const ESCENA_JUGADOR: String = "res://scenes/entidades/jugador.tscn"
 const ESCENA_NPC: String = "res://scenes/entidades/npc.tscn"
 const SCRIPT_INTERACTUABLE: String = "res://scripts/entidades/interactuable.gd"
 const SCRIPT_SALIDA: String = "res://scripts/entidades/salida.gd"
 const SCRIPT_LLAMA: String = "res://scripts/entidades/llama.gd"
 ## Nombre que se ve al hablar, si no es el del nodo.
-const NOMBRES: Dictionary[String, String] = {"Rosendo": "Jefe Rosendo", "Lucia": "Lucía"}
+const NOMBRES: Dictionary[String, String] = {"Rosendo": "Jefe Rosendo", "Lucia": "Lucía", "Sekita": "Profesor Sekita"}
 const RUTA_FONDOS: String = "res://assets/sprites/mapas/%s.png"
 const T: int = 16
 const COLUMNAS_ATLAS: int = 8
@@ -49,6 +51,7 @@ const VECINOS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Ve
 ##   P p / Q q  tienda de pieles de 2x2 (arriba izq./der., abajo izq./der.)   f fogata
 ##   R roble (tronco; la copa va sobre el bosque)   G roble grande (abajo a la izquierda) con sus casillas g
 ##   O montón de rocas   M muro de rocas   B arbusto quemado   h H matas de pasto (no bloquean)
+##   L lava   X roca de 2x2 donde está una bestia
 ##   N U S  camino con salida o inicio (las salidas y los puntos se definen en NIVELES)
 const CAMINO: String = "=NSU"
 const SUELO: Dictionary = {",": Casilla.FLORES}
@@ -56,7 +59,7 @@ const OBSTACULOS: Dictionary = {
 	"T": Casilla.BOSQUE, "M": Casilla.ROCA, "A": Casilla.COPA, "|": Casilla.TRONCO, "o": Casilla.ROCA, "b": Casilla.ARBUSTO,
 	"r": Casilla.COSTILLAS, "c": Casilla.CRANEO, "e": Casilla.HUEVO,
 	"P": Casilla.TIENDA_AI, "p": Casilla.TIENDA_AD, "Q": Casilla.TIENDA_BI, "q": Casilla.TIENDA_BD,
-	"f": Casilla.FOGATA, "R": Casilla.TRONCO, "G": Casilla.TRONCO, "g": Casilla.COPA, "O": Casilla.ROCA, "B": Casilla.ARBUSTO,
+	"f": Casilla.FOGATA, "R": Casilla.TRONCO, "G": Casilla.TRONCO, "g": Casilla.COPA, "O": Casilla.ROCA, "B": Casilla.ARBUSTO, "L": Casilla.ROCA, "X": Casilla.ROCA,
 }
 
 ## Puntos: nombre → [casilla, dirección]. Salidas: nombre → [casilla, destino, punto de destino].
@@ -166,12 +169,62 @@ const NIVELES: Array[Dictionary] = [
 		"puntos": {
 			"Inicio": [Vector2i(7, 8), Vector2i.UP],
 			"Sur": [Vector2i(7, 8), Vector2i.UP],
+			"Norte": [Vector2i(7, 1), Vector2i.DOWN],
 			"JuntoJosefina": [Vector2i(4, 5), Vector2i.UP],
 		},
 		"salidas": {
-			"SalidaNorte": [Vector2i(7, 0), "", ""],
+			"SalidaNorte": [Vector2i(7, 0), RUTA_NIVEL_4, "Sur"],
 			"SalidaSur": [Vector2i(7, 9), RUTA_NIVEL_2, "Norte"],
 		},
+	},
+	{
+		"nombre": "Nivel4Cueva",
+		"escena": RUTA_NIVEL_4,
+		"script": "res://scripts/niveles/nivel_4_cueva.gd",
+		# Cueva en zigzag, de sur a norte. Albeiro tapa la salida hacia la cima en (7,1).
+		"mapa": [
+			"MMMMMMMNMMMMMMM",
+			"MLL.o..=..O.LLM",
+			"MLLL...=...LLLM",
+			"MMMM.o.======.M",
+			"MMMMMMMMMMM.=.M",
+			"M.===========.M",
+			"M.=.MMMMMMMMMMM",
+			"M.======.c.LLLM",
+			"MM.....=..LLLLM",
+			"MMMMMMMUMMMMMMM",
+		],
+		"puntos": {
+			"Inicio": [Vector2i(7, 8), Vector2i.UP],
+			"Sur": [Vector2i(7, 8), Vector2i.UP],
+		},
+		"salidas": {
+			"SalidaNorte": [Vector2i(7, 0), RUTA_NIVEL_5, "Sur"],
+			"SalidaSur": [Vector2i(7, 9), RUTA_NIVEL_3, "Norte"],
+		},
+	},
+	{
+		"nombre": "Nivel5Cima",
+		"escena": RUTA_NIVEL_5,
+		"script": "res://scripts/niveles/nivel_5_cima.gd",
+		# La boca del volcán arriba, las bestias sobre dos rocas y Sekita en medio. Sin salidas.
+		"mapa": [
+			"MMMLLLLLLLLLMMM",
+			"MMMLLLLLLLLLMMM",
+			"M...LLLLLLL...M",
+			"M.XX..LLL..XX.M",
+			"M.XX...=...XX.M",
+			"M......=......M",
+			"Mo.....=.....rM",
+			"MM.....=....OMM",
+			"MMM....=...MMMM",
+			"MMMMMMMUMMMMMMM",
+		],
+		"puntos": {
+			"Inicio": [Vector2i(7, 8), Vector2i.UP],
+			"Sur": [Vector2i(7, 8), Vector2i.UP],
+		},
+		"salidas": {},
 	},
 ]
 
@@ -263,6 +316,8 @@ func _crear_nivel(datos: Dictionary, tileset: TileSet) -> Node2D:
 	raiz.name = datos["nombre"]
 	raiz.set_script(load(datos["script"]))
 
+	if "L" in "".join(mapa):
+		_lava(raiz)
 	var fondo: Sprite2D = Sprite2D.new()
 	fondo.texture = load(RUTA_FONDOS % String(datos["escena"]).get_file().get_basename())
 	fondo.centered = false
@@ -315,6 +370,12 @@ func _crear_nivel(datos: Dictionary, tileset: TileSet) -> Node2D:
 			_entidades_nivel_2(entidades, raiz)
 		"Nivel3Ladera":
 			_entidades_nivel_3(entidades, mapa, raiz)
+		"Nivel4Cueva":
+			_npc(entidades, "Albeiro", Vector2i(7, 1), "res://assets/sprites/personajes/albeiro.png", raiz)
+			_brasas(raiz)
+		"Nivel5Cima":
+			_entidades_nivel_5(entidades, raiz)
+			_brasas(raiz)
 	return raiz
 
 
@@ -392,6 +453,47 @@ func _entidades_nivel_3(entidades: Node2D, mapa: PackedStringArray, raiz: Node) 
 		llama.offset = Vector2(0, -8)
 		_hijo(fuego, llama, "Llama%d" % (i + 1), raiz)
 		llama.position = llamas[i]
+
+
+## Nivel 5: SaberBeast y Mamuthus sobre sus rocas y Sekita mirándolos.
+func _entidades_nivel_5(entidades: Node2D, raiz: Node) -> void:
+	_npc(entidades, "Sekita", Vector2i(7, 4), "res://assets/sprites/personajes/sekita.png", raiz)
+	for datos: Array in [["Saberbeast", Vector2(48, 64), true], ["Mamuthus", Vector2(192, 64), false]]:
+		var bestia: Sprite2D = Sprite2D.new()
+		bestia.texture = load("res://assets/sprites/mapas/efectos/%s.png" % String(datos[0]).to_lower())
+		bestia.offset = Vector2(0, -bestia.texture.get_height() / 2.0)
+		bestia.flip_h = datos[2]   # las dos miran hacia el camino
+		_hijo(entidades, bestia, datos[0], raiz)
+		bestia.position = datos[1]
+
+
+## Lava animada: se ve por los huecos transparentes del fondo.
+func _lava(raiz: Node) -> void:
+	var lava: Sprite2D = Sprite2D.new()
+	lava.set_script(load(SCRIPT_LLAMA))
+	lava.set(&"segundos_cuadro", 0.28)
+	lava.texture = load("res://assets/sprites/mapas/efectos/lava.png")
+	lava.hframes = 6
+	lava.centered = false
+	_hijo(raiz, lava, "Lava", raiz)
+
+
+## Chispas que suben despacio por toda la pantalla.
+func _brasas(raiz: Node) -> void:
+	var brasas: CPUParticles2D = CPUParticles2D.new()
+	brasas.amount = 22
+	brasas.lifetime = 5.0
+	brasas.preprocess = 5.0
+	brasas.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	brasas.emission_rect_extents = Vector2(120, 70)
+	brasas.direction = Vector2.UP
+	brasas.spread = 25.0
+	brasas.gravity = Vector2.ZERO
+	brasas.initial_velocity_min = 6.0
+	brasas.initial_velocity_max = 14.0
+	brasas.color = Color("#FFA03C")
+	_hijo(raiz, brasas, "Brasas", raiz)
+	brasas.position = Vector2(120, 100)
 
 
 func _npc(entidades: Node2D, nombre: String, celda: Vector2i, textura: String, raiz: Node) -> void:
