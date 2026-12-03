@@ -56,7 +56,7 @@ var _ignorar_pulsaciones: bool = false
 
 
 func _ready() -> void:
-	sprite.texture = TEXTURAS.get(EstadoJuego.personaje, TEXTURAS["hombre"])
+	sprite.texture = TEXTURAS.get(EstadoJuego.personaje_visible(), TEXTURAS["hombre"])
 	_mostrar_cuadro(0)
 
 

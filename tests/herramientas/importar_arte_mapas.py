@@ -314,7 +314,7 @@ def efectos() -> None:
 		tira.paste(img, (i * 12 + (12 - img.width) // 2, 16 - img.height), img)
 	tira.save(destino / "llama.png")
 
-	for dino in ("dracobeast", "saberbeast", "mamuthus", "arctodus"):
+	for dino in ("dracobeast", "saberbeast", "mamuthus"):
 		grande = np.array(Image.open(RAIZ / "assets/sprites/dinos" / (dino + ".png")).convert("RGBA"))
 		Image.fromarray(a_la_mitad(grande)).save(destino / (dino + ".png"))
 

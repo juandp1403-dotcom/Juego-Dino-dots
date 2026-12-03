@@ -25,6 +25,21 @@ const BANDERA_KELVIN_VENCIDO: StringName = &"kelvin_vencido"
 const BANDERA_ALBEIRO_CUEVA: StringName = &"albeiro_cueva"
 const BANDERA_FINAL_BUENO: StringName = &"final_bueno"
 const BANDERA_FINAL_MALO: StringName = &"final_malo"
+## Postgame (GDD 15.1): empieza al terminar la historia, distinto según el final.
+const BANDERA_REGALO_POSTGAME: StringName = &"regalo_postgame"
+const BANDERA_ALBEIRO_POSTGAME: StringName = &"albeiro_postgame"
+const BANDERA_ARCTODUS: StringName = &"arctodus"
+const BANDERA_POSTGAME_GANADO: StringName = &"postgame_ganado"
+const BANDERA_REVANCHA_PERDIDA: StringName = &"revancha_perdida"
+const ESCENA_POSTGAME: String = "res://scenes/cinematicas/postgame.tscn"
+const ESCENA_CIMA_POSTGAME: String = "res://scenes/niveles/nivel_5_postgame.tscn"
+
+## La contraparte: el personaje que el jugador no eligió.
+const NOMBRES_CONTRAPARTE: Dictionary[String, String] = {PERSONAJE_HOMBRE: "Rasputia", PERSONAJE_MUJER: "Genaro"}
+const ESPECIE_ARCTODUS: StringName = &"arctodus"
+const BESTIAS: Array[StringName] = [&"saberbeast", &"mamuthus"]
+## Los más fuertes de Fuego, Planta y Agua según la historia.
+const MAS_FUERTES: Array[StringName] = [&"dracobeast", &"brontopress", &"spirokraken"]
 
 ## Candidatos al equipo de Steller (GDD 7.2): 1 de tipo Planta (decisión del autor, 15.1).
 const CANDIDATOS_STELLER: Array[StringName] = [&"trice", &"parasiphon", &"brontopress", &"estegostrius"]
@@ -116,6 +131,25 @@ func reiniciar() -> void:
 static func limpiar_nombre(texto: String, p_personaje: String) -> String:
 	var limpio: String = texto.strip_edges().left(LARGO_MAX_NOMBRE)
 	return limpio if not limpio.is_empty() else NOMBRE_POR_DEFECTO.get(p_personaje, "Kum")
+
+
+# --- Contraparte ---
+
+func personaje_contraparte() -> String:
+	return PERSONAJE_HOMBRE if personaje == PERSONAJE_MUJER else PERSONAJE_MUJER
+
+
+func nombre_contraparte() -> String:
+	return NOMBRES_CONTRAPARTE.get(personaje, NOMBRES_CONTRAPARTE[PERSONAJE_HOMBRE])
+
+
+## Con quién se juega: después del final malo, la contraparte toma el relevo.
+func personaje_visible() -> String:
+	return personaje_contraparte() if bandera(BANDERA_FINAL_MALO) else personaje
+
+
+func nombre_visible() -> String:
+	return nombre_contraparte() if bandera(BANDERA_FINAL_MALO) else nombre_jugador
 
 
 # --- Dinos ---
@@ -219,6 +253,18 @@ func crear_equipo_sekita(bestia: StringName) -> Array[DinoInstancia]:
 	var ids: Array[StringName] = equipo_sekita.duplicate()
 	ids.append(bestia)
 	return _crear_dinos(ids)
+
+
+## Postgame: los mismos 3 dinos y, al final, las dos bestias en orden al azar.
+func crear_equipo_sekita_postgame() -> Array[DinoInstancia]:
+	var ultimas: Array[StringName] = _sortear(BESTIAS, BESTIAS.size(), _rng_nuevo())
+	var lista: Array[DinoInstancia] = crear_equipo_sekita(ultimas[0])
+	lista.append(crear_dino(ultimas[1]))
+	return lista
+
+
+func tiene_dino(id_especie: StringName) -> bool:
+	return equipo.any(func(dino: DinoInstancia) -> bool: return dino.especie.id == id_especie)
 
 
 func _sortear_sekita(rng: RandomNumberGenerator) -> Array[StringName]:

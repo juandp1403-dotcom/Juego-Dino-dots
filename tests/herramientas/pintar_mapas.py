@@ -47,21 +47,29 @@ TONOS_CIMA = [
 	((0x56, 0x46, 0x52), (0x40, 0x34, 0x40), (0x6C, 0x5A, 0x66)),
 	((0xA8, 0x8C, 0x80), (0x86, 0x6C, 0x64), (0xC2, 0xA6, 0x98)),
 ]
+TONOS_VERDE = [
+	((0x8E, 0xB4, 0x46), (0x66, 0x8E, 0x3A), (0xB2, 0xCE, 0x5E)),
+	((0x6C, 0x9C, 0x42), (0x4C, 0x7A, 0x3A), (0x8C, 0xB6, 0x50)),
+	((0x42, 0x72, 0x3E), (0x32, 0x5A, 0x36), (0x58, 0x8C, 0x46)),
+	((0xA6, 0xB0, 0x52), (0x80, 0x8C, 0x40), (0xC4, 0xCA, 0x6C)),
+]
 # Color del camino donde se confundiría con el suelo.
 CAMINOS = {"Nivel2Tesos": np.array([0.84, 0.72, 0.66]), "Nivel4Cueva": np.array([0.8, 0.76, 0.84])}
 # Tinte de los muros de roca: más oscuros que el suelo, para que resalte.
 ROCAS = {
 	"Nivel3Ladera": np.array([0.66, 0.56, 0.66]), "Nivel4Cueva": np.array([0.46, 0.4, 0.52]),
-	"Nivel5Cima": np.array([0.62, 0.44, 0.46]),
+	"Nivel5Cima": np.array([0.62, 0.44, 0.46]), "Nivel3Verde": np.array([0.82, 0.76, 0.8]),
 }
 # Resplandor de la boca de la salida norte, del centro hacia fuera.
 BOCAS = {
 	"Nivel3Ladera": ((124, 48, 26), (78, 30, 24), (46, 22, 22)),
+	"Nivel3Verde": ((62, 46, 46), (44, 32, 36), (32, 24, 28)),
 	"Nivel4Cueva": ((255, 226, 150), (244, 164, 88), (168, 84, 66)),
 }
 LAVA = np.array([(0x9C, 0x24, 0x1A), (0xD8, 0x44, 0x1C), (0xF4, 0x82, 0x24), (0xFF, 0xB8, 0x3C), (0xFF, 0xE4, 0x7A)], dtype=np.uint8)
 CUADROS_LAVA = 6
-AMBIENTES = {"Nivel2Tesos": (TONOS_ARIDO, 0.12), "Nivel3Ladera": (TONOS_VOLCAN, 1.5), "Nivel4Cueva": (TONOS_CUEVA, 1.5), "Nivel5Cima": (TONOS_CIMA, 1.5)}
+AMBIENTES = {"Nivel2Tesos": (TONOS_ARIDO, 0.12), "Nivel3Ladera": (TONOS_VOLCAN, 1.5), "Nivel4Cueva": (TONOS_CUEVA, 1.5), "Nivel5Cima": (TONOS_CIMA, 1.5),
+	"Nivel3Verde": (TONOS_VERDE, 0.0)}
 # Letra del mapa -> objeto. Se apoya en la base de su casilla, centrado.
 OBJETOS = {"o": "roca", "O": "rocas", "b": "mata", "r": "costillas", "c": "craneo", "f": "fogata", "B": "arbusto_quemado", "h": "pasto_verde", "H": "pasto_verde_2"}
 
@@ -278,7 +286,9 @@ def pintar(nombre: str, mapa: list) -> Image.Image:
 	prado = np.array(Image.open(CARPETA / "nivel_0_prado.png").convert("RGB"))
 	objetos = {}
 	for ruta in (CARPETA / "objetos").glob("*.png"):
-		objetos[ruta.stem] = Image.fromarray(secar(np.array(Image.open(ruta).convert("RGBA")), 0.75))
+		objetos[ruta.stem] = Image.fromarray(secar(np.array(Image.open(ruta).convert("RGBA")), 0.0 if nombre == "Nivel3Verde" else 0.75))
+	if nombre == "Nivel3Verde":   # lo quemado volvió a brotar
+		objetos["arbusto_quemado"] = objetos["arbusto"]
 	piezas, sombras = [], []   # piezas: (base y, x izquierda, imagen)
 
 	def poner(img: Image.Image, centro_x: float, base: int) -> None:
@@ -316,7 +326,7 @@ def pintar(nombre: str, mapa: list) -> Image.Image:
 			abrir_cueva(img, mapa[0].index("N") * T, BOCAS[nombre])
 	agua = [(x, y) for y, fila in enumerate(mapa) for x, c in enumerate(fila) if c == "~"]
 	if agua:
-		charca = objetos["charca_azul"] if nombre == "Nivel3Ladera" else cortar_charca(prado)
+		charca = objetos["charca_azul"] if nombre.startswith("Nivel3") else cortar_charca(prado)
 		img.paste(charca, (min(x for x, _y in agua) * T, min(y for _x, y in agua) * T - 2), charca)
 	for (base, x, pieza) in sorted(piezas, key=lambda p: (p[0], -p[2].width)):
 		img.paste(pieza, (x, base - pieza.height), pieza)
@@ -331,3 +341,5 @@ if __name__ == "__main__":
 			continue
 		pintar(nombre, mapa).save(CARPETA / (escena + ".png"))
 		print("Fondo:", escena)
+		if nombre == "Nivel3Ladera":   # el postgame, sin incendio
+			pintar("Nivel3Verde", mapa).save(CARPETA / "nivel_3_verde.png")

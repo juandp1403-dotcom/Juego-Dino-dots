@@ -80,22 +80,21 @@ func _prueba_final(carta: int, gana: bool) -> void:
 		if dialogo.activo:
 			await _tocar(&"aceptar")
 		await process_frame
-	comprobar(current_scene.scene_file_path == ESCENA_FINAL and current_scene.bueno == gana, "empieza el final %s" % ("bueno" if gana else "malo"))
+	comprobar(current_scene.scene_file_path == ESCENA_FINAL and current_scene.tipo == (0 if gana else 1), "empieza el final %s" % ("bueno" if gana else "malo"))
 	comprobar(estado.equipo.size() == 3, "la bestia deja el equipo")
 	await _hasta_titulo()
 	comprobar(current_scene.scene_file_path == ESCENA_TITULO, "después se vuelve al título")
 
-	# "Continuar" repite el mismo final.
+	# "Continuar" empieza el postgame.
 	estado.reiniciar()
 	await _fisica(6)
 	await _tocar(&"aceptar")
 	for i: int in 600:
-		if current_scene != null and current_scene.scene_file_path == ESCENA_FINAL and not transicion.ocupada:
+		if current_scene != null and current_scene.scene_file_path == estado.ESCENA_POSTGAME and not transicion.ocupada:
 			break
 		await process_frame
-	comprobar(current_scene.scene_file_path == ESCENA_FINAL and current_scene.bueno == gana, "Continuar repite el final %s" % ("bueno" if gana else "malo"))
+	comprobar(current_scene.scene_file_path == estado.ESCENA_POSTGAME, "Continuar empieza el postgame")
 	comprobar(estado.equipo.size() == 3 and estado.personaje == "mujer", "la partida guardada conserva al equipo")
-	await _hasta_titulo()
 
 
 func _hasta_titulo() -> void:

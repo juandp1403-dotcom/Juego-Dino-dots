@@ -201,7 +201,7 @@ func _guardar() -> void:
 	var respuesta: int = await Dialogo.preguntar("¿Quieres guardar la partida?", SI_NO)
 	if respuesta == 0:
 		if EstadoJuego.guardar() == OK:
-			await Dialogo.decir("%s guardó la partida." % EstadoJuego.nombre_jugador)
+			await Dialogo.decir("%s guardó la partida." % EstadoJuego.nombre_visible())
 		else:
 			await Dialogo.decir("No se pudo guardar la partida.")
 	_panel.visible = true

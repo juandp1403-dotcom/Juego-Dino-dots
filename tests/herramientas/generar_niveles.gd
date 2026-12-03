@@ -16,6 +16,7 @@ const RUTA_NIVEL_2: String = "res://scenes/niveles/nivel_2_tesos.tscn"
 const RUTA_NIVEL_3: String = "res://scenes/niveles/nivel_3_ladera.tscn"
 const RUTA_NIVEL_4: String = "res://scenes/niveles/nivel_4_cueva.tscn"
 const RUTA_NIVEL_5: String = "res://scenes/niveles/nivel_5_cima.tscn"
+const RUTA_NIVEL_5_POSTGAME: String = "res://scenes/niveles/nivel_5_postgame.tscn"
 const ESCENA_JUGADOR: String = "res://scenes/entidades/jugador.tscn"
 const ESCENA_NPC: String = "res://scenes/entidades/npc.tscn"
 const SCRIPT_INTERACTUABLE: String = "res://scripts/entidades/interactuable.gd"
@@ -197,6 +198,7 @@ const NIVELES: Array[Dictionary] = [
 		"puntos": {
 			"Inicio": [Vector2i(7, 8), Vector2i.UP],
 			"Sur": [Vector2i(7, 8), Vector2i.UP],
+			"Norte": [Vector2i(7, 1), Vector2i.DOWN],
 		},
 		"salidas": {
 			"SalidaNorte": [Vector2i(7, 0), RUTA_NIVEL_5, "Sur"],
@@ -226,6 +228,16 @@ const NIVELES: Array[Dictionary] = [
 		},
 		"salidas": {},
 	},
+	# La cima otra vez, para el postgame: lo que no diga aquí es igual que en el nivel que copia.
+	{
+		"nombre": "Nivel5Postgame",
+		"copia": "Nivel5Cima",
+		"escena": RUTA_NIVEL_5_POSTGAME,
+		"script": "res://scripts/niveles/nivel_5_postgame.gd",
+		"salidas": {
+			"SalidaSur": [Vector2i(7, 9), RUTA_NIVEL_4, "Norte"],
+		},
+	},
 ]
 
 
@@ -233,7 +245,11 @@ func _initialize() -> void:
 	await process_frame
 	var tileset: TileSet = _crear_tileset()
 	var codigo: int = 0
-	for datos: Dictionary in NIVELES:
+	for propios: Dictionary in NIVELES:
+		var datos: Dictionary = propios
+		for otro: Dictionary in NIVELES:
+			if otro["nombre"] == propios.get("copia"):
+				datos = otro.merged({"fondo": otro["escena"]}).merged(propios, true)
 		var mapa: PackedStringArray = datos["mapa"]
 		if not _comprobar_mapa(mapa, datos["nombre"]):
 			codigo = 1
@@ -316,10 +332,11 @@ func _crear_nivel(datos: Dictionary, tileset: TileSet) -> Node2D:
 	raiz.name = datos["nombre"]
 	raiz.set_script(load(datos["script"]))
 
+	var dibujo: String = String(datos.get("fondo", datos["escena"])).get_file().get_basename()
 	if "L" in "".join(mapa):
-		_lava(raiz, String(datos["escena"]).get_file().get_basename())
+		_lava(raiz, dibujo)
 	var fondo: Sprite2D = Sprite2D.new()
-	fondo.texture = load(RUTA_FONDOS % String(datos["escena"]).get_file().get_basename())
+	fondo.texture = load(RUTA_FONDOS % dibujo)
 	fondo.centered = false
 	_hijo(raiz, fondo, "Fondo", raiz)
 	var suelo: TileMapLayer = _capa(raiz, "Suelo", tileset)
@@ -373,7 +390,7 @@ func _crear_nivel(datos: Dictionary, tileset: TileSet) -> Node2D:
 		"Nivel4Cueva":
 			_npc(entidades, "Albeiro", Vector2i(7, 1), "res://assets/sprites/personajes/albeiro.png", raiz)
 			_brasas(raiz)
-		"Nivel5Cima":
+		"Nivel5Cima", "Nivel5Postgame":
 			_entidades_nivel_5(entidades, raiz)
 			_brasas(raiz)
 	return raiz
@@ -414,6 +431,7 @@ func _entidades_nivel_2(entidades: Node2D, raiz: Node) -> void:
 func _entidades_nivel_3(entidades: Node2D, mapa: PackedStringArray, raiz: Node) -> void:
 	_npc(entidades, "Josefina", Vector2i(4, 4), "res://assets/sprites/personajes/josefina.png", raiz)
 	_npc(entidades, "Contraparte", Vector2i(7, 5), "res://assets/sprites/personajes/mujer.png", raiz)
+	_npc(entidades, "Arthur", Vector2i(-2, 4), "res://assets/sprites/personajes/arthur.png", raiz)   # solo en el postgame
 	_npc(entidades, "Lucia", Vector2i(6, 3), "res://assets/sprites/personajes/lucia.png", raiz)
 	_npc(entidades, "Alfi", Vector2i(7, 3), "res://assets/sprites/personajes/alfi.png", raiz)
 	_npc(entidades, "Kelvin", Vector2i(7, 2), "res://assets/sprites/personajes/kelvin.png", raiz)

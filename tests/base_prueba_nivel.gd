@@ -39,13 +39,15 @@ func _limpiar(ruta_guardado: String) -> void:
 ## resultados. Con `parar_al_terminar` vuelve en cuanto acaba el combate (sin pasar los
 ## textos que siguen). Devuelve los resultados nuevos.
 func _jugar_combate(lista: StringName, parar_al_terminar: bool = false) -> Array[int]:
-	var antes: int = nivel.get(lista).size()
+	# La misma lista del nivel: sigue viva aunque el nivel se cierre al terminar.
+	var resultados: Array = nivel.get(lista)
+	var antes: int = resultados.size()
 	var cuadros: int = 0
 	while cuadros < MAX_CUADROS_COMBATE:
 		cuadros += 1
-		if parar_al_terminar and nivel.get(lista).size() > antes:
+		if parar_al_terminar and resultados.size() > antes:
 			break
-		if nivel.get(lista).size() > antes and not dialogo.activo and not jugador.bloqueado and not transicion.ocupada \
+		if resultados.size() > antes and not dialogo.activo and not jugador.bloqueado and not transicion.ocupada \
 				and nivel.get_node_or_null("PantallaCombate") == null:
 			break
 		var pc: Node = nivel.get_node_or_null("PantallaCombate")
@@ -70,7 +72,7 @@ func _jugar_combate(lista: StringName, parar_al_terminar: bool = false) -> Array
 	comprobar(cuadros < MAX_CUADROS_COMBATE, "el combate termina (%s)" % lista)
 	await _fisica(4)
 	var nuevos: Array[int] = []
-	for r: int in nivel.get(lista).slice(antes):
+	for r: int in resultados.slice(antes):
 		nuevos.append(r)
 	return nuevos
 

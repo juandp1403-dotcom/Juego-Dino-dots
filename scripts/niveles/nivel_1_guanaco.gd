@@ -5,18 +5,10 @@ extends NivelTribu
 ## Si el jugador pierde contra Steller: pantalla en negro, −15 monedas, equipo curado y
 ## reaparece junto a Josefina (GDD 11.3).
 
-const ESCENA_TIENDA: PackedScene = preload("res://scenes/ui/tienda.tscn")
-
 ## Steller se aparta una casilla a la izquierda (al hueco entre el cráneo y el arbusto).
 const CASILLA_STELLER: Vector2i = Vector2i(7, 1)
 const CASILLA_STELLER_APARTADO: Vector2i = Vector2i(6, 1)
 
-## La historia dice que Arthur saluda, pero no escribe el saludo: textos del juego (GDD 15.1).
-const TEXTO_ARTHUR_PRESENTACION: String = "¡Hola, joven! Soy Arthur, el alquimista de la tribu Guanaco."
-const TEXTO_ARTHUR_SALUDO: String = "¡Hola otra vez, joven!"
-const TEXTO_ARTHUR_PREGUNTA: String = "¿Qué quieres?"
-const OPCIONES_ARTHUR: PackedStringArray = ["COMPRAR", "SALIR"]
-const TEXTO_ARTHUR_ADIOS: String = "¡Vuelve cuando quieras!"
 ## Textos de Steller: copiados tal cual de la historia.
 const TEXTOS_STELLER_RETO: Array[String] = [
 	"Soy Steller líder de la tribu Guanaco, me especializo en el tipo planta.",
@@ -31,7 +23,6 @@ const TEXTOS_CARTEL: Array[String] = ["TRIBU GUANACO", "Al norte: tierras sin ex
 ## Para las pruebas: resultados de los combates contra Steller (en orden).
 var resultados_steller: Array[int] = []
 
-@onready var arthur: Npc = $Entidades/Arthur
 @onready var steller: Npc = $Entidades/Steller
 @onready var cartel: Interactuable = $Entidades/Cartel
 @onready var salida_norte: Salida = $Salidas/SalidaNorte
@@ -39,28 +30,10 @@ var resultados_steller: Array[int] = []
 
 func _ready() -> void:
 	super()
-	arthur.presentacion = TEXTO_ARTHUR_PRESENTACION
-	arthur.accion = _hablar_con_arthur
 	steller.accion = _hablar_con_steller
 	cartel.textos = PackedStringArray(TEXTOS_CARTEL)
 	if EstadoJuego.bandera(EstadoJuego.BANDERA_STELLER_VENCIDO):
 		steller.colocar(CASILLA_STELLER_APARTADO, Vector2i.DOWN)
-
-
-func _hablar_con_arthur(_jugador: Node) -> void:
-	if not await arthur.presentarse():
-		await arthur.decir(TEXTO_ARTHUR_SALUDO)
-	var eleccion: int = await arthur.preguntar(TEXTO_ARTHUR_PREGUNTA, OPCIONES_ARTHUR)
-	if eleccion == 0:
-		var tienda: Tienda = ESCENA_TIENDA.instantiate()
-		tienda.vendedor = arthur.nombre
-		add_child(tienda)
-		await tienda.abrir([
-			{"id": Objetos.POCION, "precio": Balance.PRECIO_POCION},
-			{"id": Objetos.HIERBA, "precio": Balance.PRECIO_HIERBA},
-		] as Array[Dictionary])
-		tienda.queue_free()
-	await arthur.decir(TEXTO_ARTHUR_ADIOS)
 
 
 func _hablar_con_steller(_jugador: Node) -> void:

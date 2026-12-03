@@ -3,12 +3,18 @@ extends NivelTribu
 ## 1. La contraparte cierra el primer paso y regala otro dino. 2. Lucía y Alfi defienden a
 ## Kelvin: una piedra decide a cara o cruz quién lucha; basta con vencer a uno. 3. Al vencer a
 ## Kelvin, los tres se van, se apaga el fuego y se abre la cueva del volcán.
+## En el postgame (final bueno) los árboles están verdes, la contraparte regala uno de los dinos
+## más fuertes y Josefina y Arthur dan las gracias.
 
 const RETRATO_ALFI: Texture2D = preload("res://assets/sprites/personajes/retratos/alfi.png")
 const RETRATO_LUCIA: Texture2D = preload("res://assets/sprites/personajes/retratos/lucia.png")
 const RETRATO_KELVIN: Texture2D = preload("res://assets/sprites/personajes/retratos/kelvin.png")
 const TEXTURA_PIEDRA: Texture2D = preload("res://assets/sprites/mapas/efectos/piedra.png")
 
+const FONDO_VERDE: Texture2D = preload("res://assets/sprites/mapas/nivel_3_verde.png")
+
+const CASILLA_ARTHUR: Vector2i = Vector2i(5, 4)
+const CASILLA_CONTRAPARTE_POSTGAME: Vector2i = Vector2i(8, 5)
 const CASILLA_CONTRAPARTE_DESPUES: Vector2i = Vector2i(5, 4)
 const CASILLA_ALFI_DESPUES: Vector2i = Vector2i(8, 3)
 ## Al pisar una de estas casillas, Lucía y Alfi detienen al jugador.
@@ -74,6 +80,15 @@ const TEXTOS_KELVIN_PIERDE: Array[String] = [
 const TEXTO_LUCIA_PRESENTACION: String = "Yo soy Lucía \"La Tatacoa\" Márquez."
 const TEXTO_ALFI_PRESENTACION: String = "Y yo, Alfi \"El Rojo\" González."
 const TEXTO_KELVIN_PRESENTACION: String = "¡Yo, Kelvin \"La Pared\" Zuleta, haré que todo esto arda!"
+const TEXTOS_CONTRAPARTE_GRACIAS: Array[String] = [
+	"¡%s! ¡Gracias por salvar nuestro mundo!",
+	"Te lo ganaste: escoge a uno de los dinos más fuertes que hay.",
+]
+const TEXTO_CONTRAPARTE_SIGUE: String = "¡Cuida bien de tus dinos!"
+const TEXTOS_GRACIAS: Dictionary[String, String] = {
+	"Josefina": "¡Gracias por salvar el mundo! Los árboles ya están verdes otra vez.",
+	"Arthur": "¡Joven, salvaste el mundo! Te lo agradeceré siempre.",
+}
 const TEXTOS_PIEDRA: Array[String] = ["¡Cara!", "¡Cruz!"]
 
 ## Cara o cruz. Las pruebas pueden fijar la semilla.
@@ -92,9 +107,16 @@ var ultima_piedra: int = -1
 
 
 func _ready() -> void:
+	var viene_de_perder: bool = EstadoJuego.punto_entrada == PUNTO_JUNTO_JOSEFINA
 	super()
 	rng.randomize()
 	_vestir_contraparte(contraparte)
+	if EstadoJuego.bandera(EstadoJuego.BANDERA_FINAL_BUENO):
+		_preparar_postgame()
+		if viene_de_perder:
+			_recibir_a_josefina()
+		return
+	arthur.queue_free()
 	contraparte.accion = _hablar_con_contraparte
 	lucia.presentacion = TEXTO_LUCIA_PRESENTACION
 	alfi.presentacion = TEXTO_ALFI_PRESENTACION
@@ -119,6 +141,64 @@ func _ready() -> void:
 func _quitar_tribu() -> void:
 	for nodo: Node in [kelvin, dracobeast, lucia, alfi]:
 		nodo.queue_free()
+
+
+# --- Postgame ---
+
+func _preparar_postgame() -> void:
+	($Fondo as Sprite2D).texture = FONDO_VERDE
+	_quitar_tribu()
+	fuego.queue_free()
+	arthur.colocar(CASILLA_ARTHUR, Vector2i.DOWN)
+	josefina.accion = _agradecer.bind(josefina, _hablar_con_josefina)
+	arthur.accion = _agradecer.bind(arthur, _hablar_con_arthur)
+	contraparte.accion = _hablar_con_contraparte_postgame
+	if EstadoJuego.bandera(EstadoJuego.BANDERA_REGALO_POSTGAME):
+		contraparte.colocar(CASILLA_CONTRAPARTE_POSTGAME, Vector2i.DOWN)
+
+
+## Después de perder contra Sekita: Josefina explica que ya curó al equipo.
+func _recibir_a_josefina() -> void:
+	jugador.bloqueado = true
+	while Transicion.ocupada:
+		await get_tree().process_frame
+	await josefina.decir(TEXTO_JOSEFINA_DERROTA)
+	jugador.bloqueado = false
+
+
+## La primera vez agradecen; luego ofrecen lo de siempre.
+func _agradecer(p_jugador: Node, npc: Npc, despues: Callable) -> void:
+	var bandera: StringName = StringName("gracias_" + npc.nombre.to_lower())
+	if not EstadoJuego.bandera(bandera):
+		EstadoJuego.poner_bandera(bandera)
+		npc.saltar()
+		await npc.decir(TEXTOS_GRACIAS[npc.nombre])
+	await despues.call(p_jugador)
+
+
+func _hablar_con_contraparte_postgame(_jugador: Node) -> void:
+	if EstadoJuego.bandera(EstadoJuego.BANDERA_REGALO_POSTGAME):
+		await contraparte.decir(TEXTO_CONTRAPARTE_SIGUE)
+		return
+	contraparte.saltar()
+	await contraparte.decir([TEXTOS_CONTRAPARTE_GRACIAS[0] % EstadoJuego.nombre_jugador, TEXTOS_CONTRAPARTE_GRACIAS[1]])
+	await _regalar_dino([], EstadoJuego.BANDERA_REGALO_POSTGAME, cartas_mas_fuertes())
+	await contraparte.caminar(Vector2i.RIGHT)
+	contraparte.mirar(Vector2i.DOWN)
+
+
+## Dracobeast, Brontopress y Spirokraken. Si el jugador ya tiene uno, en su lugar va el más
+## fuerte de su tipo que no tenga.
+func cartas_mas_fuertes() -> Array[StringName]:
+	var cartas: Array[StringName] = []
+	for id: StringName in EstadoJuego.MAS_FUERTES:
+		if EstadoJuego.tiene_dino(id):
+			var otros: Array = Catalogo.especies_de_tipo(Catalogo.obtener_especie(id).tipo).filter(
+					func(e: DinoEspecie) -> bool: return not EstadoJuego.tiene_dino(e.id))
+			otros.sort_custom(func(a: DinoEspecie, b: DinoEspecie) -> bool: return a.total_stats > b.total_stats)
+			id = otros[0].id
+		cartas.append(id)
+	return cartas
 
 
 # --- Contraparte ---

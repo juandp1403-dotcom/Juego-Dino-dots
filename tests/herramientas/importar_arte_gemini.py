@@ -32,7 +32,7 @@ DINOS = {
 	"estegostrius": (P + " (9).jpg", 20.48, False, {}),
 	"saberbeast": (P + " (10).jpg", 10.24, True, {}),
 	"mamuthus": (P + " (11).jpg", 10.24, True, {}),
-	"arctodus": ("loddoqloddoqlodd.jpg", 10.75, 2 / 3, {}),   # de pie: el más alto
+	"arctodus": ("loddoqloddoqlodd.jpg", 10.75, 74 / 129, {}),   # de pie: el más alto que cabe en combate
 }
 MIRAN_A_LA_DERECHA = ["trice"]
 # Filas con el nombre escrito que se borran antes: id -> (desde, hasta).
@@ -77,6 +77,8 @@ def main(carpeta: Path) -> None:
 			a[slice(*TEXTOS[nombre])] = 160
 		img = sin_cuadros(a, **opciones)
 		if mitad:
+			if nombre == "arctodus":   # en el mapa va un poco más grande que la mitad
+				Image.fromarray(a_la_mitad(reducida(np.array(recortada(img)), 2 / 3))).save(RAIZ / "assets/sprites/mapas/efectos/arctodus.png")
 			img = a_la_mitad(img) if mitad is True else reducida(np.array(recortada(img)), mitad)
 		if nombre in MIRAN_A_LA_DERECHA:
 			img = img[:, ::-1]

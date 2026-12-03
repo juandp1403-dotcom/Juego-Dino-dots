@@ -904,6 +904,15 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 14 | **Final malo:** la bestia del jugador se va con Sekita y todo queda a oscuras. Aparece el Nivel 0 arrasado (bosque carbonizado, charca de lava y grietas) con el personaje tendido junto al esqueleto; se oscurece y sale el letrero, escrito igual que en la historia. |
 | 14 | Se agregan los textos "El Profesor Sekita dejó libre a X.", "Tú dejaste libre a X." y "¡El Profesor Sekita te robó a X!". |
 | 14 | El desenlace **se guarda solo** al terminar el combate contra Sekita y reemplaza la partida guardada (7.8): "Continuar" repite ese final. Para volver a jugar hay que empezar una partida nueva. |
+| Postgame | **Arctodus** (legendario de Tierra, total 360): sprite del autor; ataque, ataque especial y PS altos, defensa baja. **Abrazo de oso** no hace daño: actúa primero y el rival pierde su turno. **RompeHuesos** aturde con un 15 %: el rival pierde su siguiente acción. Rugido del oso y RompeHuesos tienen precisión del 100 % (el diseño no la indica). |
+| Postgame | **"Continuar" después de un final empieza el postgame** (escenas 8 a 10 de la historia). Cambia la sección 7.8, donde repetía el final. Los diálogos son los de la historia, escritos igual. |
+| Postgame | **Ruta buena:** nota de Arctodus en el prado → ladera con árboles verdes → cueva → cima. La contraparte no deja pasar hasta elegir a Dracobeast, Brontopress o Spirokraken; si ya se tiene uno, en su lugar sale el más fuerte de su tipo que falte. Al perder no se pierden monedas: se vuelve con Josefina a la ladera y basta con hablarle a Sekita para repetir el combate. |
+| Postgame | **Ruta mala:** se juega con la contraparte y con el equipo del jugador. Desde la cueva no se puede volver atrás. El dino que trae Arctodus es uno de los tres más fuertes que no se tenga, con el 75 % de sus PS. El desenlace se guarda solo; si se pierde, "Continuar" empieza directamente la revancha con el equipo curado. |
+| Postgame | Sekita lucha con sus 3 dinos de la batalla final y las dos bestias al final, en orden al azar (5 contra 5). |
+| Postgame | En la ruta buena Arctodus se queda en el equipo y sale en el atardecer naranja. En la mala vuelve a su roca (o huye), así que no sale en la pantalla final. |
+| Postgame | Con el postgame ganado, "Continuar" muestra el prado del Nivel 0 con la frase de la historia y repite la cinemática final. |
+| Postgame | El prado destrozado cambia: charca seca y agrietada (antes, lava) y más huesos, como dice la escena 8. |
+| Postgame | Textos redactados para el juego: revisar la mochila, gracias de la contraparte, Josefina y Arthur, "X tomó el equipo de dinos de Y.", "¡¡¡GROOOAAAR!!!", "¡ARCTODUS huyó!" y el aviso de que no se puede salir de la cueva. |
 
 ---
 
@@ -924,3 +933,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Hito 13: decisiones de los Niveles 4 (Cueva) y 5 (Cima) anotadas en la sección 15.1. |
 | 2026-12-03 | Cambios del autor antes del Hito 14: sin niveles, hoja de datos, tabla de tipos, Steller con 1 dino, Hierba Med., menos repeticiones y colores de los Niveles 4 y 5. Anotados en la sección 15.1. |
 | 2026-12-03 | Hito 14: decisiones de los dos finales anotadas en la sección 15.1. |
+| 2026-12-03 | Arctodus y postgame completo (las dos rutas y sus tres finales), a pedido del autor: anotados en la sección 15.1. |

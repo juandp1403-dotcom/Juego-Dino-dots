@@ -19,6 +19,7 @@ extends CanvasLayer
 ##   "quien": String            nombre que se ve delante de lo que dice el entrenador ("Alfi: …")
 ##   "textos_derrota": Array    lo que dice el entrenador si el jugador pierde
 ##   "monedas_derrota": int     monedas que se pierden al perder (GDD 11.3)
+##   "escenario": String        fondo del combate (si no es el de la escena actual)
 ##   "retrato_entrenador": Texture2D  el entrenador aparece con él cuando habla entre dinos
 ##                                    y al perder (como en Rojo Fuego)
 
@@ -533,6 +534,6 @@ func _fundir(opacidad: float) -> void:
 
 
 func _dibujar_fondo() -> void:
-	var ruta: String = RUTA_FONDO_ESCENARIO % EstadoJuego.escena_actual.get_file().get_basename()
+	var ruta: String = RUTA_FONDO_ESCENARIO % _opciones.get("escenario", EstadoJuego.escena_actual.get_file().get_basename())
 	_textura_fondo = load(ruta) if ResourceLoader.exists(ruta) else FONDO_COMBATE
 	fondo.draw_texture(_textura_fondo, Vector2.ZERO)

@@ -11,9 +11,9 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 
 ## Estado actual
-- Último hito completado: **13 · Niveles 4 y 5 — Cueva y cima** ✅
+- Último hito completado: **14 · Finales** ✅ y el **postgame** ✅ (historia, escenas 8 a 10)
 - Después del Hito 9 se hizo la **mejora visual** con 4 referencias del autor (GDD 15.1, "Arte"). Ese estilo es el estándar de todos los visuales del juego.
-- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 14 · Finales**, cuando el autor lo diga.
+- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 15 · Arte y sonido**, cuando el autor lo diga.
 
 | Hito | Estado |
 |---|---|
@@ -32,6 +32,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 | 12 · Nivel 3 — Ladera del volcán | ✅ (`tests/prueba_nivel_3.gd`; manual: vencer a Rosendo y salir por el norte del Nivel 2) |
 | 13 · Niveles 4 y 5 — Cueva y cima | ✅ (`tests/prueba_nivel_4.gd`, `tests/prueba_nivel_5.gd`; manual: vencer a Kelvin y entrar en la cueva) |
 | 14 · Finales | ✅ (`tests/prueba_nivel_5.gd`; manual: vencer a Sekita o perder contra él) |
+| Postgame (Arctodus) | ✅ (`tests/prueba_postgame.gd`; manual: terminar la historia y pulsar Continuar) |
 | 15 · Arte y sonido | pendiente (antes hay que acordar el arte y el sonido con el autor) |
 | 16 · Exportar | pendiente |
 
@@ -55,7 +56,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `scripts/datos/generador_stats.gd` (`GeneradorStats`): `generar(especie, rng)`, `generar_todas()`, `es_valido()`, `cumple_perfil()` y `ps_maximos()` (= PS + 30).
 - `scripts/datos/dino_instancia.gd` (`DinoInstancia`): especie, nivel, stats, `ps_actual` y `pa_actuales`, con `a_diccionario()` y `desde_diccionario()`.
 - `scripts/datos/objetos.gd` (`Objetos`): `POCION` y `SUPERPOCION` (nombre y cura).
-- 36 movimientos en `data/movimientos/` y 14 especies en `data/especies/`. Ids en snake_case sin tildes (`t_rey`, `golpe_otonal`).
+- 39 movimientos en `data/movimientos/` y 15 especies en `data/especies/`. Ids en snake_case sin tildes (`t_rey`, `golpe_otonal`).
 
 ## Combate (scripts/combate/)
 - `tabla_tipos.gd` (`TablaTipos`): `efectividad()`, `ataque_efectivo()` y `defensa_efectiva()` (9.2, con etapas).
@@ -89,7 +90,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Todas: `bash tests/ejecutar_pruebas.sh [filtro]` (importa y ejecuta `tests/prueba_*.gd`; falla si hay errores o advertencias).
 - En los scripts `-s`, los autoloads NO existen como identificadores globales al compilar: usa `autoload("Nombre")` de `PruebaBase`.
 - `tests/prueba_base.gd` (`PruebaBase`): base con `comprobar()`. Sale con código 1 si algo falla.
-- `tests/prueba_catalogo.gd`: comprueba los 36 movimientos y las 14 especies contra el GDD.
+- `tests/prueba_catalogo.gd`: comprueba los 39 movimientos y las 15 especies contra el GDD.
 - `tests/prueba_generador_stats.gd`: 1000 generaciones por especie (suma, mínimo y perfil).
 - `tests/prueba_guardado.gd`: guardar, instancia nueva, cargar y comparar; equipo de 5 (límite, orden e intercambio); monedas ≥ 0; guardado dañado.
 - `tests/prueba_tabla_tipos.gd`: tabla 9.1, estadísticas por tipo (9.2) y etapas.
@@ -109,7 +110,12 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 ## Escenas principales
 - `scenes/ui/titulo.tscn`: escena principal (F5). Nueva partida → cinemática → elegir personaje → Nivel 0; Continuar, Probar combate (→ `tests/escenas/prueba_pantalla_combate.tscn`) y Salir. Guía de teclas que se iluminan.
 - `scenes/cinematicas/intro.tscn` (`scripts/cinematicas/intro.gd`): 4 imágenes de 272×112 con desplazamiento y una animación de 4 capas con partículas; subtítulos en la franja negra. Imágenes: `python tests/herramientas/pintar_cinematica.py`.
-- `scenes/cinematicas/final.tscn` (`scripts/cinematicas/final.gd`, `CinematicaFinal`): el final bueno o el malo según la bandera; `aceptar` acorta las esperas y al final vuelve al título. Fondos: `python tests/herramientas/pintar_finales.py`. Capturas: `captura_finales.gd -- <carpeta> [dinos…]`.
+- `scenes/cinematicas/final.tscn` (`scripts/cinematicas/final.gd`, `CinematicaFinal`): los 5 finales (`tipo`: BUENO, MALO, POSTGAME, RENACER, RUINA) según las banderas; `aceptar` acorta las esperas. Al terminar guarda en `escena_actual` por dónde sigue "Continuar" y vuelve al título. Fondos: `python tests/herramientas/pintar_finales.py`. Capturas: `captura_finales.gd -- <carpeta> [dinos…]`.
+- `scripts/cinematicas/cinematica.gd` (`Cinematica`): base de los finales y del inicio del postgame (fondo, objetos, personajes, letreros y tiempo).
+- `scenes/cinematicas/postgame.tscn`: inicio del postgame. Final bueno: nota de Arctodus → Nivel 3. Final malo: la contraparte toma el equipo → Nivel 4. Postgame ganado: frase y `final.tscn`.
+- `scenes/niveles/nivel_5_postgame.tscn` (`scripts/niveles/nivel_5_postgame.gd`, extiende `nivel_5_cima.gd`): la cima en el postgame, con las dos rutas. En `generar_niveles.gd` es una `copia` de Nivel5Cima. Los Niveles 3 y 4 cambian solos según `final_bueno` / `final_malo`.
+- Después del final malo se juega con la contraparte: usa `EstadoJuego.personaje_visible()` y `nombre_visible()` para lo que se ve; `personaje` y `nombre_jugador` siguen siendo los del jugador.
+- Capturas del postgame: `captura_postgame.gd -- <carpeta> <buena|mala> [gana|pierde]`.
 - `scenes/ui/elegir_personaje.tscn` (`scripts/ui/elegir_personaje.gd`): Hombre/Mujer y nombre con `TecladoNombre` (`scripts/ui/teclado_nombre.gd`, `await escribir(inicial, textura) -> String`, "" = volver). Llama a `EstadoJuego.nueva_partida()`.
 - Los niveles los genera `tests/herramientas/generar_niveles.gd` (TileSet y las dos escenas) a partir de mapas en texto de **15×10 casillas** (una pantalla fija). Volver a ejecutarlo sobrescribe las escenas.
 - `scenes/niveles/nivel_0_prado.tscn` (script `scripts/niveles/nivel_0_prado.gd`, extiende `Nivel`): inicio en (7,8), esqueleto en (8,5)-(9,5) y salida norte en (7,0), cerrada hasta ganar el tutorial; lleva al Nivel 1 (punto `Sur`). Evento: bolsa → `ElegirInicial` → combate tutorial (IA suave, sin huir, sin perder monedas, se repite al perder) → subtítulo. `resultados_tutorial` guarda los resultados para las pruebas.
