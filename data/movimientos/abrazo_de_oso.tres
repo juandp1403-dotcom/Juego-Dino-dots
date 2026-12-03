@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_arct"]
+
+[resource]
+script = ExtResource("1_arct")
+id = &"abrazo_de_oso"
+nombre = "Abrazo de oso"
+tipo = "Normal"
+categoria = "Estado"
+precision = 75
+efectos = Array[Dictionary]([{
+"efecto": "prioridad"
+}, {
+"efecto": "abrazo"
+}, {
+"efecto": "no_consecutivo"
+}])

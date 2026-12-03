@@ -1,5 +1,5 @@
 extends PruebaBase
-## Hito 1: el catálogo tiene las 14 especies con sus 4 movimientos y los 36 movimientos
+## Hito 1: el catálogo tiene las 15 especies con sus 4 movimientos y los 39 movimientos
 ## coinciden con el GDD (8.2, 8.3 y 10.6) y los cambios de balance del diseño (GDD 15.1).
 
 # id: [tipo, categoria, potencia, pa_max, precision, efectos esperados]
@@ -39,6 +39,9 @@ const MOVIMIENTOS_GDD: Dictionary = {
 	"trompada": ["Normal", "Dano", 35, 10, 100, []],
 	"plancha_terrestre": ["Tierra", "Dano", 45, 10, 100, ["etapa"]],
 	"carga_pesada": ["Tierra", "Dano", 100, 3, 75, ["etapa"]],
+	"abrazo_de_oso": ["Normal", "Estado", 0, 10, 75, ["prioridad", "abrazo", "no_consecutivo"]],
+	"rugido_del_oso": ["Tierra", "Dano", 35, 15, 100, ["etapa"]],
+	"rompehuesos": ["Tierra", "Dano", 90, 7, 100, ["aturdir", "robo_vida"]],
 	"forcejeo": ["Normal", "Dano", 20, 0, 100, ["autodano"]],
 }
 
@@ -72,6 +75,8 @@ const ESPECIES_GDD: Dictionary = {
 		["garrazo", "salto_agil", "sables_de_historia", "mordida_certera"], false],
 	"mamuthus": ["Tierra", 360, ["atq", "def", "ps"], ["atqe", "defe"], ["vel"],
 		["trompada", "meneo", "plancha_terrestre", "carga_pesada"], false],
+	"arctodus": ["Tierra", 360, ["atq", "atqe", "ps"], ["vel", "defe"], ["def"],
+		["abrazo_de_oso", "garrazo", "rugido_del_oso", "rompehuesos"], false],
 }
 
 
@@ -82,7 +87,7 @@ func ejecutar() -> void:
 
 	# --- Movimientos ---
 	var ids_mov: Array[StringName] = catalogo.ids_movimientos()
-	comprobar(ids_mov.size() == 36, "Se esperaban 36 movimientos, hay %d" % ids_mov.size())
+	comprobar(ids_mov.size() == 39, "Se esperaban 39 movimientos, hay %d" % ids_mov.size())
 	for id: String in MOVIMIENTOS_GDD:
 		var mov: Movimiento = catalogo.obtener_movimiento(StringName(id))
 		if not comprobar(mov != null, "Falta el movimiento '%s'" % id):
@@ -99,7 +104,7 @@ func ejecutar() -> void:
 
 	# --- Especies ---
 	var ids_esp: Array[StringName] = catalogo.ids_especies()
-	comprobar(ids_esp.size() == 14, "Se esperaban 14 especies, hay %d" % ids_esp.size())
+	comprobar(ids_esp.size() == 15, "Se esperaban 15 especies, hay %d" % ids_esp.size())
 	for id: String in ESPECIES_GDD:
 		var esp: DinoEspecie = catalogo.obtener_especie(StringName(id))
 		if not comprobar(esp != null, "Falta la especie '%s'" % id):
@@ -120,7 +125,7 @@ func ejecutar() -> void:
 	comprobar(catalogo.especies_de_tipo("Fuego").size() == 4, "Fuego debe tener 4 especies")
 	comprobar(catalogo.especies_de_tipo("Agua").size() == 4, "Agua debe tener 4 especies")
 	comprobar(catalogo.especies_de_tipo("Planta").size() == 4, "Planta debe tener 4 especies")
-	comprobar(catalogo.especies_de_tipo("Tierra").size() == 2, "Tierra debe tener 2 especies")
+	comprobar(catalogo.especies_de_tipo("Tierra").size() == 3, "Tierra debe tener 3 especies")
 	comprobar(catalogo.movimiento_forcejeo() != null, "Forcejeo debe existir")
 
 	_imprimir(catalogo)

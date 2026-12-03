@@ -12,11 +12,11 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from referencias import PREFIJO, a_la_mitad, nativa, recortada, sin_cuadros
+from referencias import PREFIJO, a_la_mitad, nativa, recortada, reducida, sin_cuadros
 
 RAIZ = Path(__file__).resolve().parents[2]
 P = "pwsizwpwsizwpwsi"
-# id: (archivo sin prefijo, tamaño de su píxel, reducir a la mitad, opciones de sin_cuadros)
+# id: (archivo sin prefijo, tamaño de su píxel, reducir a la mitad (o el factor), opciones de sin_cuadros)
 DINOS = {
 	"t_rey": ("qsphenqsphenqsph.jpg", 20.48, False, {}),
 	"veloraz": (P + ".jpg", 11.38, True, {"minimo": 0.002}),
@@ -32,6 +32,7 @@ DINOS = {
 	"estegostrius": (P + " (9).jpg", 20.48, False, {}),
 	"saberbeast": (P + " (10).jpg", 10.24, True, {}),
 	"mamuthus": (P + " (11).jpg", 10.24, True, {}),
+	"arctodus": ("loddoqloddoqlodd.jpg", 10.75, 2 / 3, {}),   # de pie: el más alto
 }
 MIRAN_A_LA_DERECHA = ["trice"]
 # Filas con el nombre escrito que se borran antes: id -> (desde, hasta).
@@ -76,7 +77,7 @@ def main(carpeta: Path) -> None:
 			a[slice(*TEXTOS[nombre])] = 160
 		img = sin_cuadros(a, **opciones)
 		if mitad:
-			img = a_la_mitad(img)
+			img = a_la_mitad(img) if mitad is True else reducida(np.array(recortada(img)), mitad)
 		if nombre in MIRAN_A_LA_DERECHA:
 			img = img[:, ::-1]
 		guardar(img, "assets/sprites/dinos/%s.png" % nombre)

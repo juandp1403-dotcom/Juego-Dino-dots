@@ -28,6 +28,7 @@ func ejecutar() -> void:
 	_prueba_multigolpe()
 	_prueba_forcejeo()
 	_prueba_retroceso_al_fallar()
+	_prueba_arctodus()
 	_prueba_objetos()
 	_prueba_equipo()
 	_prueba_textos_entre_dinos()
@@ -279,6 +280,30 @@ func _prueba_retroceso_al_fallar() -> void:
 	comprobar(propio.size() == 1 and propio[0][1] <= esperado_max and propio[0][1] >= roundi(esperado_max * 0.85) - 1,
 		"El golpe propio equivale a potencia 30 Normal (%s)" % [propio])
 	comprobar(a.dino.ps_actual < a.dino.ps_max(), "El usuario perdió PS")
+
+
+func _prueba_arctodus() -> void:
+	# Abrazo de oso: va antes que un rival más rápido, que pierde su acción; no se repite.
+	var j: DinoInstancia = _dino(_especie(&"arctodus", [_mov(&"abrazo_de_oso", {"precision": 100}), _mov(&"garrazo")]), _stats(100, 50, 50, 50, 50, 5))
+	var r: DinoInstancia = _dino(_especie(&"mozza", ["mordisco"]), _stats(100, 50, 50, 50, 50, 99))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(_usos(MotorCombate.RIVAL) == 0 and _hay_mensaje("soltarse del abrazo"), "Abrazo de oso: actúa primero y el rival no se mueve")
+	comprobar(not motor.movimiento_seleccionable(motor.jugador, 0), "Abrazo de oso no se puede usar seguido")
+	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
+	comprobar(_usos(MotorCombate.RIVAL) == 1, "El abrazo dura un solo turno")
+
+	# RompeHuesos: si aturde a un rival que ya actuó, pierde su siguiente acción.
+	var golpe: Movimiento = _mov(&"rompehuesos", {"potencia": 5, "efectos": [{"efecto": "aturdir", "prob": 100}] as Array[Dictionary]})
+	j = _dino(_especie(&"arctodus", [golpe, _mov(&"meneo")]), _stats(100, 50, 50, 50, 50, 5))
+	r = _dino(_especie(&"mozza", ["mordisco"]), _stats(100, 50, 50, 50, 50, 99))
+	motor = _motor(j, [r] as Array[DinoInstancia])
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(_usos(MotorCombate.RIVAL) == 1 and _hay_mensaje("quedó aturdido"), "RompeHuesos aturde")
+	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
+	comprobar(_usos(MotorCombate.RIVAL) == 1 and _hay_mensaje("está aturdido"), "El aturdido pierde su siguiente acción")
+	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
+	comprobar(_usos(MotorCombate.RIVAL) == 2, "Después vuelve a moverse")
 
 
 func _prueba_objetos() -> void:

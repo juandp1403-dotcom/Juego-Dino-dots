@@ -133,6 +133,31 @@ def a_la_mitad(img: np.ndarray) -> np.ndarray:
 	return mejor[1]
 
 
+def reducida(img: np.ndarray, factor: float) -> np.ndarray:
+	"""Reduce RGBA a un tamaño que no es la mitad exacta: un color real por píxel (el que más se parece
+	a los demás de su zona) y el contorno, si ocupa casi media zona."""
+	h, w = round(img.shape[0] * factor), round(img.shape[1] * factor)
+	salida = np.zeros((h, w, 4), np.uint8)
+	for y in range(h):
+		for x in range(w):
+			colores, pesos, total = [], [], 0.0
+			for j in range(int(y / factor), min(img.shape[0], int(np.ceil((y + 1) / factor)))):
+				for i in range(int(x / factor), min(img.shape[1], int(np.ceil((x + 1) / factor)))):
+					p = (min((y + 1) / factor, j + 1) - max(y / factor, j)) * (min((x + 1) / factor, i + 1) - max(x / factor, i))
+					total += p
+					if img[j, i, 3]:
+						colores.append(img[j, i, :3].astype(float))
+						pesos.append(p)
+			if sum(pesos) < total * 0.5:
+				continue
+			c, p = np.array(colores), np.array(pesos)
+			luz = c @ np.array([0.3, 0.6, 0.1])
+			contorno = p[luz < 38].sum() >= p.sum() * 0.45
+			k = luz.argmin() if contorno else (np.abs(c[:, None] - c[None]).sum(2) * p).sum(1).argmin()
+			salida[y, x] = (*c[k], 255)
+	return salida
+
+
 def recortada(img: np.ndarray) -> Image.Image:
 	im = Image.fromarray(img, "RGBA")
 	return im.crop(im.getbbox())

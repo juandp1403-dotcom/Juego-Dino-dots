@@ -430,6 +430,10 @@ func desde_diccionario(datos: Dictionary) -> bool:
 		for stat: String in DinoEspecie.STATS:
 			stats_especie[stat] = int(stats_origen[id].get(stat, 0))
 		stats_leidas[id] = stats_especie
+	# Especies que no existían cuando se guardó la partida.
+	for id: StringName in Catalogo.ids_especies():
+		if not stats_leidas.has(String(id)):
+			stats_leidas[String(id)] = GeneradorStats.generar(Catalogo.obtener_especie(id), _rng_nuevo())
 	var equipo_leido: Array[DinoInstancia] = []
 	for datos_dino: Dictionary in datos.get("equipo", []):
 		var id_especie: StringName = StringName(datos_dino.get("especie", ""))

@@ -211,7 +211,7 @@ func elegir_accion(accion: Dictionary) -> void:
 	var orden: Array = []
 	if accion_jugador["tipo"] in [ACCION_OBJETO, ACCION_CAMBIO]:
 		orden = [[true, accion_jugador], [false, accion_rival]]
-	elif _actua_primero(jugador, rival):
+	elif _va_antes(accion_jugador, accion_rival):
 		orden = [[true, accion_jugador], [false, accion_rival]]
 	else:
 		orden = [[false, accion_rival], [true, accion_jugador]]
@@ -259,6 +259,19 @@ func _accion_de_la_ia() -> Dictionary:
 	return {"tipo": ACCION_MOVIMIENTO, "indice": indice}
 
 
+## El jugador actúa antes: por un ataque con prioridad o, si empatan, por la Velocidad.
+func _va_antes(accion_jugador: Dictionary, accion_rival: Dictionary) -> bool:
+	var prioridad_jugador: bool = _tiene_prioridad(jugador, accion_jugador)
+	if prioridad_jugador != _tiene_prioridad(rival, accion_rival):
+		return prioridad_jugador
+	return _actua_primero(jugador, rival)
+
+
+func _tiene_prioridad(luchador: Luchador, accion: Dictionary) -> bool:
+	return accion["tipo"] == ACCION_MOVIMIENTO \
+			and luchador.dino.movimientos()[int(accion["indice"])].tiene_efecto(Movimiento.EFECTO_PRIORIDAD)
+
+
 func _actua_primero(a: Luchador, b: Luchador) -> bool:
 	var vel_a: float = a.stat_efectiva("vel")
 	var vel_b: float = b.stat_efectiva("vel")
@@ -278,21 +291,28 @@ func _ejecutar(luchador: Luchador, accion: Dictionary) -> void:
 		ACCION_CAMBIO:
 			_cambiar_jugador(int(accion["indice"]))
 		ACCION_FORCEJEO:
-			if luchador.retrocedio:
-				_anunciar_retroceso(luchador)
+			if _no_puede_moverse(luchador):
 				return
 			mensaje.emit("¡A %s no le quedan PA!" % luchador.etiqueta)
 			_usar_movimiento(luchador, objetivo, movimiento_forcejeo, -1)
 		ACCION_MOVIMIENTO:
-			if luchador.retrocedio:
-				_anunciar_retroceso(luchador)
+			if _no_puede_moverse(luchador):
 				return
 			var indice: int = int(accion["indice"])
 			_usar_movimiento(luchador, objetivo, luchador.dino.movimientos()[indice], indice)
 
 
-func _anunciar_retroceso(luchador: Luchador) -> void:
-	mensaje.emit("¡%s retrocedió y no pudo moverse!" % luchador.etiqueta)
+func _no_puede_moverse(luchador: Luchador) -> bool:
+	if luchador.abrazado:
+		mensaje.emit("¡%s no puede soltarse del abrazo!" % luchador.etiqueta)
+	elif luchador.aturdido:
+		luchador.aturdido = false
+		mensaje.emit("¡%s está aturdido y no puede moverse!" % luchador.etiqueta)
+	elif luchador.retrocedio:
+		mensaje.emit("¡%s retrocedió y no pudo moverse!" % luchador.etiqueta)
+	else:
+		return false
+	return true
 
 
 func _usar_objeto(id: StringName, indice: int, ataque: int) -> void:
@@ -321,6 +341,7 @@ func _enviar_jugador(indice: int) -> void:
 	indice_activo = indice
 	jugador = equipo[indice]
 	jugador.retrocedio = false
+	jugador.abrazado = false
 	mensaje.emit("¡Adelante, %s!" % jugador.etiqueta)
 	jugador_enviado.emit(jugador)
 
@@ -331,6 +352,8 @@ func _al_salir(luchador: Luchador) -> void:
 		luchador.etapas[stat] = 0
 	luchador.debe_recargar = false
 	luchador.retrocedio = false
+	luchador.abrazado = false
+	luchador.aturdido = false
 	luchador.bloqueado = &""
 	luchador.no_consecutivo_este_turno = &""
 
@@ -357,6 +380,9 @@ func _usar_movimiento(usuario: Luchador, objetivo: Luchador, mov: Movimiento, in
 	match mov.categoria:
 		Movimiento.CATEGORIA_ESTADO:
 			_aplicar_etapas(usuario, objetivo, mov)
+			if mov.tiene_efecto(Movimiento.EFECTO_ABRAZO):
+				objetivo.abrazado = true
+				mensaje.emit("¡%s abrazó a %s con fuerza!" % [usuario.etiqueta, objetivo.etiqueta])
 		Movimiento.CATEGORIA_CURACION:
 			_curar_con_movimiento(usuario, mov)
 		_:
@@ -414,6 +440,10 @@ func _ataque_con_dano(usuario: Luchador, objetivo: Luchador, mov: Movimiento) ->
 		if not retroceso_efecto.is_empty() and _probabilidad(int(retroceso_efecto["prob"])):
 			# Solo tiene efecto si el objetivo todavía no actuó en este turno (GDD 10.5).
 			objetivo.retrocedio = true
+		var aturdir: Dictionary = mov.obtener_efecto(Movimiento.EFECTO_ATURDIR)
+		if not aturdir.is_empty() and not objetivo.aturdido and _probabilidad(int(aturdir["prob"])):
+			objetivo.aturdido = true
+			mensaje.emit("¡%s quedó aturdido!" % objetivo.etiqueta)
 	_aplicar_etapas(usuario, objetivo, mov)
 
 
@@ -534,6 +564,7 @@ func _fin_de_turno() -> void:
 
 	for luchador: Luchador in [jugador, rival]:
 		luchador.retrocedio = false
+		luchador.abrazado = false
 		luchador.bloqueado = luchador.no_consecutivo_este_turno
 		luchador.no_consecutivo_este_turno = &""
 
