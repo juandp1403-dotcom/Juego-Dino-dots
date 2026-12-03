@@ -14,7 +14,7 @@ const ESCENARIOS: PackedStringArray = [
 	"Curar equipo",
 	"Volver al inicio",
 ]
-const ESCENA_INICIO: String = "res://scenes/arranque.tscn"
+const ESCENA_INICIO: String = "res://scenes/ui/titulo.tscn"
 
 @onready var menu: MenuOpciones = $Panel/Menu
 @onready var estado: Label = $Estado

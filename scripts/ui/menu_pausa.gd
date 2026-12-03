@@ -4,8 +4,7 @@ extends CanvasLayer
 ## Se abre con `menu` y se cierra con `cancelar` o `menu`.
 ## Uso:  var menu: MenuPausa = ESCENA.instantiate(); add_child(menu); await menu.abrir()
 
-## Hasta el Hito 9 la pantalla de título es la pantalla de arranque.
-const ESCENA_TITULO: String = "res://scenes/arranque.tscn"
+const ESCENA_TITULO: String = "res://scenes/ui/titulo.tscn"
 
 enum Opcion { DINOS, MOCHILA, GUARDAR, SALIR, CERRAR }
 const OPCIONES: PackedStringArray = ["DINOS", "MOCHILA", "GUARDAR", "SALIR", "CERRAR"]

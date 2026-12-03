@@ -769,7 +769,7 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 
 ## 15. Decisiones pendientes 🔴
 
-- [ ] ¿El jugador escribe su nombre? (propuesta: sí, 8 caracteres)
+- [ ] ¿El jugador escribe su nombre? (propuesta: sí, 8 caracteres) Construido así en el Hito 10; falta que el autor lo confirme.
 - [ ] Normalizar o no el ataque de Agua y Planta (sección 9.2).
 - [ ] Confirmar las interpretaciones de la sección 10.6 (Tsunami, Fotosíntesis, Octocontrol, Guillotina, Coletazo marino).
 - [ ] ¿La curación de Josefina es gratis?
@@ -863,6 +863,13 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Arte | Siguiendo las referencias, hay **obstáculos nuevos**: robles y un montón de rocas en el Nivel 0, dos robles en el Nivel 1 y una roca en vez del arbusto de (6,2). Si una partida guardada quedó sobre uno de ellos, el jugador aparece en el inicio del nivel. |
 | Arte | **Personajes:** mismas proporciones, con sombreado común (luz arriba a la izquierda) y sombra en el suelo. La capa de Steller pasa a gris. |
 | Arte | **Interfaz:** marco de piedra en las cajas, marco de madera con esquinas reforzadas en los menús de título y de pausa, teclas con relieve, logo con contorno y fondo de combate con prado y montes. |
+| 10 | **Título:** la pantalla pasa de `scenes/arranque.tscn` a `scenes/ui/titulo.tscn`. "Nueva partida" lleva a la cinemática. Mantiene "Probar combate" mientras se desarrolla el juego. |
+| 10 | **Cinemática:** los subtítulos usan la redacción de la sección 2.1. La primera frase se reparte entre las imágenes 1 y 2. `aceptar` completa el subtítulo y luego pasa a la siguiente; `menu`, o `aceptar` mantenido 0.7 s, la salta entera. Si no se pulsa nada, avanza sola (7 s por imagen y 11 s la animación final). |
+| 10 | La animación final usa 4 capas en paralaje movidas **por código** (no con un `AnimationPlayer`), con humo y lava en partículas 2D. |
+| 10 | Las imágenes las pinta `tests/herramientas/pintar_cinematica.py` con los dinos y objetos que ya existen. Los neandertales de las escenas reutilizan los sprites de los personajes. |
+| 10 | **Elegir personaje:** Hombre o Mujer con sus retratos; después el nombre, con un teclado en pantalla (A–Z y Ñ, máximo 8 letras). Viene escrito Kum o Ara y basta con aceptar LISTO. `cancelar` borra y, sin letras, vuelve a la elección; desde ahí vuelve al título. |
+| 10 | El retrato del Hombre se regeneró **sin barba** (4.1) y los dos retratos sin restos del fondo gris. |
+| 10 | Textos redactados para el juego: "¿Quién eres?", "¿Cómo te llamas?" y las ayudas de teclas. |
 
 ---
 
@@ -875,3 +882,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-02 | **GDD v2**, ampliado por pedido del autor ("amplía el GDD para que incluya todo lo nuevo"), por eso esta vez se editaron también las secciones 1 a 14: historia completa (Niveles 2 a 5 y los dos finales), NPC nuevos con su arte de referencia, equipo de hasta 5 dinos, **Dinos en lugar de Huir** con cambio de dino que gasta el turno, salidas que avanzan siempre hacia arriba, equipos de los rivales, economía (−15, crítico, tabla 10.6 al día) y nuevos micro-hitos 9 a 16. Corrección de datos: Corte volcánico 15 por golpe. |
 | 2026-12-02 | Hito 9: decisiones del equipo y del cambio de dino (pantalla del equipo, cambio obligado, puntos del equipo, textos del entrenador entre dinos, MOVER en el menú de pausa) anotadas en la sección 15.1. |
 | 2026-12-03 | Mejora visual con las referencias del autor (mapas, personajes, interfaz, título y combate) anotada en la sección 15.1 ("Arte"). |
+| 2026-12-03 | Hito 10: decisiones del título, la cinemática, la elección de personaje y el nombre anotadas en la sección 15.1. |

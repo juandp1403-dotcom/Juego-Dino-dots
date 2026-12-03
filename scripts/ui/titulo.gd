@@ -1,8 +1,8 @@
 extends Control
-## Pantalla de arranque provisional (hasta la pantalla de título del Hito 10).
-## Paisaje prehistórico, menú para entrar a lo que ya se puede jugar y guía de teclas
-## dibujada como teclas (cada una se ilumina al pulsarla).
+## Pantalla de título (GDD 3): Nueva partida → cinemática → elegir personaje → Nivel 0,
+## o Continuar. Abajo, la guía de teclas (cada una se ilumina al pulsarla).
 
+const ESCENA_INTRO: String = "res://scenes/cinematicas/intro.tscn"
 const ESCENA_NIVEL_0: String = "res://scenes/niveles/nivel_0_prado.tscn"
 const ESCENA_PRUEBA_COMBATE: String = "res://tests/escenas/prueba_pantalla_combate.tscn"
 
@@ -16,7 +16,7 @@ const TECLA_ACTIVA: Color = Color("#C83C28")
 enum Opcion { NUEVA, CONTINUAR, COMBATE, SALIR }
 const OPCIONES: PackedStringArray = ["Nueva partida", "Continuar", "Probar combate", "Salir"]
 const AYUDAS: PackedStringArray = [
-	"Empieza en el prado (Nivel 0).",
+	"Empieza una aventura nueva.",
 	"Sigue desde tu última partida guardada.",
 	"Combates de prueba contra varios dinos.",
 	"Cierra el juego.",
@@ -89,12 +89,14 @@ func _crear_guia_teclas() -> void:
 
 
 func _bucle_menu() -> void:
+	# Una elección durante el fundido de entrada se perdería.
+	while Transicion.ocupada:
+		await get_tree().process_frame
 	while true:
 		var eleccion: int = await _menu.elegir()
 		match eleccion:
 			Opcion.NUEVA:
-				EstadoJuego.nueva_partida(EstadoJuego.PERSONAJE_HOMBRE, "")
-				Transicion.cambiar_escena(ESCENA_NIVEL_0)
+				Transicion.cambiar_escena(ESCENA_INTRO)
 				return
 			Opcion.CONTINUAR:
 				if _hay_partida and EstadoJuego.cargar():

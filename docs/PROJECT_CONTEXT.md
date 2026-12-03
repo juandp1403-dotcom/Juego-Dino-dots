@@ -11,9 +11,9 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 
 ## Estado actual
-- Último hito completado: **9 · Equipo y cambio de dino** ✅
-- Después del Hito 9 se hizo la **mejora visual** con 4 referencias del autor (GDD 15.1, "Arte"). El Hito 10 empieza cuando el autor lo diga.
-- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 10 · Título, cinemática y elegir personaje**, cuando el autor lo pida.
+- Último hito completado: **10 · Título, cinemática y elegir personaje** ✅
+- Después del Hito 9 se hizo la **mejora visual** con 4 referencias del autor (GDD 15.1, "Arte"). Ese estilo es el estándar de todos los visuales del juego.
+- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 11 · Nivel 2 — Tribu de los Tesos**, cuando el autor lo diga.
 
 | Hito | Estado |
 |---|---|
@@ -27,7 +27,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 | 7 · Nivel 0 completo | ✅ (`tests/prueba_nivel_0.gd`; manual: F5 → Nueva partida → Z frente al esqueleto) |
 | 8 · Nivel 1 completo | ✅ (`tests/prueba_nivel_1.gd`; manual: F5 → Nueva partida → tutorial → salida norte) |
 | 9 · Equipo y cambio de dino | ✅ (`tests/prueba_combate.gd`, `tests/prueba_pantalla_combate.gd`, `tests/prueba_menu_equipo.gd`; manual: F6 en `tests/escenas/prueba_pantalla_combate.tscn` → "Rival de 3 dinos" / "Dar dino (máx 5)") |
-| 10 · Título, cinemática y elegir personaje | pendiente |
+| 10 · Título, cinemática y elegir personaje | ✅ (`tests/prueba_inicio.gd`; manual: F5 → Nueva partida) |
 | 11–14 · Niveles 2, 3, 4-5 y finales | pendientes |
 | 15 · Arte y sonido | pendiente (antes hay que acordar el arte y el sonido con el autor) |
 | 16 · Exportar | pendiente |
@@ -97,10 +97,13 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `tests/prueba_nivel_0.gd`: el Nivel 0 de inicio a fin con los 3 iniciales (cartas, NO en la confirmación, tutorial hasta ganar, monedas, banderas, salida abierta). Variables de entorno: `SOLO_INICIAL=t_rey` y `DEPURAR_PRUEBA=1`.
 - `tests/prueba_pantalla_combate.gd`: combates completos en la interfaz con teclas al azar (tutorial, líder y 3 contra 3); cambio por teclado (avisos, cancelar, poción a un dino del banco), cambio obligado y entrenador que habla entre dinos; premios, castigos y objetos.
 - `tests/prueba_menu_equipo.gd`: menú de pausa → DINOS (DATOS, MOVER) y MOCHILA (elegir el dino).
+- `tests/prueba_inicio.gd`: título → cinemática (avanzar y saltar) → personaje y nombre → Nivel 0, con teclas simuladas. Capturas: `captura_inicio.gd -- <carpeta>`.
 - Capturas del equipo (3 contra 3 con Steller): `captura_equipo.gd -- <carpeta>`.
 
 ## Escenas principales
-- `scenes/arranque.tscn`: escena principal provisional (F5), hasta el título del Hito 10. Paisaje con volcán, menú (Nueva partida → Nivel 0 con Hombre, Continuar, Probar combate → `tests/escenas/prueba_pantalla_combate.tscn`, Salir) y guía de teclas dibujada como teclas que se iluminan.
+- `scenes/ui/titulo.tscn`: escena principal (F5). Nueva partida → cinemática → elegir personaje → Nivel 0; Continuar, Probar combate (→ `tests/escenas/prueba_pantalla_combate.tscn`) y Salir. Guía de teclas que se iluminan.
+- `scenes/cinematicas/intro.tscn` (`scripts/cinematicas/intro.gd`): 4 imágenes de 272×112 con desplazamiento y una animación de 4 capas con partículas; subtítulos en la franja negra. Sirve de modelo para las cinemáticas de los finales (Hito 14). Imágenes: `python tests/herramientas/pintar_cinematica.py`.
+- `scenes/ui/elegir_personaje.tscn` (`scripts/ui/elegir_personaje.gd`): Hombre/Mujer y nombre con `TecladoNombre` (`scripts/ui/teclado_nombre.gd`, `await escribir(inicial, textura) -> String`, "" = volver). Llama a `EstadoJuego.nueva_partida()`.
 - Los niveles los genera `tests/herramientas/generar_niveles.gd` (TileSet y las dos escenas) a partir de mapas en texto de **15×10 casillas** (una pantalla fija). Volver a ejecutarlo sobrescribe las escenas.
 - `scenes/niveles/nivel_0_prado.tscn` (script `scripts/niveles/nivel_0_prado.gd`, extiende `Nivel`): inicio en (7,8), esqueleto en (8,5)-(9,5) y salida norte en (7,0), cerrada hasta ganar el tutorial; lleva al Nivel 1 (punto `Sur`). Evento: bolsa → `ElegirInicial` → combate tutorial (IA suave, sin huir, sin perder monedas, se repite al perder) → subtítulo. `resultados_tutorial` guarda los resultados para las pruebas.
 - `scenes/niveles/nivel_1_guanaco.tscn` (script `scripts/niveles/nivel_1_guanaco.gd`): entrada sur (7,8), salida sur (7,9) al Nivel 0 (punto `Norte`), Arthur (4,4) y Josefina (10,4) junto a sus tiendas de pieles, Steller (7,1) tapando la salida norte (7,0, "Próximamente…"), cartel (8,1) y fogata. Al ganar, Steller camina a (6,1), un hueco cerrado por el cráneo y el arbusto, y se guarda `steller_vencido`. Al perder: negro, −15 monedas (lo hace la pantalla de combate), equipo curado y el jugador en el punto `JuntoJosefina` (10,5). `resultados_steller` guarda los resultados para las pruebas.

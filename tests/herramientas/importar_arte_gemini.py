@@ -177,6 +177,46 @@ def guardar(img: Image.Image, ruta: str) -> None:
 	print("Generado", ruta, img.size)
 
 
+# Cara del Hombre sin barba (GDD 4.1): se pinta sobre la de la imagen, desde (27, 15).
+CARA_SIN_BARBA = [
+	"DLLLMMLLLMD.",
+	"DLLLMLLLLMD.",
+	"DMLLKKKKMMD.",
+	".DLLMDDMMD..",
+	".DMLLLLMMD..",
+	"..DMLLMMD...",
+	"...DDDDD....",
+]
+TONOS_CARA = {"L": (0xF9, 0xB0, 0x8C, 255), "M": (0xE0, 0x90, 0x70, 255), "D": (0xA8, 0x62, 0x48, 255), "K": (0x5A, 0x2E, 0x24, 255)}
+
+
+def limpiar_pareja(img: Image.Image, nombre: str) -> Image.Image:
+	"""Quita la sombra gris y el fondo que quedó entre los brazos y las piernas."""
+	for y in range(26, img.height):
+		for x in range(img.width):
+			r, g, b, a = img.getpixel((x, y))
+			neutro = max(r, g, b) - min(r, g, b) < 16 and max(r, g, b) > 58
+			palido = r > 200 and r - b < 58
+			if a and (neutro or palido):
+				img.putpixel((x, y), (0, 0, 0, 0))
+	img = quedarse_con_lo_principal(img)
+	if nombre == "hombre":
+		for y, fila in enumerate(CARA_SIN_BARBA):
+			for x, c in enumerate(fila):
+				if c in TONOS_CARA:
+					img.putpixel((27 + x, 15 + y), TONOS_CARA[c])
+	return img
+
+
+def importar_pareja(carpeta: Path) -> None:
+	pareja = Image.open(carpeta / (PREFIJO + PAREJA))
+	mitad = pareja.width // 2
+	for nombre, recorte in (("hombre", (0, 0, mitad, pareja.height)), ("mujer", (mitad, 0, pareja.width, pareja.height))):
+		img = reducir(preparar(carpeta / (PREFIJO + PAREJA), recorte), (LADO_RETRATO, LADO_RETRATO))
+		img = limpiar_pareja(en_lienzo(img, (LADO_RETRATO, LADO_RETRATO)), nombre)
+		guardar(en_lienzo(img.crop(img.getbbox()), (LADO_RETRATO, LADO_RETRATO)), f"assets/sprites/personajes/retratos/{nombre}.png")
+
+
 def main(carpeta: Path) -> None:
 	for archivo, id_dino in DINOS.items():
 		img = reducir(preparar(carpeta / (PREFIJO + archivo)), (LADO_DINO, LADO_DINO))
@@ -184,11 +224,7 @@ def main(carpeta: Path) -> None:
 	for archivo, nombre in RETRATOS.items():
 		img = reducir(preparar(carpeta / (PREFIJO + archivo)), (LADO_RETRATO, LADO_RETRATO))
 		guardar(en_lienzo(img, (LADO_RETRATO, LADO_RETRATO)), f"assets/sprites/personajes/retratos/{nombre}.png")
-	pareja = Image.open(carpeta / (PREFIJO + PAREJA))
-	mitad = pareja.width // 2
-	for nombre, recorte in (("hombre", (0, 0, mitad, pareja.height)), ("mujer", (mitad, 0, pareja.width, pareja.height))):
-		img = reducir(preparar(carpeta / (PREFIJO + PAREJA), recorte), (LADO_RETRATO, LADO_RETRATO))
-		guardar(en_lienzo(img, (LADO_RETRATO, LADO_RETRATO)), f"assets/sprites/personajes/retratos/{nombre}.png")
+	importar_pareja(carpeta)
 
 
 if __name__ == "__main__":
