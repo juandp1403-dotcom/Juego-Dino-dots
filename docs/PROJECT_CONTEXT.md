@@ -7,13 +7,14 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
   - Editor: `C:\Users\ASUS\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`
   - Consola (pruebas headless): `...\Godot_v4.7.2-stable_win64_console.exe`
 - Pruebas: `godot_console --headless --path . -s res://tests/<prueba>.gd`
+- **Exportar:** `godot_console --headless --path . --export-release "Windows" build/Dino-dots.exe` (`export_presets.cfg`; hace falta la plantilla de Windows de Godot 4.7.2). `build/` no se sube a Git y `tests/` no entra en el `.exe`: ningún script del juego puede depender de `res://tests/`. El icono lo pinta `tests/herramientas/pintar_icono.py`.
 - Captura de pantalla (con ventana): `godot_console --path . -s res://tests/herramientas/captura.gd -- <escena.tscn> <salida.png> [cuadros]`
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 
 ## Estado actual
-- Último hito completado: **15 · Arte y sonido** ✅ (antes, el **postgame** ✅, escenas 8 a 10 de la historia)
+- Último hito completado: **16 · Exportar** ✅, el último del GDD (antes, **15 · Arte y sonido** ✅ y el **postgame** ✅, escenas 8 a 10 de la historia)
 - Después del Hito 9 se hizo la **mejora visual** con 4 referencias del autor (GDD 15.1, "Arte"). Ese estilo es el estándar de todos los visuales del juego.
-- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 16 · Exportar**, cuando el autor lo diga.
+- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Los 16 hitos están completos.
 
 | Hito | Estado |
 |---|---|
@@ -34,7 +35,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 | 14 · Finales | ✅ (`tests/prueba_nivel_5.gd`; manual: vencer a Sekita o perder contra él) |
 | Postgame (Arctodus) | ✅ (`tests/prueba_postgame.gd`; manual: terminar la historia y pulsar Continuar) |
 | 15 · Arte y sonido | ✅ (`tests/prueba_sonido.gd`; manual: F5 con altavoces) |
-| 16 · Exportar | pendiente |
+| 16 · Exportar | ✅ (manual: abrir `build/Dino-dots.exe` desde cualquier carpeta) |
 
 ## Configuración del proyecto
 - GL Compatibility, viewport de 240×160, ventana de 960×640, stretch `viewport`, aspecto `keep`, escala `integer`, filtro Nearest y ajuste de 2D al píxel.

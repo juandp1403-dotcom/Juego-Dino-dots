@@ -921,6 +921,7 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 15 | **Ambiente:** lava (Niveles 4 y 5), fuego (Nivel 3, hasta vencer a Kelvin), pájaros, viento y grillos; en las cinemáticas, temblores, lava que salpica, el destello de las leyendas y los rugidos. |
 | 15 | **Arte:** cada ataque suelta chispas, llamas, gotas, hojas o rocas según su tipo (más si el golpe quita un 35 % de los PS o más), y la lista del equipo muestra el dibujo de cada dino. |
 | 15 | **Autor: cada ataque se ve y suena como dice su nombre.** Los 39 ataques tienen su propia animación (Trompada golpea con la trompa, Tsunami cruza la pantalla, Guillotina deja caer la hoja…) y su propio sonido, acompasado con ella. Corte Volcánico, que pega varias veces, se anima en cada golpe. Si el ataque falla, solo se oye pasar de largo. Reemplaza el sonido por tipo. |
+| 16 | **Exportar:** un solo archivo, `build/Dino-dots.exe` (Windows de 64 bits), con el juego dentro y la cabeza de T-Rey como icono. Las pruebas no se incluyen, así que **Probar combate** solo sale al jugar desde Godot. |
 
 ---
 
@@ -945,3 +946,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Segundo ajuste de balance del autor y regla de retroceder, anotados en la sección 15.1. |
 | 2026-12-03 | Hito 15: decisiones de sonido y arte anotadas en la sección 15.1. |
 | 2026-12-03 | Animación y sonido propios de cada ataque, a pedido del autor: anotado en la sección 15.1. |
+| 2026-12-03 | Hito 16: decisiones de la exportación anotadas en la sección 15.1. |

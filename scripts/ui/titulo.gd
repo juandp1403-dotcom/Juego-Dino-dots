@@ -30,6 +30,8 @@ const TECLAS: Array = [
 ]
 const RECT_TECLAS: Rect2 = Rect2(4, 132, 232, 26)
 
+## En el juego exportado no están las pruebas, así que esa opción no sale.
+var _opciones: Array[Opcion] = [Opcion.NUEVA, Opcion.CONTINUAR, Opcion.COMBATE, Opcion.SALIR]
 var _menu: MenuOpciones
 var _ayuda: Label
 var _teclas: Array[Panel] = []
@@ -40,6 +42,8 @@ var _hay_partida: bool = false
 func _ready() -> void:
 	Sonido.escena("titulo")
 	_hay_partida = EstadoJuego.existe_partida()
+	if not ResourceLoader.exists(ESCENA_PRUEBA_COMBATE):
+		_opciones.erase(Opcion.COMBATE)
 	_crear_titulo()
 	_crear_menu()
 	_crear_guia_teclas()
@@ -53,23 +57,28 @@ func _crear_titulo() -> void:
 
 
 func _crear_menu() -> void:
-	var panel: Panel = _panel(Rect2(128, 47, 106, OPCIONES.size() * 13 + 10), &"Marco")
+	var panel: Panel = _panel(Rect2(128, 47, 106, _opciones.size() * 13 + 10), &"Marco")
 	_menu = MenuOpciones.new()
 	_menu.position = Vector2(6, 5)
 	_menu.ancho_columna = 94.0
 	_menu.permite_cancelar = false
 	panel.add_child(_menu)
-	var habilitadas: Array[bool] = [true, _hay_partida, true, true]
-	_menu.configurar(OPCIONES, 1, habilitadas)
+	var textos: PackedStringArray = []
+	var habilitadas: Array[bool] = []
+	for opcion: Opcion in _opciones:
+		textos.append(OPCIONES[opcion])
+		habilitadas.append(opcion != Opcion.CONTINUAR or _hay_partida)
+	_menu.configurar(textos, 1, habilitadas)
 	var caja_ayuda: Panel = _panel(Rect2(4, 113, 232, 17))
 	_ayuda = _etiqueta("", Vector2(6, 2), caja_ayuda)
 	_menu.seleccion_cambiada.connect(_al_cambiar_seleccion)
 	if _hay_partida:
-		_menu.indice = Opcion.CONTINUAR
+		_menu.indice = _opciones.find(Opcion.CONTINUAR)
 
 
 func _al_cambiar_seleccion(indice: int) -> void:
-	_ayuda.text = AYUDAS[indice] if indice != Opcion.CONTINUAR or _hay_partida else "No hay ninguna partida guardada."
+	var opcion: Opcion = _opciones[indice]
+	_ayuda.text = AYUDAS[opcion] if opcion != Opcion.CONTINUAR or _hay_partida else "No hay ninguna partida guardada."
 
 
 func _crear_guia_teclas() -> void:
@@ -95,7 +104,7 @@ func _bucle_menu() -> void:
 		await get_tree().process_frame
 	while true:
 		var eleccion: int = await _menu.elegir()
-		match eleccion:
+		match _opciones[eleccion]:
 			Opcion.NUEVA:
 				Transicion.cambiar_escena(ESCENA_INTRO)
 				return
