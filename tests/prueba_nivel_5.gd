@@ -1,8 +1,9 @@
 extends PruebaNivel
 ## Hito 13: el Nivel 5 (Cima) se juega de principio a fin con cada bestia: Sekita habla, el
-## jugador se acerca a la boca del volcán, elige, y gana o pierde el combate final.
+## jugador se acerca a la boca del volcán, elige, gana o pierde el combate final y ve su final.
 
 const ESCENA: String = "res://scenes/niveles/nivel_5_cima.tscn"
+const ESCENA_FINAL: String = "res://scenes/cinematicas/final.tscn"
 const ESCENA_TITULO: String = "res://scenes/ui/titulo.tscn"
 const RUTA_PRUEBA: String = "user://prueba_nivel_5.json"
 
@@ -41,8 +42,6 @@ func _prueba_final(carta: int, gana: bool) -> void:
 	estado.dar_dino_inicial(&"mozza")
 	estado.agregar_dino(&"trice")
 	estado.agregar_dino(&"carnivex")
-	estado.guardar()
-	var guardado: String = FileAccess.get_file_as_string(RUTA_PRUEBA)
 	estado.punto_entrada = &"Sur"
 	await _cargar_nivel(ESCENA)
 	var monedas: int = estado.monedas
@@ -76,10 +75,33 @@ func _prueba_final(carta: int, gana: bool) -> void:
 	comprobar(await _jugar_combate(&"resultados_sekita", true) == [esperado], "el combate final se juega hasta el final (%s)" % ("ganar" if gana else "perder"))
 	comprobar(estado.monedas == monedas, "el combate final no cambia las monedas")
 	for i: int in 4000:
-		if current_scene != null and current_scene.scene_file_path == ESCENA_TITULO and not transicion.ocupada:
+		if current_scene != null and current_scene.scene_file_path == ESCENA_FINAL and not transicion.ocupada:
 			break
 		if dialogo.activo:
 			await _tocar(&"aceptar")
 		await process_frame
+	comprobar(current_scene.scene_file_path == ESCENA_FINAL and current_scene.bueno == gana, "empieza el final %s" % ("bueno" if gana else "malo"))
+	comprobar(estado.equipo.size() == 3, "la bestia deja el equipo")
+	await _hasta_titulo()
 	comprobar(current_scene.scene_file_path == ESCENA_TITULO, "después se vuelve al título")
-	comprobar(FileAccess.get_file_as_string(RUTA_PRUEBA) == guardado, "la partida guardada no cambia")
+
+	# "Continuar" repite el mismo final.
+	estado.reiniciar()
+	await _fisica(6)
+	await _tocar(&"aceptar")
+	for i: int in 600:
+		if current_scene != null and current_scene.scene_file_path == ESCENA_FINAL and not transicion.ocupada:
+			break
+		await process_frame
+	comprobar(current_scene.scene_file_path == ESCENA_FINAL and current_scene.bueno == gana, "Continuar repite el final %s" % ("bueno" if gana else "malo"))
+	comprobar(estado.equipo.size() == 3 and estado.personaje == "mujer", "la partida guardada conserva al equipo")
+	await _hasta_titulo()
+
+
+func _hasta_titulo() -> void:
+	for i: int in 6000:
+		if current_scene != null and current_scene.scene_file_path == ESCENA_TITULO and not transicion.ocupada:
+			break
+		if current_scene != null and current_scene.scene_file_path == ESCENA_FINAL and i % 20 == 0:
+			await _tocar(&"aceptar")
+		await process_frame

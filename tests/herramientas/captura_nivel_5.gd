@@ -2,6 +2,8 @@ extends SceneTree
 ## Herramienta: recorre la cueva (Nivel 4) y la cima (Nivel 5) y guarda capturas de cada momento.
 ## Uso: godot --path . -s res://tests/herramientas/captura_nivel_5.gd -- <carpeta_salida>
 
+const RUTA_PRUEBA: String = "user://captura_nivel_5.json"
+
 var carpeta: String
 var dialogo: Node
 var nivel: Node
@@ -12,6 +14,7 @@ func _initialize() -> void:
 	carpeta = OS.get_cmdline_user_args()[0]
 	await process_frame
 	var estado: Node = root.get_node("EstadoJuego")
+	estado.ruta_guardado = RUTA_PRUEBA   # la cima guarda el desenlace
 	dialogo = root.get_node("Dialogo")
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 5
@@ -58,9 +61,26 @@ func _initialize() -> void:
 	await _captura("08_combate")
 	await _pasar_hasta(func() -> bool: return _en_combate("Adi"))
 	await _captura("09_vencido")
-	await _pasar_hasta(func() -> bool: return dialogo.activo and dialogo._velo.visible)
+	await _pasar_hasta(func() -> bool: return dialogo.activo)
 	await _cuadros(60)
-	await _captura("10_final")
+	await _captura("10_libera")
+	await _pasar_hasta(func() -> bool: return current_scene != null and current_scene.scene_file_path.ends_with("final.tscn"))
+	# El robo de la bestia, con la escena automática en pausa.
+	while root.get_node("Transicion").ocupada:
+		await process_frame
+	await _abrir("res://scenes/niveles/nivel_5_cima.tscn")
+	root.get_node("Transicion").ocupada = true
+	jugador.colocar(Vector2i(7, 4), Vector2i.UP)
+	nivel.get_node("Entidades/Sekita").position += Vector2(32, 0)
+	nivel.get_node("Entidades/Saberbeast").modulate.a = 0.0
+	nivel.get_node("Entidades/Mamuthus").modulate.a = 0.0
+	nivel._terminar(false, &"mamuthus")
+	for i: int in 3:
+		await _cuadros(22)
+		await _captura("11_robo_%d" % i)
+	await _cuadros(60)
+	await _captura("12_robo")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(RUTA_PRUEBA))
 	quit()
 
 

@@ -900,6 +900,10 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Autor | **Hierba Med.** (75 monedas, la vende Arthur): restaura todos los PA de un ataque de un dino. También se usa en combate y gasta el turno. El autor escribió "Hierva"; en el juego sale con la ortografía correcta. |
 | Autor | **Menos repeticiones:** los regalos de la contraparte no vuelven a ofrecer los iniciales ni las cartas ya ofrecidas, ni las del mismo regalo en la partida anterior (mientras queden otras). Al empezar una partida nueva, los equipos de Steller, Rosendo, Kelvin y Sekita cambian respecto a la partida guardada. |
 | Arte | **Niveles 4 y 5 con los colores de las dos imágenes del autor**, que son capturas del juego retocadas: se usan sus píxeles exactos y la lava se anima encima. |
+| 14 | **Final bueno:** Sekita y el jugador liberan a sus bestias, que vuelven a sus rocas. El personaje baja por el prado del Nivel 0, se sienta junto al esqueleto y cae la tarde. La pantalla final es ese prado al atardecer, con el equipo mirando al sol y el mensaje de la historia. |
+| 14 | **Final malo:** la bestia del jugador se va con Sekita y todo queda a oscuras. Aparece el Nivel 0 arrasado (bosque carbonizado, charca de lava y grietas) con el personaje tendido junto al esqueleto; se oscurece y sale el letrero, escrito igual que en la historia. |
+| 14 | Se agregan los textos "El Profesor Sekita dejó libre a X.", "Tú dejaste libre a X." y "¡El Profesor Sekita te robó a X!". |
+| 14 | El desenlace **se guarda solo** al terminar el combate contra Sekita y reemplaza la partida guardada (7.8): "Continuar" repite ese final. Para volver a jugar hay que empezar una partida nueva. |
 
 ---
 
@@ -919,3 +923,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Nombres y presentaciones en los diálogos, colores de los Niveles 2 y 3 y fondos de combate por escenario, a pedido del autor: anotados en la sección 15.1. |
 | 2026-12-03 | Hito 13: decisiones de los Niveles 4 (Cueva) y 5 (Cima) anotadas en la sección 15.1. |
 | 2026-12-03 | Cambios del autor antes del Hito 14: sin niveles, hoja de datos, tabla de tipos, Steller con 1 dino, Hierba Med., menos repeticiones y colores de los Niveles 4 y 5. Anotados en la sección 15.1. |
+| 2026-12-03 | Hito 14: decisiones de los dos finales anotadas en la sección 15.1. |

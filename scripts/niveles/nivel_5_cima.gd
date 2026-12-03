@@ -1,16 +1,18 @@
 extends Nivel
 ## Nivel 5 — Cima del volcán (GDD 7.7). Todo ocurre solo: Sekita habla, el jugador se acerca a
 ## la boca del volcán, elige a una de las dos bestias y lucha contra Sekita, que se queda la otra.
-## No hay vuelta atrás. Las cinemáticas de los finales llegan en el Hito 14.
+## No hay vuelta atrás: el resultado se guarda y empieza uno de los dos finales (GDD 7.8).
 
 const ESCENA_ELEGIR: PackedScene = preload("res://scenes/ui/elegir_inicial.tscn")
-const ESCENA_TITULO: String = "res://scenes/ui/titulo.tscn"
+const ESCENA_FINAL: String = "res://scenes/cinematicas/final.tscn"
 const RETRATO_SEKITA: Texture2D = preload("res://assets/sprites/personajes/retratos/sekita.png")
 
 ## El jugador escucha a Sekita aquí: más abajo lo taparía la caja de texto.
 const FILA_ESCUCHAR: int = 6
 const CASILLA_SEKITA_APARTE: Vector2i = Vector2i(9, 4)
 const FILA_BOCA: int = 4
+## Las bestias se dibujan subidas a su roca: esto las baja al suelo.
+const BAJO_LA_ROCA: Vector2 = Vector2(0, 14)
 
 ## Textos copiados tal cual de la historia.
 const TEXTO_SEKITA_INICIO: String = "Vaya, vaya, vaya…"
@@ -43,7 +45,9 @@ const TEXTOS_SEKITA_GANA: Array[String] = [
 const TEXTO_SEKITA_PRESENTACION: String = "Soy el Profesor Sekita, investigador de dinos."
 const TEXTO_SE_UNE: String = "¡%s se une a tu equipo!"
 const TEXTO_OTRA_BESTIA: String = "El Profesor Sekita se queda con %s."
-const TEXTO_FINAL_PROVISIONAL: String = "El final de esta historia llegará muy pronto."
+const TEXTO_LIBERA_SEKITA: String = "El Profesor Sekita dejó libre a %s."
+const TEXTO_LIBERAS: String = "Tú dejaste libre a %s."
+const TEXTO_ROBO: String = "¡El Profesor Sekita te robó a %s!"
 
 ## Para las pruebas: resultado del combate final.
 var resultados_sekita: Array[int] = []
@@ -85,7 +89,7 @@ func _escena_final() -> void:
 		"monedas_derrota": 0,
 	})
 	resultados_sekita.append(resultado)
-	await _terminar()
+	await _terminar(resultado == MotorCombate.Resultado.VICTORIA, otra)
 
 
 ## El jugador elige una bestia, que se une al equipo. Devuelve la otra.
@@ -111,9 +115,34 @@ func _bajar(bestia: Sprite2D) -> void:
 	await tween.finished
 
 
-## Provisional hasta el Hito 14. No guarda: "Continuar" vuelve a la última partida guardada.
-func _terminar() -> void:
-	if Transicion.esta_en_negro():
+func _volver_a_la_roca(bestia: Sprite2D) -> void:
+	var tween: Tween = create_tween()
+	tween.tween_property(bestia, "modulate:a", 1.0, 0.8)
+	await tween.finished
+
+
+## Guarda el desenlace (desde aquí, "Continuar" repite el final) y lleva a su cinemática.
+func _terminar(gana: bool, bestia_sekita: StringName) -> void:
+	var ids: Array[StringName] = bestias.keys()
+	var mia: StringName = ids[0] if bestia_sekita == ids[1] else ids[1]
+	EstadoJuego.soltar_bestias()
+	EstadoJuego.poner_bandera(EstadoJuego.BANDERA_FINAL_BUENO if gana else EstadoJuego.BANDERA_FINAL_MALO)
+	EstadoJuego.escena_actual = ESCENA_FINAL
+	EstadoJuego.guardar()
+	if gana:
+		await Dialogo.decir(TEXTO_LIBERA_SEKITA % Catalogo.obtener_especie(bestia_sekita).nombre.to_upper())
+		await _volver_a_la_roca(bestias[bestia_sekita])
+		await Dialogo.decir(TEXTO_LIBERAS % Catalogo.obtener_especie(mia).nombre.to_upper())
+		await _volver_a_la_roca(bestias[mia])
+		await get_tree().create_timer(0.8).timeout
+	else:
+		bestias[mia].position = jugador.position + Vector2(-34, 0) + BAJO_LA_ROCA
+		bestias[mia].modulate.a = 1.0
 		await Transicion.desde_negro()
-	await Dialogo.subtitulo(TEXTO_FINAL_PROVISIONAL)
-	await Transicion.cambiar_escena(ESCENA_TITULO)
+		sekita.saltar()
+		var tween: Tween = create_tween()
+		tween.tween_property(bestias[mia], "position", sekita.position + BAJO_LA_ROCA, 0.9)
+		tween.tween_property(bestias[mia], "modulate:a", 0.0, 0.3)
+		await tween.finished
+		await Dialogo.decir(TEXTO_ROBO % Catalogo.obtener_especie(mia).nombre.to_upper())
+	await Transicion.cambiar_escena(ESCENA_FINAL)

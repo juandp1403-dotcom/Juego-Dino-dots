@@ -173,7 +173,7 @@ func _prueba_josefina() -> void:
 
 func _prueba_derrota() -> void:
 	var dino: RefCounted = estado.dino_principal()
-	dino.ps_actual = 1  # así pierde enseguida
+	_fuerza(false)  # así pierde enseguida
 	var monedas: int = estado.monedas
 	await _hablar_con(STELLER)
 	var resultado: Array[int] = await _jugar_combate(&"resultados_steller")

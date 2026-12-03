@@ -23,6 +23,8 @@ const BANDERA_REGALO_NIVEL_3: StringName = &"regalo_nivel_3"
 const BANDERA_AMIGOS_VENCIDOS: StringName = &"amigos_vencidos"
 const BANDERA_KELVIN_VENCIDO: StringName = &"kelvin_vencido"
 const BANDERA_ALBEIRO_CUEVA: StringName = &"albeiro_cueva"
+const BANDERA_FINAL_BUENO: StringName = &"final_bueno"
+const BANDERA_FINAL_MALO: StringName = &"final_malo"
 
 ## Candidatos al equipo de Steller (GDD 7.2): 1 de tipo Planta (decisión del autor, 15.1).
 const CANDIDATOS_STELLER: Array[StringName] = [&"trice", &"parasiphon", &"brontopress", &"estegostrius"]
@@ -154,6 +156,11 @@ func agregar_dino(id_especie: StringName) -> bool:
 
 func equipo_lleno() -> bool:
 	return equipo.size() >= Balance.MAX_EQUIPO
+
+
+## Las bestias de Tierra dejan el equipo en los dos finales (GDD 7.8).
+func soltar_bestias() -> void:
+	equipo.assign(equipo.filter(func(dino: DinoInstancia) -> bool: return dino.tipo() != Movimiento.TIPO_TIERRA))
 
 
 ## MOVER del menú de pausa: cambia de lugar dos dinos del equipo.
