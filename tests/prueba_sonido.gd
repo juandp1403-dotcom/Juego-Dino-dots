@@ -48,8 +48,12 @@ func _prueba_archivos() -> void:
 				vistos += 1
 				comprobar(_existe(carpetas[uso.get_string(1)], pieza.get_string(1)), "%s pide un sonido que existe: %s" % [ruta.get_file(), pieza.get_string(1)])
 	comprobar(vistos > 30, "Se revisaron los sonidos del código (%d)" % vistos)
-	for tipo: String in ["normal", "fuego", "agua", "planta", "tierra"]:
-		comprobar(_existe("efectos", "ataque_" + tipo), "Los ataques de tipo %s suenan" % tipo)
+	# Cada ataque tiene su sonido y su animación.
+	var animacion: Node = load("res://scripts/combate/animacion_ataque.gd").new()
+	for archivo: String in ResourceLoader.list_directory("res://data/movimientos"):
+		var id: String = archivo.get_basename()
+		comprobar(_existe("efectos", "ataque_" + id) and animacion.has_method("_" + id), "%s tiene su sonido y su animación" % id)
+	animacion.free()
 	for sonidos: Array in _sonido.ESCENAS.values() + load("res://scripts/cinematicas/final.gd").SONIDOS.values():
 		for i: int in 2:
 			if sonidos[i] != &"":

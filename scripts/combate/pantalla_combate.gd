@@ -52,6 +52,7 @@ const TEXTO_SIN_EFECTO: String = "No tendrá ningún efecto."
 const POSICION_PUNTOS_RIVAL: Vector2 = Vector2(12, 41)
 const Y_RETRATO: float = 4.0
 const POSICION_PUNTOS_JUGADOR: Vector2 = Vector2(158, 101)
+const FIN_TEXTO_FALLO: String = "falló!"
 const RUTA_GOLPE: String = "res://assets/sprites/ui/golpe_%s.png"
 ## Cómo saltan las piezas de cada tipo de ataque: [velocidad, gravedad, giro por segundo].
 const PIEZAS_GOLPE: Dictionary[String, Array] = {
@@ -97,8 +98,10 @@ var puntos_jugador: PuntosEquipo
 var retrato: TextureRect
 var _cola: Array[Dictionary] = []
 var _opciones: Dictionary = {}
-## Tipo del último ataque usado, en minúsculas.
+## Último ataque usado (si acertó) y su tipo, en minúsculas.
+var _movimiento: StringName = &""
 var _ataque: String = "normal"
+var _animacion: AnimacionAtaque
 var _ids_mochila: Array[StringName] = []
 
 ## El dibujo no conserva la textura: se guarda aquí.
@@ -120,8 +123,11 @@ func _ready() -> void:
 	retrato = TextureRect.new()
 	retrato.visible = false
 	add_child(retrato)
+	_animacion = AnimacionAtaque.new()
+	add_child(_animacion)
 	# Detrás de los recuadros: el de PS del jugador tapa las piernas.
 	move_child(retrato, sprite_rival.get_index() + 1)
+	move_child(_animacion, $CajaRival.get_index())   # delante de los dinos y detrás de los recuadros
 	# El texto, los menús y el fundido van por encima de los puntos.
 	for nodo: Node in [caja_texto, panel_acciones, panel_movimientos, panel_info, panel_mochila, fundido]:
 		move_child(nodo, -1)
@@ -173,7 +179,7 @@ func _conectar_motor() -> void:
 	motor.mensaje.connect(func(t: String) -> void: _cola.append({"tipo": "mensaje", "texto": t}))
 	motor.ps_cambiado.connect(func(l: int, ps: int, maximo: int) -> void: _cola.append({"tipo": "ps", "lado": l, "ps": ps, "max": maximo}))
 	motor.golpe_recibido.connect(func(l: int, d: int, _a: int, _b: int, m: int) -> void: _cola.append({"tipo": "golpe", "lado": l, "fuerte": d >= m * PARTE_GOLPE_FUERTE}))
-	motor.movimiento_usado.connect(func(l: int, m: Movimiento) -> void: _cola.append({"tipo": "movimiento", "lado": l, "ataque": m.tipo}))
+	motor.movimiento_usado.connect(func(l: int, m: Movimiento) -> void: _cola.append({"tipo": "movimiento", "lado": l, "id": m.id, "ataque": m.tipo}))
 	motor.estado_cambiado.connect(func(l: int, q: bool) -> void: _cola.append({"tipo": "estado", "lado": l, "quemado": q}))
 	motor.dino_debilitado.connect(func(l: int) -> void: _cola.append({"tipo": "debilitado", "lado": l}))
 	motor.rival_enviado.connect(func(l: Luchador) -> void: _cola.append({"tipo": "rival", "dino": l.dino}))
@@ -410,9 +416,16 @@ func _procesar_cola() -> void:
 				Sonido.efecto(&"curar")
 			"movimiento":
 				_ataque = String(evento["ataque"]).to_lower()
-				Sonido.efecto("ataque_" + _ataque)
-				await _embestir(evento["lado"])
+				_movimiento = evento["id"]
+				if not _cola.is_empty() and String(_cola[0].get("texto", "")).ends_with(FIN_TEXTO_FALLO):
+					_movimiento = &""
+					Sonido.efecto(&"ataque_fallo")
+					await _embestir(evento["lado"])
+				elif _movimiento not in AnimacionAtaque.POR_GOLPE:
+					await _animar_ataque(evento["lado"])
 			"golpe":
+				if _movimiento in AnimacionAtaque.POR_GOLPE:
+					await _animar_ataque(_otro(evento["lado"]))
 				Sonido.efecto(&"golpe_fuerte" if evento["fuerte"] else &"golpe")
 				_salpicar(_sprite(evento["lado"]), 14 if evento["fuerte"] else 8)
 				await _parpadear(evento["lado"])
@@ -450,6 +463,14 @@ func _sprite(lado: int) -> SpriteDino:
 
 func _gritar(sprite: SpriteDino, herido: bool = false) -> void:
 	Sonido.grito(sprite.especie.id, herido)
+
+
+func _otro(lado: int) -> int:
+	return MotorCombate.RIVAL if lado == MotorCombate.JUGADOR else MotorCombate.JUGADOR
+
+
+func _animar_ataque(lado: int) -> void:
+	await _animacion.animar(_movimiento, _sprite(lado), _sprite(_otro(lado)))
 
 
 func _embestir(lado: int) -> void:

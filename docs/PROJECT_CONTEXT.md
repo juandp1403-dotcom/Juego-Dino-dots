@@ -93,6 +93,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `tests/prueba_sonido.gd`: existen todos los sonidos que pide el código, los bucles se repiten, los gritos esperan su turno y suenan en orden en un combate.
 - Pruebas de interfaz: simula teclas con `Input.parse_input_event(InputEventAction)`, NO con `Input.action_press()`, porque desde una corrutina la pulsación puede no verse. No pongas tipos de clases que usan autoloads (p. ej. `PantallaCombate`) en scripts `-s`: usa `Node`.
 - En Windows, `timeout` de Git Bash no mata el Godot hijo. Las pruebas largas deben limitarse a sí mismas (MAX_SEGUNDOS).
+- **Animación de cada ataque:** `scripts/combate/animacion_ataque.gd` (`AnimacionAtaque`), con un método por ataque (`_<id>`) armado con piezas de `assets/sprites/ui/ataques/` (`python tests/herramientas/pintar_ataques.py`). Suena `efectos/ataque_<id>.wav` (`ATAQUES` en `generar_sonidos.py`). **Un ataque nuevo necesita su método y su sonido** (lo comprueba `prueba_sonido.gd`). Para verlos en tiras: `godot_console --audio-driver Dummy --path . -s res://tests/herramientas/captura_ataques.gd -- <carpeta> [ataque…]`.
 - Capturas de combate: `godot_console --path . -s res://tests/herramientas/captura_combate.gd -- <carpeta>`.
 - Todas: `bash tests/ejecutar_pruebas.sh [filtro]` (importa y ejecuta `tests/prueba_*.gd`; falla si hay errores o advertencias).
 - En los scripts `-s`, los autoloads NO existen como identificadores globales al compilar: usa `autoload("Nombre")` de `PruebaBase`.

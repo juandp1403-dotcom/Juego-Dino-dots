@@ -200,11 +200,6 @@ EFECTOS = {
 	"golpe_fuerte": lambda: juntar((0, tambor(380, 48, 0.42, 1.4), 1.2), (0, soplo(0.3, 300, 3500, [1, 0.6, 0.2, 0]), 1.2), (0.07, tambor(260, 60, 0.3, 1), 0.8)),
 	"entrar": lambda: juntar((0, barrido(0.18, [220, 640], [0.3, 1, 0], triangulo), 0.7), (0.12, soplo(0.2, 600, 4000, [1, 0.3, 0]), 0.6)),
 	"quemado": lambda: soplo(0.55, 900, 5000, [(0, 0), (0.1, 1), (0.4, 0.5), (0.6, 0.8), (1, 0)], 8000),
-	"ataque_normal": lambda: soplo(0.2, 700, 3500, [(0, 0), (0.6, 1), (1, 0)]),
-	"ataque_fuego": lambda: juntar((0, grave(ruido(int(0.5 * SRX), 5000), 1600) * escalones(curva([(0, 0), (0.25, 1), (1, 0)], int(0.5 * SRX))), 1), (0, crepitar(0.5, 34), 0.6)),
-	"ataque_agua": lambda: juntar((0, soplo(0.5, 400, 2200, [(0, 0), (0.35, 1), (1, 0)], 9000), 1), (0.05, burbujas(0.45, 9, 350, 900), 0.6)),
-	"ataque_planta": lambda: juntar(*[(i * 0.08, soplo(0.1, 2200, 6000, [(0, 0), (0.4, 1), (1, 0)], 18000), 1) for i in range(4)], (0, barrido(0.36, [300, 620, 440], [0, 0.8, 0], triangulo), 0.5)),
-	"ataque_tierra": lambda: juntar((0, grave(ruido(int(0.6 * SRX), 1800), 500) * escalones(curva([(0, 0.2), (0.3, 1), (1, 0)], int(0.6 * SRX))), 1.3), (0.1, tambor(160, 45, 0.4, 0.8), 1), (0.25, tambor(130, 40, 0.4, 0.8), 1)),
 }
 
 
@@ -291,6 +286,146 @@ SUELTOS = {
 }
 
 
+# ------------------------------------------------------------------ ataques (a tiempo con AnimacionAtaque)
+
+def rasgon(seg=0.13, tono=1500):
+	"""Garra que corta el aire y la piel."""
+	return soplo(seg, tono, tono * 3.2, [(0, 0.2), (0.35, 1), (1, 0)], 19000) + 0.35 * barrido(seg, [tono, tono * 0.35], [0.8, 0])
+
+
+def choque(fuerza=1.0):
+	return juntar((0, tambor(300, 62, 0.3, 1.3), fuerza), (0, soplo(0.14, 350, 2400, [1, 0.4, 0]), fuerza))
+
+
+def pisoton():
+	return tambor(150, 42, 0.36, 1.0)
+
+
+def dentellada():
+	"""Dos filas de dientes que se cierran."""
+	return juntar((0, tambor(900, 240, 0.08, 1.2), 1.1), (0.012, chip.palos(), 1.6), (0.02, soplo(0.1, 900, 3800, [1, 0.3, 0]), 0.8))
+
+
+def crujido(seg, cuantos, tono=900):
+	partes = [(0, np.zeros(int(seg * SRX)), 1)]
+	for d in np.sort(azar.uniform(0, seg - 0.04, cuantos)):
+		n = int(azar.uniform(0.008, 0.03) * SRX)
+		partes.append((d, banda(ruido(n, azar.uniform(3000, 9000)), tono * 0.6, tono * 2.6) * np.exp(-np.arange(n) / n * 3) + 0.5 * pulso(fase(azar.uniform(0.7, 1.5) * tono, n)) * np.exp(-np.arange(n) / n * 5), azar.uniform(0.6, 1.3)))
+	return juntar(*partes)
+
+
+def silbar(seg, tono, fuerza=None):
+	"""Algo que atraviesa el aire: `tono`, de grave a agudo o al revés."""
+	n = int(seg * SRX)
+	aire = ruido(n, 15000)
+	return banda(aire, min(tono) * 0.8, max(tono) * 1.4) * escalones(curva(fuerza or [(0, 0), (0.7, 1), (1, 0)], n)) + 0.2 * barrido(seg, tono, [0, 0.8, 0], triangulo)
+
+
+def latigo(tono=700):
+	return juntar((0, silbar(0.15, [tono * 0.5, tono * 1.6], [0.1, 1]), 0.8), (0.14, agudo(ruido(int(0.06 * SRX), 20000), 2000) * np.exp(-tiempo(0.06) * 60), 1.6), (0.14, tambor(420, 110, 0.16, 0.8), 0.8))
+
+
+def llamarada(seg, fuerza=None):
+	n = int(seg * SRX)
+	return grave(ruido(n, 5500), 1700) * escalones(curva(fuerza or [(0, 0), (0.15, 1), (0.8, 0.8), (1, 0)], n)) * vaiven(seg, 0.6, 14)[:n] + crepitar(seg, 40) * 0.5
+
+
+def explosion(seg=0.8):
+	n = int(seg * SRX)
+	return juntar((0, grave(ruido(n, 4200), 1300) * escalones(np.exp(-np.arange(n) / n * 4.5)), 1.5), (0, tambor(240, 36, 0.6, 1.4), 1.4))
+
+
+def chorro(seg, fuerza=None):
+	return soplo(seg, 500, 3000, fuerza or [(0, 0), (0.15, 1), (0.8, 0.8), (1, 0)], 13000) + 0.5 * soplo(seg, 200, 700, [(0, 0), (0.2, 1), (1, 0)], 5000)
+
+
+def salpicon(seg=0.45):
+	return juntar((0, soplo(seg, 350, 2600, [(0, 1), (0.25, 0.6), (1, 0)], 10000), 1.1), (0, tambor(190, 60, 0.2, 0.6), 0.8), (0.05, burbujas(seg, 8, 350, 950), 0.55))
+
+
+def hojarasca(seg, cada=0.045, tono=2600):
+	return juntar(*[(d, soplo(0.07, tono * azar.uniform(0.8, 1.2), 7500, [(0, 0), (0.3, 1), (1, 0)], 20000), azar.uniform(0.6, 1)) for d in np.arange(0, seg - 0.07, cada)])
+
+
+def estirar(seg, a, b):
+	"""Algo que aprieta y cruje: piel, tentáculos."""
+	return voz(seg, [a, b], [0.3, 1, 0], [(a * 4, 1), (a * 7, 0.6)], 0.7, 38, 0.15, 0.2)
+
+
+def chispas(partitura, paso=0.06):
+	return notas(lambda f, s: triangulo(fase(f, int(0.28 * SRX)) + 0.25) * escalones(np.exp(-tiempo(0.28)[:int(0.28 * SRX)] * 13)), partitura, paso)
+
+
+def vida_robada():
+	return chispas("A5:1 G5:1 E5:1 C5:1 E5:1 A4:2")
+
+
+def lamento(seg, tono):
+	t = tiempo(seg)
+	return (triangulo(fase(curva(tono, len(t)) * (1 + 0.03 * np.sin(2 * np.pi * 7 * t)), len(t))) + 0.4 * banda(ruido(len(t), 12000), 500, 1500)) * escalones(curva([0, 1, 0.8, 0], len(t)))
+
+
+def yunque():
+	t = tiempo(0.3)
+	return sum(pulso(fase(f, len(t))) * a for f, a in ((1180, 0.5), (1790, 0.4), (2730, 0.3))) * escalones(np.exp(-t * 17))
+
+
+def vibrantes():
+	"""Hojas que zumban como alas de insecto."""
+	x = hojarasca(1.0, 0.03)
+	t = np.arange(len(x)) / SRX
+	zumbido = pulso(fase(150 + 25 * np.sin(2 * np.pi * 5 * t), len(t)), 0.3) * escalones(curva([0, 0.8, 0.8, 0], len(t)))
+	return x * (0.6 + 0.4 * np.sin(2 * np.pi * 32 * t)) + 0.35 * banda(zumbido, 300, 2500)
+
+
+def mordida(en=0.22):
+	return (0.05, silbar(0.17, [500, 900]), 0.4), (en, dentellada(), 1.3)
+
+
+ATAQUES = {
+	"aranazo": lambda: juntar(*[(0.06 + i * 0.065, rasgon(0.13, 1500 + i * 200), 1) for i in range(3)]),
+	"garrazo": lambda: juntar(*[(0.08 + i * 0.05, rasgon(0.17, 900 + i * 90), 1) for i in range(4)], (0.1, tambor(260, 80, 0.2, 0.8), 0.8)),
+	"corte_volcanico": lambda: juntar((0, rasgon(0.12, 1100), 1), (0.04, llamarada(0.26, [1, 0.5, 0]), 0.8)),
+	"sables_de_historia": lambda: juntar((0, silbar(0.26, [500, 1500]), 0.7), (0.25, rasgon(0.2, 1900), 1.1), (0.3, rasgon(0.24, 1400), 1.1), (0.27, tambor(330, 80, 0.25, 0.9), 0.9), (0.6, vida_robada(), 0.5)),
+	"guillotina": lambda: juntar((0, crujido(0.36, 15, 500), 0.7), (0, barrido(0.36, [160, 330], [0.2, 0.6]), 0.3), (0.43, silbar(0.11, [2600, 900], [0.3, 1]), 0.9), (0.53, yunque(), 0.5), (0.53, choque(1.3), 1.2), (0.56, salpicon(0.4), 0.8)),
+	"mordisco": lambda: juntar(*mordida()),
+	"mordisco_pirico": lambda: juntar((0, llamarada(0.85, [(0, 0.2), (0.3, 1), (1, 0)]), 0.7), *mordida()),
+	"mordida_certera": lambda: juntar((0.18, chip.palos(), 0.8), (0.33, chip.palos(), 1), (0.45, chispas("A5:1"), 0.4), (0.59, chispas("A5:1"), 0.5), *mordida(0.85), (0.86, crujido(0.2, 6), 0.8), (0.86, pisoton(), 1), (1.15, vida_robada(), 0.5)),
+	"rompehuesos": lambda: juntar((0.12, silbar(0.18, [350, 900]), 0.7), (0.3, choque(1.4), 1.2), (0.31, crujido(0.42, 16, 1000), 1.4), (0.8, vida_robada(), 0.5)),
+	"coletazo": lambda: juntar((0.12, latigo(), 1)),
+	"coletazo_marino": lambda: juntar((0.12, latigo(500), 1), (0.34, salpicon(0.6), 1.1)),
+	"cuello_hoja": lambda: juntar((0, estirar(0.2, 90, 130), 0.5), (0.24, rasgon(0.2, 1500), 1), (0.32, rasgon(0.22, 1900), 1), (0.4, hojarasca(0.4), 0.8)),
+	"trompada": lambda: juntar((0, silbar(0.2, [300, 700]), 0.7), (0.2, choque(1.2), 1.2), (0.2, voz(0.22, [420, 560, 380], [1, 0.7, 0], [(1000, 1.2), (1900, 0.8)], 0.2, 46, 0.2), 0.5)),
+	"embestida": lambda: juntar((0.06, pisoton(), 0.5), (0.15, pisoton(), 0.6), (0.22, pisoton(), 0.7), (0.3, choque(1.2), 1.2)),
+	"embestida_de_calor": lambda: juntar((0, llamarada(0.72, [0.1, 0.9, 1]), 0.8), (0.52, pisoton(), 0.6), (0.64, explosion(0.6), 1)),
+	"carga_pesada": lambda: juntar(*[(0.1 + i * 0.18, pisoton(), 1) for i in range(3)], (0.56, pisoton(), 0.7), (0.62, pisoton(), 0.8), (0.7, explosion(0.8), 1.3), (0.7, choque(1.2), 1)),
+	"plancha_terrestre": lambda: juntar((0, silbar(0.28, [250, 700]), 0.6), (0.28, silbar(0.1, [900, 300], [0.4, 1]), 0.7), (0.37, explosion(0.7), 1.2), (0.42, crujido(0.35, 14, 400), 0.8)),
+	"forcejeo": lambda: juntar(*[(0.05 + i * 0.14, tambor(240, 110, 0.13, 0.9), 0.7) for i in range(3)], (0.42, choque(), 1)),
+	"abrazo_de_oso": lambda: juntar((0.2, silbar(0.2, [300, 600]), 0.6), (0.38, tambor(200, 70, 0.25, 0.7), 1), *[(0.42 + i * 0.13, estirar(0.14, 75 + i * 12, 60), 0.9) for i in range(3)], (0.5, crujido(0.35, 7, 600), 0.6)),
+	"atadura": lambda: juntar(*[(i * 0.13, silbar(0.13, [400 + i * 120, 900 + i * 120]), 0.7) for i in range(3)], *[(0.39 + i * 0.2, estirar(0.18, 130, 190), 0.9) for i in range(2)]),
+	"octocontrol": lambda: juntar(*[(i * 0.045, voz(0.16, [150 + i * 22, 300 + i * 34], [0, 1, 0], [(500, 1.2), (900, 0.6)], 0.4, 50, 0.2, 0.5), 0.8) for i in range(8)], (0.4, burbujas(0.5, 8, 250, 600), 0.5)),
+	"meneo": lambda: juntar(*[(i * 0.1, barrido(0.1, [330, 520] if i % 2 == 0 else [520, 330], [0.2, 1, 0.2], triangulo), 0.8) for i in range(4)], *[(i * 0.1, chip.sonajero(), 0.9) for i in range(4)]),
+	"salto_agil": lambda: juntar(*[(i * 0.24, barrido(0.16, [260 + i * 70, 760 + i * 90], [0.8, 0.6, 0], triangulo), 0.9) for i in range(2)], *[(0.24 + i * 0.24, tambor(230, 100, 0.12, 0.6), 0.6) for i in range(2)]),
+	"chapoteo": lambda: juntar((0.17, salpicon(), 1), (0.55, salpicon(), 1.1)),
+	"grito_dragon": lambda: juntar(*[(i * 0.13, grave(ruido(int(0.2 * SRX), 1500), 500) * escalones(curva([0.2, 1, 0], int(0.2 * SRX))), 0.7) for i in range(4)], (0.85, llamarada(0.55), 0.9)),
+	"rugido_del_oso": lambda: juntar(*[(i * 0.13, pisoton(), 0.6) for i in range(5)], (0, crujido(0.9, 14, 260), 0.7)),
+	"bola_de_fuego": lambda: juntar((0, llamarada(0.5, [0.1, 0.6, 0.9]), 0.7), (0.22, silbar(0.28, [350, 900]), 0.7), (0.5, explosion(0.7), 1.2)),
+	"lanzallamas": lambda: juntar((0, llamarada(1.15), 1), (0.05, silbar(0.9, [500, 800], [0, 1, 0.8, 0]), 0.4)),
+	"explosion_de_almas": lambda: juntar(*[(i * 0.13, lamento(0.75 - i * 0.07, [380 + i * 90, 640 + i * 120, 300 + i * 50]), 0.4) for i in range(4)], (0.85, explosion(1.1), 1.5), (0.9, lamento(0.7, [900, 260]), 0.5)),
+	"fragua_viva": lambda: juntar((0, yunque(), 0.8), (0.17, yunque(), 0.9), (0.34, yunque(), 1), (0, llamarada(1.1, [0.2, 0.6, 1, 0.9]), 0.8), (1.02, explosion(1.0), 1.5), (1.05, burbujas(0.5, 8, 60, 150), 0.8)),
+	"geiser": lambda: juntar((0, crujido(0.22, 6, 260), 0.8), (0, burbujas(0.24, 6, 120, 320), 0.9), (0.2, chorro(0.75), 1.2), (0.2, tambor(160, 60, 0.3, 0.7), 0.9)),
+	"agua_control": lambda: juntar((0, burbujas(0.8, 18, 300, 1000), 0.8), (0, lamento(0.8, [320, 560, 420, 760]), 0.35), (0.9, salpicon(0.5), 1.2)),
+	"pulsochorro": lambda: juntar(*[(i * 0.27, chorro(0.24, [(0, 0.3), (0.2, 1), (1, 0)]), 1) for i in range(3)], *[(0.2 + i * 0.27, tambor(230, 70, 0.2, 0.9), 1) for i in range(3)]),
+	"tsunami": lambda: juntar((0, grave(ruido(int(0.75 * SRX), 3500), 900) * escalones(curva([0.1, 0.5, 1], int(0.75 * SRX))), 1.1), (0.58, salpicon(1.0), 1.6), (0.6, pisoton(), 1.2)),
+	"hojas_vibrantes": lambda: vibrantes(),
+	"golpe_otonal": lambda: juntar((0, silbar(0.8, [300, 700, 500, 900], [0, 0.8, 1, 0.4]), 0.7), (0, hojarasca(0.8, 0.06, 1700), 0.7), (0.84, choque(1.1), 1.1), (0.88, hojarasca(0.35, 0.04, 1700), 0.7)),
+	"llamado_aurora": lambda: juntar(*[(i * 0.1, lamento(1.1, [f, f * 1.01]), 0.22) for i, f in enumerate((262, 392, 523, 659))], (0.45, chispas("C6:1 E6:1 G5:1 A5:1 D6:1 C6:1 E6:1 A6:3", 0.065), 0.8)),
+	"fotosintesis": lambda: juntar((0, notas(chip.flauta, "C5:2 E5:2 G5:2 A5:2 C6:5", 0.1), 0.8), (0.3, chispas("G5:1 C6:1 E6:1 G6:1 C6:1 E6:1 G6:2", 0.09), 0.4)),
+	"placas_vitales": lambda: juntar(*[(i * 0.07, silbar(0.2, [600, 1100]), 0.5) for i in range(7)], *[(0.26 + i * 0.07, chip.palos(), 1.2) for i in range(7)], *[(0.26 + i * 0.07, tambor(420, 160, 0.1, 0.8), 0.6) for i in range(7)], (0.85, vida_robada(), 0.6)),
+	"fallo": lambda: silbar(0.26, [900, 350]),
+}
+
+
 if __name__ == "__main__":
 	for grito in GRITOS:
 		x = bajar(grito())
@@ -301,3 +436,5 @@ if __name__ == "__main__":
 		guardar(comprimir(bajar(en_bucle(ruidos()), True), 0.14 if nombre != "temblor" else 0.22), "ambiente/%s.wav" % nombre, True)
 	for nombre, ruidos in SUELTOS.items():
 		guardar(comprimir(bajar(ruidos()), 0.2), "ambiente/%s.wav" % nombre)
+	for nombre, ataque in ATAQUES.items():
+		guardar(comprimir(bajar(ataque()), 0.2), "efectos/ataque_%s.wav" % nombre)

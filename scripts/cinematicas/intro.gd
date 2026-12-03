@@ -10,7 +10,7 @@ const ESCENAS: Array[Dictionary] = [
 	{"imagen": preload("res://assets/sprites/cinematica/intro_2.png"),
 		"ambiente": &"fuego", "texto": "cuando por azares de la vida los homínidos evolucionaron millones de años antes…"},
 	{"imagen": preload("res://assets/sprites/cinematica/intro_3.png"),
-		"ambiente": &"viento", "grito": &"t_rey", "efecto": &"ataque_fuego", "texto": "Estos seres razonantes encontraron que los dinosaurios se valían de los elementos naturales…"},
+		"ambiente": &"viento", "grito": &"t_rey", "efecto": &"ataque_lanzallamas", "texto": "Estos seres razonantes encontraron que los dinosaurios se valían de los elementos naturales…"},
 	{"imagen": preload("res://assets/sprites/cinematica/intro_4.png"),
 		"ambiente": &"viento", "grito": &"carnivex", "texto": "…y los usaron a su conveniencia."},
 	{"ambiente": &"lava", "texto": "Ahora todos tienen su propio monstruo para luchar y defenderse en este mundo cambiante."},
