@@ -12,7 +12,7 @@ const MOVIMIENTOS_GDD: Dictionary = {
 	"coletazo_marino": ["Normal", "Dano", 60, 7, 85, []],
 	"salto_agil": ["Normal", "Estado", 0, 10, 100, ["etapa"]],
 	"mordisco_pirico": ["Fuego", "Dano", 30, 12, 100, ["retroceso"]],
-	"corte_volcanico": ["Fuego", "Dano", 10, 10, 100, ["multigolpe"]],
+	"corte_volcanico": ["Fuego", "Dano", 15, 10, 100, ["multigolpe"]],
 	"garrazo": ["Normal", "Dano", 30, 10, 80, []],
 	"embestida_de_calor": ["Fuego", "Dano", 65, 7, 100, ["etapa"]],
 	"grito_dragon": ["Normal", "Estado", 0, 10, 100, ["etapa", "etapa", "no_consecutivo"]],

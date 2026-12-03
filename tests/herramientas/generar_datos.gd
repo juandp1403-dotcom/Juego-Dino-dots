@@ -18,7 +18,7 @@ const MOVIMIENTOS: Array = [
 	["salto_agil", "Salto ágil", "Normal", "Estado", 0, 10, 100,
 		[{"efecto": "etapa", "objetivo": "usuario", "stat": "vel", "cambio": 1, "prob": 100}]],
 	["mordisco_pirico", "Mordisco pírico", "Fuego", "Dano", 30, 12, 100, [{"efecto": "retroceso", "prob": 10}]],
-	["corte_volcanico", "Corte volcánico", "Fuego", "Dano", 10, 10, 100, [{"efecto": "multigolpe", "min": 3, "max": 6}]],
+	["corte_volcanico", "Corte volcánico", "Fuego", "Dano", 15, 10, 100, [{"efecto": "multigolpe", "min": 3, "max": 6}]],
 	["garrazo", "Garrazo", "Normal", "Dano", 30, 10, 80, []],
 	["embestida_de_calor", "Embestida de calor", "Fuego", "Dano", 65, 7, 100,
 		[{"efecto": "etapa", "objetivo": "usuario", "stat": "atqe", "cambio": 1, "prob": 100}]],

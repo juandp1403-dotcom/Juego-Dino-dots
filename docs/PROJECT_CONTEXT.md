@@ -11,7 +11,8 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 
 ## Estado actual
-- Último hito completado: **8 · Nivel 1 completo** ✅ (pausa: el autor prueba los niveles 0 y 1 antes del Hito 9)
+- Último hito completado: **8 · Nivel 1 completo** ✅
+- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 9 · Equipo y cambio de dino**, cuando el autor lo pida.
 
 | Hito | Estado |
 |---|---|
@@ -24,7 +25,11 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 | 6 · Jugador y mapa | ✅ (`tests/prueba_mapa.gd`; manual: F5 → Nueva partida) |
 | 7 · Nivel 0 completo | ✅ (`tests/prueba_nivel_0.gd`; manual: F5 → Nueva partida → Z frente al esqueleto) |
 | 8 · Nivel 1 completo | ✅ (`tests/prueba_nivel_1.gd`; manual: F5 → Nueva partida → tutorial → salida norte) |
-| 9–11 | pendientes (antes del 10 hay que acordar el arte y el sonido) |
+| 9 · Equipo y cambio de dino | pendiente |
+| 10 · Título, cinemática y elegir personaje | pendiente |
+| 11–14 · Niveles 2, 3, 4-5 y finales | pendientes |
+| 15 · Arte y sonido | pendiente (antes hay que acordar el arte y el sonido con el autor) |
+| 16 · Exportar | pendiente |
 
 ## Configuración del proyecto
 - GL Compatibility, viewport de 240×160, ventana de 960×640, stretch `viewport`, aspecto `keep`, escala `integer`, filtro Nearest y ajuste de 2D al píxel.

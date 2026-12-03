@@ -36,10 +36,10 @@
 | Vista | 2D, desde arriba, con movimiento por cuadrícula ✅ |
 | Plataforma | PC con Windows 🟡 |
 | Jugadores | 1, sin conexión |
-| Contenido de esta versión | Cinemática + **Nivel 0** (Prado inicial) + **Nivel 1** (Tribu Guanaco) ✅ |
-| Contenido futuro | Nivel 2 y Nivel 3, los diseñará el autor 🔴 |
+| Contenido de esta versión | La historia completa ✅: cinemática + **Nivel 0** (Prado inicial) + **Nivel 1** (Tribu Guanaco) + **Nivel 2** (Tierras del Jefe Rosendo) + **Nivel 3** (Ladera del volcán) + **Nivel 4** (Cueva del volcán) + **Nivel 5** (Cima del volcán) + **dos finales** |
+| Equipo | Hasta **5 dinos** ✅. Se cambia de dino en combate como en Rojo Fuego ✅ |
 
-**Pitch:** En una prehistoria alternativa, los neandertales aprendieron a usar a los dinosaurios y a la megafauna, que dominan los elementos. Un joven neandertal encuentra a su primer compañero junto a un viajero caído y comienza su camino retando a los líderes de las tribus.
+**Pitch:** En una prehistoria alternativa, los neandertales aprendieron a usar a los dinosaurios y a la megafauna, que dominan los elementos. Un joven neandertal encuentra a su primer compañero junto a un viajero caído, reta a los líderes de las tribus y sube hasta la cima de un volcán para impedir que el Profesor Sekita se adueñe de una de las dos bestias legendarias.
 
 ---
 
@@ -60,6 +60,19 @@ Se compone de imágenes con subtítulos. El jugador puede saltarla con `aceptar`
 
 🟡 La escena 5 se hace en Godot con capas en paralaje, un `AnimationPlayer` y humo o lava con partículas 2D, **no con un archivo de video**. Duración aproximada: 8–12 s.
 
+### 2.2 Resumen de la aventura ✅
+| Escena de la historia | Nivel | Qué pasa |
+|---|---|---|
+| Primera | **0 · Prado inicial** | El jugador encuentra un esqueleto con una bolsa, elige a Trice, T-Rey o Mozza y gana el combate tutorial. |
+| Segunda | **1 · Tribu Guanaco** | Arthur (tienda), Josefina (curación) y el líder Steller (tipo Planta). |
+| Tercera | **2 · Tierras del Jefe Rosendo** | La contraparte (Genaro o Rasputia) le regala un dino. Cinco guardias tapan el paso. El jugador vence a un subordinado y luego al Jefe Rosendo (tipo Agua). |
+| Cuarta | **3 · Ladera del volcán** | Kelvin "La Pared" Zuleta quema los árboles con su Dracobeast. La contraparte regala otro dino. Lucía o Alfi (a cara o cruz) y después Kelvin. |
+| Quinta | **4 · Cueva del volcán** | Cueva con lava. Albeiro espera en la salida hacia la cima. |
+| Sexta | **5 · Cima del volcán** | El Profesor Sekita y las dos bestias legendarias (SaberBeast y Mamuthus). Combate final. |
+| Séptima | **Final** | Final bueno (atardecer en el prado) o final malo (el mundo cae). Vuelta al título. |
+
+**Secreto de la historia ✅:** el esqueleto del Nivel 0 era el **mejor amigo de Sekita**, y fue Sekita quien dejó olvidados a los tres iniciales en su bolsa (lo revela él mismo cuando el jugador le gana el combate final).
+
 ---
 
 ## 3. Flujo del juego
@@ -71,9 +84,18 @@ Pantalla de título ─┬─ Nueva partida → Cinemática → Elegir personaje
 Nivel 0 (Prado) → evento de la bolsa → elegir dino inicial → combate tutorial
                → subtítulo "hacia arriba…" → salida norte
 Nivel 1 (Tribu Guanaco) → tienda (Arthur), curación (Josefina), líder (Steller)
-               → al ganar, Steller se aparta → salida norte → "Próximamente" (Nivel 2) 🔴
+               → al ganar, Steller se aparta → salida norte
+Nivel 2 (Tierras de Rosendo) → regalo de la contraparte (2.º dino) → subordinado → Jefe Rosendo
+               → al ganar, el jefe y los guardias se van → salida norte
+Nivel 3 (Ladera del volcán) → regalo de la contraparte (3.er dino) → Lucía o Alfi → Kelvin
+               → al ganar, se apagan las llamas → camino al interior del volcán (norte)
+Nivel 4 (Cueva del volcán) → Albeiro en la salida → salida norte
+Nivel 5 (Cima) → Sekita → elegir bestia (4.º dino) → combate final
+               ├─ gana  → Final bueno (atardecer en el prado) → título
+               └─ pierde → Final malo (el mundo cae)          → título
 ```
 
+- ✅ **Todas las salidas que hacen avanzar la historia están en la parte de arriba de la pantalla (norte).** 🟡 Cada nivel tiene también una salida al sur que vuelve al nivel anterior, salvo la Cima (Nivel 5).
 - 🟡 **Elegir personaje:** se muestran los dos sprites, Hombre y Mujer. **[PENDIENTE]** ¿El jugador escribe su nombre? Propuesta: sí, máximo 8 caracteres, con un nombre por defecto.
 - 🟡 **Cambio de escena:** al pisar una casilla de salida hay un fundido a negro (0.3 s) y se carga el siguiente nivel.
 
@@ -93,8 +115,19 @@ Nivel 1 (Tribu Guanaco) → tienda (Arthur), curación (Josefina), líder (Stell
 | Nombre | Oficio | Ubicación | Aspecto |
 |---|---|---|---|
 | **Arthur** | Alquimista (tienda) | Nivel 1 | Neandertal anciano, calvo, con barba blanca y larga. Lleva un bastón con un pequeño cráneo de tricerátops en la punta y ropa de pieles. |
-| **Josefina** | Curandera | Nivel 1 | Mujer de mediana edad, rubia y de piel clara. Usa un vestido blanco con manchas marrones, como el patrón de una jirafa. |
+| **Josefina** | Curandera | Niveles 1, 2 y 3, siempre junto a su tienda | Mujer de mediana edad, rubia y de piel clara. Usa un vestido blanco con manchas marrones, como el patrón de una jirafa. |
 | **Steller** | Líder de la tribu Guanaco (tipo Planta) | Nivel 1, parte superior del mapa | Neandertal adulto. Usa como casco el cráneo de un dinosaurio carnívoro y viste pieles de animal. |
+| **Genaro / Rasputia** | La contraparte del jugador | Niveles 2 y 3 | Si el jugador eligió al Hombre, aparece **Rasputia** (mujer); si eligió a la Mujer, aparece **Genaro** (hombre). 🟡 Usa el sprite del personaje que el jugador no eligió. |
+| **Subordinados** (5) | Guardias del Jefe Rosendo | Nivel 2, tapando la salida norte | Neandertales adultos con un **caparazón de tortuga como casco** y un **collar de dientes de dino**. Ropa de pieles con manchas. |
+| **Albeiro** | Viajero que conoce la leyenda de las bestias | Nivel 2 (derecha) y Nivel 4 (salida hacia la cima) | Parecido al Hombre que puede elegir el jugador, con una **cresta de plumas** en la cabeza y ropa de piel de leopardo de un hombro. |
+| **Jefe Rosendo** | Líder del Nivel 2 (tipo Agua) | Nivel 2, arriba, delante de sus guardias | Neandertal adulto, algo gordo, calvo y con barba. Lleva como casco el **cráneo de un tricerátops**, **hombreras de hueso de dino** y ropa de tonos oscuros. |
+| **Kelvin "La Pared" Zuleta** | Pirómano de la tribu de los Garrapatos, líder del Nivel 3 | Nivel 3, frente a los árboles en llamas | Hombre de unos 40 años, con ropa gastada, pelo muy desordenado y barba. Lleva el **cráneo de un velociraptor** sobre la cabeza, como una gorra. |
+| **Lucía "La Tatacoa" Márquez** | Amiga de Kelvin (tribu de los Garrapatos) | Nivel 3, junto a Kelvin | Mujer de unos 25 años con vestido corto de piel **gastado y con marcas de quemaduras**. Pelo medio arreglado, rubio opaco, casi castaño. |
+| **Alfi "El Rojo" González** | Amigo de Kelvin (tribu de los Garrapatos) | Nivel 3, junto a Kelvin | Parecido a Kelvin pero más joven (unos 30 años), con poca barba y el pelo corto. Más musculoso, con un chaleco rojizo y **mejillas rojas** como alguien apenado. |
+| **El Profesor Sekita** | Investigador de dinos, el villano | Nivel 5, delante de las bestias | Neandertal de unos 30 años, **bajito, con lentes**, pelo negro bien peinado y una **bata rústica** sobre ropa parecida a la del Hombre. |
+
+> ✅ **Arte de referencia:** el autor dibujó con Gemini a los NPC nuevos en una sola imagen (Subordinado, Albeiro, Jefe Rosendo, Kelvin, Lucía, Alfi y el Profesor Sekita). Lucía es la mujer de la fila de abajo, que no tiene etiqueta. Se usa como guía igual que las imágenes anteriores (sección 15.1, Hito 7).
+> ✅ El Jefe Rosendo llama al jugador **"Stunky"** (apodo burlón, texto de la historia).
 
 ---
 
@@ -118,7 +151,7 @@ Nivel 1 (Tribu Guanaco) → tienda (Arthur), curación (Josefina), líder (Stell
 | Cuadrícula | Casillas de **16×16 px** 🟡 |
 | Personajes en el mapa | Sprites de 16×32 px, 4 direcciones y 3 cuadros por dirección 🟡 |
 | Dinos en combate | Sprites de 64×64 px: **frente** (rival) y **espalda** (jugador) 🟡 |
-| Cámara | `Camera2D` que sigue al jugador, con límites ajustados al mapa |
+| Cámara | **Pantalla fija**: cada mapa mide 15×10 casillas (una pantalla) y la cámara no se mueve (decisión del Hito 7) |
 | Paleta | **Ocre y tierra**, para dar sensación de época antigua ✅ |
 
 **Paleta base 🟡** (los dinos pueden salirse de ella con sus colores propios para destacar):
@@ -143,13 +176,21 @@ Nivel 1 (Tribu Guanaco) → tienda (Arthur), curación (Josefina), líder (Stell
 │ (tu dino, espalda)  [Tu dino   Nv5]  │
 │                     [PS ████░ 34/62] │
 ├──────────────────────────────────────┤
-│ ¿Qué hará T-REY?    │ ▶LUCHAR        │
-│                     │  MOCHILA  HUIR │
+│ ¿Qué hará T-REY?    │ ▶LUCHAR DINOS  │
+│                     │  MOCHILA       │
 └──────────────────────────────────────┘
 ```
+- ✅ Las acciones son **LUCHAR**, **DINOS** y **MOCHILA**. **Ya no existe HUIR** (por indicación del autor).
 - La barra de PS cambia de color: verde > 50 %, amarillo > 20 %, rojo ≤ 20 %.
 - El texto aparece letra por letra. Con `aceptar` se avanza.
 - En el submenú **LUCHAR** se ven los 4 movimientos con su **PA actual / PA máx.** y su tipo.
+- 🟡 **Puntos del equipo:** junto a cada nombre se ven unos puntos (●) con los dinos de cada lado: llenos los que pueden luchar y vacíos los debilitados. Así se sabe cuántos dinos le quedan al rival.
+
+### 6.2 Pantalla del equipo (DINOS) 🟡
+Como la pantalla de equipo de Rojo Fuego, porque 5 cartas no caben en 240×160: una lista de hasta 5 filas con el nombre de cada dino, su tipo, su nivel, su barra de PS y sus PS (`34/62`). El dino que está luchando va primero y marcado. Los debilitados se ven en gris. Al elegir uno se abre un submenú:
+- **En combate:** CAMBIAR · DATOS · VOLVER.
+- **En el menú de pausa:** DATOS (la carta del dino con sus stats y ataques, como hasta ahora) · MOVER (cambia el orden; el primero de la lista sale primero al combate) · VOLVER.
+- **Al usar un objeto** (en combate o fuera): la lista sirve para elegir a qué dino curar.
 
 ---
 
@@ -171,10 +212,10 @@ Nivel 1 (Tribu Guanaco) → tienda (Arthur), curación (Josefina), líder (Stell
 
    Durante el combate, los cuadros de texto explican:
    - Los tipos y sus fortalezas y debilidades (tabla de la sección 9).
-   - Las 3 acciones: **Luchar** (ver los 4 ataques), **Mochila** (pociones; empiezas con 5) y **Huir**.
+   - Las 3 acciones ✅: **Luchar** (aparecen los 4 ataques del dino), **Dinos** (aparece el equipo del jugador; cambiar de dino gasta el turno) y **Mochila** (pociones; empiezas con 5).
 5. **Final:** subtítulo: *"Hacia arriba encontrarás un mundo lleno de aventuras y nuevas peleas."* Se abre la salida del norte.
 
-- 🟡 En este combate **Huir está bloqueado** ("¡Ahora no puedes huir!"), para que el tutorial no se salte.
+- ✅ Ya no existe **Huir** en ningún combate (sección 10.1).
 - 🟡 Si el jugador pierde el tutorial, su dino se cura y el combate se repite.
 - 🟡 El rival del tutorial usa una IA "suave" (sección 10.7).
 
@@ -187,7 +228,7 @@ Nivel 1 (Tribu Guanaco) → tienda (Arthur), curación (Josefina), líder (Stell
 | **Arthur** (Alquimista) | Centro-izquierda 🟡 | Saluda y ofrece: **Comprar** → Poción (cura 20 PS) por **50 monedas** / **Salir** |
 | **Josefina** (Curandera) | Centro-derecha 🟡 | Saluda y ofrece: **Curar** (restaura PS, PA y estados de todo el equipo) / **Salir**. 🟡 Es gratis. |
 | **Steller** (Líder) | **Parte superior**, tapando la salida norte | Inicia el combate de líder |
-| Salida norte | Detrás de Steller | Lleva al Nivel 2 🔴 (por ahora, cartel de "Próximamente") |
+| Salida norte | Detrás de Steller | Lleva al **Nivel 2** |
 
 **Diálogo de Steller antes del combate ✅**
 > Soy Steller, líder de la tribu Guanaco. Me especializo en el tipo Planta.
@@ -206,6 +247,124 @@ Nivel 1 (Tribu Guanaco) → tienda (Arthur), curación (Josefina), líder (Stell
 - 🟡 Si el jugador habla con Steller después de vencerlo, dice: "Suerte en tu viaje, guerrero."
 
 **Si el jugador pierde:** se aplica la regla de derrota (sección 11.3) y puede curarse con Josefina y volver a intentarlo.
+
+> Los textos de los niveles 2 a 5 y de los finales se copian **tal cual** de la historia (con su ortografía), un cuadro de texto por línea. Aquí se resumen; ante cualquier diferencia manda el `.docx`.
+
+### 7.3 Regalos de la contraparte (Niveles 2 y 3) ✅
+La contraparte (Genaro o Rasputia, sección 4.2) le regala al jugador un dino con una pantalla **igual a la elección del inicial**: 3 cartas, **una de cada tipo** (Fuego, Agua y Planta; **nunca Tierra**), cada una sorteada al azar.
+
+| Regalo | Especies que **no** pueden salir |
+|---|---|
+| **Nivel 2** | La especie inicial del jugador, **Brontopress**, **Spirokraken** y **Dracobeast** |
+| **Nivel 3** | La especie inicial del jugador. Ahora sí pueden salir Brontopress, Spirokraken y Dracobeast. 🟡 Tampoco sale la especie regalada en el Nivel 2 (para no repetir dinos en el equipo). |
+
+- 🟡 Se confirma con "¿Eliges a X?" (SÍ/NO), como con el inicial, y no se puede rechazar el regalo. El dino llega a **nivel 5 con los PS llenos** y se pone al final del equipo ("¡X se une a tu equipo!").
+- 🟡 Las 3 cartas se sortean al abrir la pantalla.
+
+### 7.4 Nivel 2 — Tierras del Jefe Rosendo ✅
+**Bioma:** prado **más árido** que el anterior. Arriba hay un **reborde de árboles** con un hueco para **5 personajes**, y en ese hueco están los **5 subordinados** tapando la salida norte.
+
+| Elemento | Posición | Comportamiento |
+|---|---|---|
+| Entrada | Sur | Viene del Nivel 1 |
+| **Contraparte** | Entrada | Aparece **en cuanto el jugador entra** (solo la primera vez), le habla y le regala un dino (7.3). Después se va caminando hasta salir de la pantalla (🟡 por un costado). |
+| **Josefina** | Al lado de su tienda 🟡 (izquierda) | Cura al equipo, como en el Nivel 1 |
+| **Albeiro** | Derecha | Habla de las dos bestias |
+| **Jefe Rosendo** | Arriba, delante de sus 5 hombres | Líder del nivel |
+| **5 subordinados** | El hueco del reborde de árboles (salida norte) | Si les hablas: "Si quieres pasar habla con el Jefe" / "Aunque no es de muchas palabras" / "Jajajajaja" |
+| Salida norte | Detrás de los subordinados | Lleva al **Nivel 3** cuando se van |
+
+**Contraparte:** "Oye!" / "Escuche que venciste a Steller, que orgullo!!!" / "Por esta hazaña te recompensare con lo siguiente:" → **regalo** → "Bien, cuídalo este es un dino valioso." / "Pues bueno, me piro vampiro!!" → se va.
+
+**Albeiro:** "Sabias que existen dos bestias mas poderosas que el resto, pero no son dinosaurios" / "Que loco no?"
+
+**Secuencia del jefe:**
+1. Al hablar con Rosendo: "Hola Stunky, a donde tan feo hoy?" / "Que? Quieres pasar? Jajajajaja" / "Para ello tendrás que vencerme, crees poder hacerlo?" / "Meh, ni para que me desgasto, guardias el que quiera venga y patee fuera del mapa a este perdedor."
+2. Uno de los subordinados (🟡 el del centro) camina hasta el jugador: "Jajajaja con que quieres retar al jefe?" / "Bueno primero prueba a luchar conmigo." → **combate**.
+   - Equipo: **1 dino** al azar de Fuego, Agua o Planta ("puede sacar un T-rey, un mozza, un ictiotitan, etc."). 🟡 Se sortea en cada combate.
+   - Si pierdes: "Espabila tonto, así no podrás con ninguno de nosotros jajajaja". Si ganas: "Pero que?" / "Oh no! El jefe me castigara por esto." 🟡 Después vuelve a su sitio.
+3. ✅ Al ganarle, el jugador elige entre **retar al jefe de una vez** o **tomar una pausa para curar a sus dinos**. 🟡 Pregunta "¿Quieres retar ahora al Jefe Rosendo?" (SÍ/NO). Con NO puede moverse libremente; al volver a hablar con Rosendo **solo lucha contra el jefe** (el subordinado ya vencido no repite).
+4. Rosendo: "A ver, a ver, a ver, ¿enserio derrotaste a mi subordinado?" / "Pareces ser mejor de lo que pensaba…" / "Pues prepárate porque esto hasta ahora empieza" → **combate**.
+   - Equipo: **2 dinos de tipo Agua** al azar, sin repetir (🟡 se sortean al empezar la partida y se guardan, como los de Steller).
+   - Al debilitar a su primer dino, el jefe aparece en la pantalla de combate: "Con que ya venciste a uno eh?" / "A ver si esto es de tu talla" → sale el segundo.
+   - Si pierdes: "Jajajaja aun te falta" / "Ve a entrenar y no me molestes". Si ganas: "Imposible" / "Yo nunca pierdoooo!!!!"
+5. Al ganar, **el jefe y sus subordinados se van de la pantalla** (🟡 caminando por la salida norte) y el camino al norte queda libre. Esto queda guardado.
+
+### 7.5 Nivel 3 — Ladera del volcán ✅
+**Bioma:** la ladera de la base de un volcán, donde nace la montaña, con un paisaje **todavía más árido**. Hay varios árboles en la ladera y están **ardiendo** por culpa de Kelvin y su Dracobeast. 🟡 Los árboles en llamas tapan el camino del norte, que lleva al interior del volcán. Kelvin es de la **tribu de los Garrapatos**, donde todos se apoyan sin dudar, así que Lucía y Alfi lo acompañan. Los observan Josefina y la contraparte.
+
+| Elemento | Posición 🟡 | Comportamiento |
+|---|---|---|
+| Entrada | Sur | Viene del Nivel 2 |
+| **Josefina** | Junto a su tienda | Cura al equipo |
+| **Contraparte** | En el camino, cerca de la entrada (🟡 no deja pasar hasta hablarle) | Segundo regalo (7.3) |
+| **Lucía y Alfi** | En el camino, delante de Kelvin | Lo defienden |
+| **Kelvin** y su **Dracobeast** | Arriba, frente a los árboles en llamas | Líder del nivel. 🟡 Su Dracobeast se ve en el mapa echando fuego. |
+| Camino al volcán | Norte, detrás de las llamas | Lleva al **Nivel 4** cuando se apagan |
+
+**Contraparte:** "Que bendito loco, me da un poco de lastima…" / "Ey! ¿A que hora llegaste?" / "¡¡¿Le ganaste al jefe Rosendo?!! WOW!!!" / "Eso merece un premio, sabes que escoge:" → **regalo** → "Bien, ahora si puedes seguir tranquilo" / "Oye si puedes calma a ese loco" / "Ahora ya sabes si hablas con josefina ella te curara los dinos." 🟡 Después se queda junto a Josefina; si le hablas de nuevo dice "Oye si puedes calma a ese loco".
+
+**Lucía y Alfi** (al acercarse a Kelvin, 🟡 al pisar la casilla que está delante de ellos): "¡DETENTE!" / "¿No estarás pensando en interrumpir a nuestro amigo?" / "Parece que si, jmmm….." / "Bien decidamos esto como adultos responsables" / Alfi: "Arrojemos esta piedra si cae cara voy yo si cae cruz vas tu".
+- ✅ **Cara o cruz al 50 %**. 🟡 Se ve la piedra girando en el aire y el resultado ("¡Cara!" / "¡Cruz!"). 🟡 Las primeras 4 líneas se reparten entre los dos, porque la historia dice que gritan juntos.
+- **Cara → Alfi:** "Jejejeje nos toca luchar? Pues bueno" → combate con **2 dinos: uno de Planta y uno de Fuego** al azar, **sin Dracobeast**. Si pierdes: "¿Y así quieres enfrentar a ese loco?" / "Pierdete jajajaja". Si ganas: "Que? Ganaste?" / "Bueno es hora de que te midas de verdad."
+- **Cruz → Lucía:** "Uy jajajaja" / "Parece que tu y yo vamos a bailar" / "¡¡¡¡Bien empecemos!!!!" → combate con **2 dinos: uno de Agua y uno de Planta** al azar, **sin Spirokraken ni Brontopress**. Si pierdes: "Jajajaja ay no bailas super mal" / "Mejor ve y practica un rato". Si ganas: "Wow me sorpendiste" / "Que buenos movimientos, mejor pruébate con alguien de tu calaña."
+- ✅ Basta con vencer a **uno** de los dos. 🟡 Después, ambos se apartan del camino. Si el jugador pierde, al volver la escena se repite con una **tirada nueva**.
+
+**Kelvin:** "¡¡¡¡Jajajajaja esooo ARDEEEEEE!!!!" / "¡¡¡Esto es tan lindo, sigue DracoBeast!!!" / "Jajajajaja…." / "Eh…" / "Que…" / "¿Que pare? ¿Acaso estas imbécil?" / "¿No ves como esto nos divierte?" / "Pues tendré que divertirme contigo entonces…" → **combate**.
+- Equipo, **en este orden** ✅: 1) un dino de **Planta** al azar, 2) uno de **Fuego** al azar (**no** Dracobeast), 3) **Dracobeast**. 🟡 Los dos primeros se sortean al empezar la partida y se guardan.
+- Antes de sacar al tercero, Kelvin aparece en la pantalla de combate: "¿Que pasa? Este inútil me va ganar? ¡¡¡¡No puede ser!!!!" / "¡¡¡Vamos con todo Dracooooo!!!"
+- Si pierdes: "Jajajaja déjame en paz inútil" / "Tengo que divertirme un buen rato" / "JAJAJAJAJAJAJA". Si ganas: "¿Pero qué? Que raro esto nunca pasa" / "Pues parece que esto es perder…" / "¿Y qué hago ahora?" / "Me voy, aun quedan platos por quemar"
+- ✅ Al ganar, Kelvin se va, **se apagan las llamas** y se abre el camino al interior del volcán. 🟡 Lucía y Alfi se van con él. Quedan los árboles quemados. Esto queda guardado.
+
+### 7.6 Nivel 4 — Cueva del volcán ✅
+**Bioma:** el interior del volcán, tipo **cueva**, con **lava en algunos de los bordes** (no en todos), para que se vea vistoso y con personalidad. La imagen de referencia del autor (en la carpeta de imágenes) sirve solo de guía de composición: el mapa se dibuja con arte propio.
+
+- 🟡 Camino serpenteante de sur a norte, para que se sienta que se atraviesa la cueva. No hay combates.
+- **Albeiro** está parado en la **entrada de la cima** (salida norte). Cuando el jugador llega frente a él, dice: "Bien ya estamos aquí, más adelante estarán las leyendas que rigen este mundo" / "¡¡¡¡Vamos, hazte con uno de ellos!!!!". 🟡 Después se aparta.
+- 🟡 Como la Cima no tiene vuelta atrás, al pisar la salida norte se pregunta: "Más adelante no habrá vuelta atrás. ¿Quieres seguir?" (SÍ/NO). Con NO, el jugador puede volver a curar a sus dinos con Josefina (Nivel 3).
+
+### 7.7 Nivel 5 — Cima del volcán ✅
+**Bioma:** la cima, con la **boca del volcán** delante (arriba). Allí, **sobre dos rocas**, están **SaberBeast** y **Mamuthus**, y delante de ellos, mirándolos, el **Profesor Sekita**: un gran investigador de dinos que, corrompido por la codicia y el poder, quiere adueñarse de una de las bestias para dominar la tierra.
+
+1. Al llegar, Sekita empieza a hablar solo: "Vaya, vaya, vaya…" / "Que lejos llegaste y sin sen científico, como yo…" / "Parece que los dinos nos dan muchas salidas" / "¿No lo crees?" / "…" / "Sabes estos de aquí no son dinos…" / "Se les llama mamíferos, son dos bestias legendarias, destinadas a reinar después de los dinos" / "¿Curioso no?" / "…" / "Te propongo algo, elige a uno y yo elegiré al otro" / "Si me ganas en un combate yo dejare libre al mamífero que escoja, pero…" / "¡Si yo gano, tomare tu mamífero y gobernare toda la era Cenozoica!"
+2. El jugador camina solo hasta quedar frente a la boca del volcán, sin entrar en ella.
+3. Sale la **pantalla de elegir dino**, como la del inicio, con las **dos bestias de tierra**. La elegida se une al equipo; **Sekita se lleva la otra**.
+4. **Combate final.** Equipo de Sekita, **en este orden** ✅:
+   1. Uno de los **iniciales** (Trice, T-Rey o Mozza), cualquiera.
+   2. Un dino que **no sea inicial** y que sea **de otro tipo** que el primero.
+   3. Otro dino al azar, de cualquier tipo.
+   4. **La bestia de tierra que no eligió el jugador.**
+   - 🟡 Los tres primeros no son de tipo Tierra ni repiten especie, y se sortean al empezar la partida.
+5. **Si ganas:** "Wow!! Haz avanzado bastante…" / "Quien diría que dejar olvidados esos dinos en el cadáver de mi mejor amigo resultaría así…" / "Pues bien, me has derrotado" / "Cumpliré con mi promesa y dejare este mundo en paz…" / "Adiós al trabajo de toda una vida." → **Final bueno**.
+6. **Si pierdes:** "Jajajajajaja enserio perdiste?" / "¿Sabes lo que hiciste? Condenaste a este mundo jajajajaja" / "Y no, no hay segundas oportunidades esto acaba aquí y ahora…" → **Final malo**. ✅ Aquí **no** se aplica la regla de derrota normal.
+
+### 7.8 Los finales ✅
+**Final bueno:** Sekita libera a su bestia y el jugador libera a la suya (sale del equipo). Las dos vuelven a sus rocas en la boca del volcán. El personaje vuelve al **escenario del Nivel 0**, donde estaba el esqueleto, y **se sienta junto a él**. Pantalla final en **pixel art**: un **atardecer** en esa escena, con **los dinos del equipo a su lado** mirando el atardecer, y el mensaje en grande:
+> GRACIAS POR JUGAR ESTA AVENTURA
+> Ahora ve y vive la tuya
+
+**Final malo:** Sekita le **roba la bestia** al jugador y todo cae en oscuridad. El personaje aparece en una **versión destrozada del primer escenario**, recostado sobre el pasto al lado del esqueleto. Todo se oscurece y, con la pantalla ya negra, sale en pixel art:
+> El MUNDO CAYO
+> Sekita se adueño de todo y lo destrozo…
+> Suerte en el próximo intento.
+
+✅ En los dos finales el juego termina y **vuelve a la pantalla de título**. 🟡 La partida guardada no se toca: "Continuar" carga la última vez que el jugador guardó (🔴 el autor confirma, sección 15).
+
+### 7.9 Equipos de los rivales (resumen)
+Todos los dinos rivales están a **nivel 5** y usan las estadísticas de la partida (sección 8.1).
+
+| Rival | Nivel | Dinos | Regla |
+|---|---|---|---|
+| Rival del tutorial | 0 | 1 | El inicial débil contra el del jugador ✅ |
+| Steller | 1 | 2 | Planta al azar, sin repetir ✅ |
+| Subordinado | 2 | 1 | Fuego, Agua o Planta al azar ✅ |
+| Jefe Rosendo | 2 | 2 | Agua al azar, sin repetir ✅ |
+| Alfi | 3 | 2 | 1 Planta + 1 Fuego, sin Dracobeast ✅ |
+| Lucía | 3 | 2 | 1 Agua + 1 Planta, sin Spirokraken ni Brontopress ✅ |
+| Kelvin | 3 | 3 | Planta → Fuego (no Dracobeast) → Dracobeast ✅ |
+| Profesor Sekita | 5 | 4 | Inicial → no inicial de otro tipo → al azar → la otra bestia ✅ |
+
+🟡 El rival saca a sus dinos en el orden de la tabla (al azar en el caso de Steller, Rosendo, Alfi y Lucía).
 
 ---
 
@@ -291,6 +450,20 @@ Cada dino tiene 6 estadísticas: **PS** (vida), **Ataque (Atq)**, **Defensa (Def
 
 > 🟡 Los diseños deben ser **originales**. Las series de referencia (como la que se menciona para los colores de Parasiphon) se usan solo como inspiración de paleta.
 
+### 8.5 El equipo del jugador ✅
+- El equipo puede tener **hasta 5 dinos**.
+- No hay captura: los dinos solo se consiguen con la historia.
+
+| # | Dino | Cómo se consigue |
+|---|---|---|
+| 1 | Inicial (Trice, T-Rey o Mozza) | La bolsa del esqueleto (Nivel 0) |
+| 2 | Regalo de la contraparte | Nivel 2 (sección 7.3) |
+| 3 | Regalo de la contraparte | Nivel 3 (sección 7.3) |
+| 4 | SaberBeast o Mamuthus | La cima del volcán (Nivel 5). Se libera (final bueno) o la roba Sekita (final malo) |
+
+🟡 Con la historia actual el equipo llega a 4 dinos; el límite de 5 queda en el código (`Balance.MAX_EQUIPO = 5`) para contenido futuro. Si el equipo estuviera lleno, el regalo no se podría recibir (no pasa en la historia actual).
+🟡 El primer dino del equipo es el que sale primero al combate. El orden se cambia en DINOS del menú de pausa (sección 6.2).
+
 ---
 
 ## 9. Tipos ✅
@@ -326,17 +499,26 @@ Mensajes en combate 🟡: con ×1.5 o ×1.25 sale "¡Es muy eficaz!", y con ×0.
 | Acción | Efecto |
 |---|---|
 | **Luchar** | Se elige uno de los 4 movimientos |
-| **Mochila** | Se usa una Poción o Superpoción sobre tu dino. **Gasta el turno** 🟡 |
-| **Huir** | Termina el combate sin recompensa ni castigo. ✅ Solo se puede en los **niveles 0, 1 y 2**. 🟡 **Nunca contra líderes** ni en el tutorial. |
+| **Dinos** | Se abre la pantalla del equipo (sección 6.2). Cambiar de dino **gasta la acción del turno**, como en Rojo Fuego ✅ |
+| **Mochila** | Se usa una Poción o Superpoción sobre un dino del equipo (🟡 se elige cuál, aunque no esté luchando). **Gasta el turno** 🟡 |
 
-🟡 No existe la opción "Dinos" (cambiar de dino) porque en esta versión el jugador tiene **un solo dino** (sección 13).
+✅ **Ya no existe Huir** en ningún combate: en su lugar está **Dinos**.
+
+#### 10.1.1 Cambio de dino ✅/🟡
+- **Cambio voluntario ✅:** con DINOS → CAMBIAR se elige un dino del equipo que no esté debilitado ni luchando. Sale "¡Vuelve, X!" y "¡Adelante, Y!". Gasta el turno: el rival ataca al dino que acaba de entrar.
+- **Cambio obligado 🟡:** si el dino del jugador se debilita y le quedan otros, se abre la pantalla del equipo y el jugador **debe** elegir el siguiente (no se puede cancelar). Este cambio **no** gasta turno: ocurre al final del turno.
+- 🟡 Si se cancela la pantalla del equipo en un cambio voluntario, se vuelve al menú de acciones sin gastar el turno.
+- 🟡 Al salir del combate, el dino que vuelve pierde sus **etapas** (10.4), la **recarga** pendiente y el bloqueo de **no consecutivo**. La **quemadura** se queda con él, con los turnos que le falten, y solo avanza mientras está luchando.
+- 🟡 Un dino que tiene que **descansar** (recarga) no puede cambiarse ese turno: pierde el turno igual.
+- 🟡 Los rivales **nunca** cambian de dino por su cuenta: solo envían al siguiente cuando el suyo se debilita.
 
 ### 10.2 Orden del turno 🟡
 1. Ambos eligen su acción (la IA elige en secreto).
-2. Usar objetos y huir van primero.
+2. Los cambios de dino y el uso de objetos van primero.
 3. Después atacan en orden de **Velocidad** (con las etapas aplicadas). Si hay empate, se decide al azar.
 4. Al final del turno se aplica el daño por quemadura.
-5. Si un dino llega a 0 PS, queda **debilitado**. Si es del líder y le queda otro, lo envía ("¡Steller envía a BRONTOPRESS!").
+5. Si un dino llega a 0 PS, queda **debilitado**. Si al rival le queda otro, lo envía ("¡Steller envía a BRONTOPRESS!"). Algunos rivales hablan antes de sacar a su siguiente dino (Rosendo y Kelvin, sección 7). Si al jugador le quedan dinos, elige el siguiente (cambio obligado).
+6. El combate termina cuando **todos** los dinos de un lado están debilitados.
 
 ### 10.3 Fórmula de daño 🟡
 ```
@@ -347,6 +529,7 @@ daño  = max(1, round(daño))
 - **Precisión:** si `randf() * 100 >= precisión` el ataque falla ("¡El ataque de X falló!"). Si no se indica, la precisión es **100 %**.
 - **Regla "no morir de un golpe"** 🟡 (por la indicación del autor): si un dino **con los PS al máximo** recibiría daño letal de un solo golpe, se queda con **1 PS**. Se controla con la constante `PROTECCION_GOLPE_UNICO = true`.
 - La constante `0.4` es la perilla principal de balance. El objetivo es que un combate 1 contra 1 parejo dure entre 4 y 7 turnos.
+- **Golpe crítico ✅:** cada golpe que hace daño tiene un **7.8 %** de ser crítico (🟡 ×1.5; detalles en 15.1, Hito 8). Sale "¡Un golpe crítico!".
 
 ### 10.4 Etapas de estadística ("sube/baja 1 punto") 🟡
 "Sube 1 punto" significa **+1 etapa** (como en Rojo Fuego), no +1 al número de la estadística.
@@ -374,15 +557,15 @@ Categoría: **Daño**, **Estado** (sin daño) o **Curación**. Prob. = probabili
 
 | Movimiento | Tipo | Categoría | Potencia | PA | Precisión | Efecto |
 |---|---|---|---|---|---|---|
-| Arañazo | Normal | Daño | 10 | 15 | 100 | — |
+| Arañazo | Normal | Daño | 20 | 15 | 100 | — |
 | Meneo | Normal | Estado | — | 10 | 100 | Def del rival −1 |
-| Bola de fuego | Fuego | Daño | 20 | 15 | 100 | 15 % quemar |
+| Bola de fuego | Fuego | Daño | 35 | 15 | 100 | 15 % quemar |
 | Explosión de almas | Fuego | Daño | 80 | 5 | 80 | — |
-| Coletazo | Normal | Daño | 10 | 15 | 100 | — |
+| Coletazo | Normal | Daño | 15 | 15 | 100 | — |
 | Coletazo marino* | Normal | Daño | 60 | 7 | 85 | — |
 | Salto ágil | Normal | Estado | — | 10 | 100 | Vel del usuario +1 |
 | Mordisco pírico | Fuego | Daño | 30 | 12 | 100 | 10 % retroceso |
-| Corte volcánico | Fuego | Daño | 10 por golpe | 10 | 100 | De 3 a 6 golpes |
+| Corte volcánico | Fuego | Daño | 15 por golpe | 10 | 100 | De 3 a 6 golpes |
 | Garrazo | Normal | Daño | 30 | 10 | 80 | — |
 | Embestida de calor | Fuego | Daño | 65 | 7 | 100 | AtqE del usuario +1 |
 | Grito dragón | Normal 🟡 | Estado | — | 10 | 100 | Atq y AtqE del usuario +1; no consecutivo |
@@ -399,7 +582,7 @@ Categoría: **Daño**, **Estado** (sin daño) o **Curación**. Prob. = probabili
 | Octocontrol | Normal | Estado | — | 🟡 10 | 100 | Vel y Def del usuario +1; no consecutivo |
 | Embestida | Normal | Daño | 25 | 15 | 100 | — |
 | Fotosíntesis | Planta | Curación | 🟡 cura 40 PS | 10 | 85 | Cura al usuario (sin pasar del máximo) |
-| Golpe otoñal | Planta | Daño | 35 | 15 | 100 | — |
+| Golpe otoñal | Planta | Daño | 40 | 15 | 100 | — |
 | Hojas vibrantes | Planta | Daño | 40 | 15 | 100 | — |
 | Llamado aurora | Planta | Daño | 45 | 10 | 100 | 20 % Atq del usuario +1 |
 | Cuello hoja | Planta | Daño | 60 | 10 | 80 | Si falla, recibe 30 de potencia |
@@ -415,12 +598,14 @@ Categoría: **Daño**, **Estado** (sin daño) o **Curación**. Prob. = probabili
 
 ### 10.7 IA del rival 🟡
 - **Rival del tutorial ("suave"):** 60 % de las veces elige su movimiento más débil y 40 % uno al azar. Nunca usa objetos.
-- **Líder:** 70 % elige el movimiento con **mayor daño esperado** (potencia × efectividad × precisión) y 30 % uno al azar entre los que tienen PA. No repite un movimiento de estado si ya tiene +2 en esa estadística. Sin objetos.
+- **Líder** (Steller, Rosendo, Kelvin y Sekita): 70 % elige el movimiento con **mayor daño esperado** (potencia × efectividad × precisión) y 30 % uno al azar entre los que tienen PA. No repite un movimiento de estado si ya tiene +2 en esa estadística. Sin objetos.
+- **Entrenador** (subordinado, Alfi y Lucía): igual que el líder, pero 50 % y 50 %.
+- Ningún rival cambia de dino ni usa objetos.
 
 ### 10.8 Fin del combate
-- **Victoria:** "¡Ganaste!" y se entregan las monedas (sección 11).
-- **Derrota:** sección 11.3.
-- 🟡 Al salir del combate **se mantienen los PS y los PA**, y la **quemadura se cura** (para simplificar).
+- **Victoria:** cuando todos los dinos del rival están debilitados. "¡Ganaste!" y se entregan las monedas (sección 11).
+- **Derrota:** cuando todos los dinos del jugador están debilitados. Sección 11.3.
+- 🟡 Al salir del combate **se mantienen los PS y los PA** de todo el equipo, y la **quemadura se cura** (para simplificar). Los dinos debilitados siguen debilitados hasta que los cure Josefina.
 
 ---
 
@@ -430,9 +615,10 @@ Categoría: **Daño**, **Estado** (sin daño) o **Curación**. Prob. = probabili
 | Evento | Monedas |
 |---|---|
 | Inicio de partida | **150** |
-| Ganar un combate | **+25** |
-| Perder un combate | **−10** (🟡 nunca baja de 0) |
+| Ganar un combate | **+25** (subordinado, Alfi, Lucía, Rosendo y Kelvin; 🔴 ¿los líderes dan más?) |
+| Perder un combate | **−15** (🟡 nunca baja de 0) |
 | Vencer a Steller | **+100** (🟡 en lugar de las 25) |
+| Vencer a Sekita | 🟡 Nada: el juego termina |
 
 ### 11.2 Objetos
 | Objeto | Efecto | Cómo se consigue |
@@ -440,12 +626,13 @@ Categoría: **Daño**, **Estado** (sin daño) o **Curación**. Prob. = probabili
 | **Poción** | Cura 20 PS | Empiezas con **5**. Arthur las vende a **50 monedas** |
 | **Superpoción** | Cura 40 PS (el doble de la Poción) | Solo como premio de Steller (1 unidad) |
 
-🟡 Los objetos no se pueden usar con un dino debilitado (para eso está Josefina).
+🟡 Los objetos no se pueden usar con un dino debilitado (para eso está Josefina). Se elige a qué dino del equipo se le da (sección 6.2).
 
 ### 11.3 Derrota 🟡
-Como en Rojo Fuego: pantalla en negro, se pierden 10 monedas y el equipo se cura.
-- En el **Nivel 1**, el jugador reaparece **junto a Josefina**.
+Como en Rojo Fuego: pantalla en negro, se pierden 15 monedas y el equipo se cura.
+- En los **Niveles 1, 2 y 3**, el jugador reaparece **junto a Josefina** de ese nivel.
 - En el **Nivel 0** (tutorial), el combate se repite (sección 7.1).
+- En el **Nivel 5** (Sekita) no hay derrota normal: empieza el **final malo** (sección 7.8).
 
 ---
 
@@ -454,7 +641,7 @@ Como en Rojo Fuego: pantalla en negro, se pierden 10 monedas y el equipo se cura
 ### 12.1 Autoloads (singletons)
 | Autoload | Responsabilidad |
 |---|---|
-| `EstadoJuego` | Personaje elegido, nombre, monedas, mochila, equipo (dino inicial con PS/PA actuales), estadísticas generadas de cada especie, equipo de Steller, banderas de progreso (`bolsa_abierta`, `tutorial_hecho`, `steller_vencido`) y escena actual. Guardar y cargar en `user://save.json`. |
+| `EstadoJuego` | Personaje elegido, nombre, monedas, mochila, **equipo** (hasta 5 dinos con PS/PA actuales y en orden), estadísticas generadas de cada especie, equipos sorteados de los rivales (Steller, Rosendo, Kelvin y Sekita), banderas de progreso (`bolsa_abierta`, `tutorial_hecho`, `steller_vencido`, `regalo_nivel_2`, `subordinado_vencido`, `rosendo_vencido`, `regalo_nivel_3`, `aliado_kelvin_vencido`, `kelvin_vencido`, `albeiro_cima`…) y escena actual. Guardar y cargar en `user://save.json`. 🟡 El guardado pasa a la versión 2; las partidas de la versión 1 se siguen pudiendo cargar. |
 | `Catalogo` | Carga todos los `.tres` de `res://data/` y ofrece `obtener_especie(id)` y `obtener_movimiento(id)`. |
 | `Transicion` | Fundido a negro y cambio de escena. |
 | `Dialogo` | Caja de texto letra por letra y menús de opciones (Comprar/Salir, etc.). |
@@ -488,7 +675,7 @@ class_name DinoEspecie extends Resource
 ```
 
 ### 12.3 Combate como máquina de estados
-`INTRO → ELEGIR_ACCION → ELEGIR_MOVIMIENTO / MOCHILA → RESOLVER_TURNO → FIN_DE_TURNO → (ELEGIR_ACCION | CAMBIO_RIVAL | VICTORIA | DERROTA | HUIDA)`
+`INTRO → ELEGIR_ACCION → ELEGIR_MOVIMIENTO / ELEGIR_DINO / MOCHILA → RESOLVER_TURNO → FIN_DE_TURNO → (ELEGIR_ACCION | CAMBIO_RIVAL | CAMBIO_OBLIGADO | VICTORIA | DERROTA)`
 
 La lógica (`motor_combate.gd`, sin nodos visuales) va **separada** de la interfaz (`pantalla_combate.tscn`). El motor emite señales (`mensaje`, `ps_cambiado`, `combate_terminado`) y la interfaz las muestra en orden. Así se puede probar la lógica sin la interfaz.
 
@@ -517,9 +704,11 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 │       └── Historia_del_Juego_2D.docx
 ├── scenes/
 │   ├── entidades/   jugador.tscn, npc.tscn
-│   ├── niveles/     nivel_0_prado.tscn, nivel_1_guanaco.tscn
+│   ├── niveles/     nivel_0_prado.tscn, nivel_1_guanaco.tscn, nivel_2_rosendo.tscn, nivel_3_ladera.tscn,
+│   │                nivel_4_cueva.tscn, nivel_5_cima.tscn, final_bueno.tscn, final_malo.tscn
 │   ├── combate/     pantalla_combate.tscn
-│   ├── ui/          titulo.tscn, elegir_personaje.tscn, elegir_inicial.tscn, menu_pausa.tscn, caja_dialogo.tscn, tienda.tscn
+│   ├── ui/          titulo.tscn, elegir_personaje.tscn, elegir_inicial.tscn, menu_pausa.tscn, caja_dialogo.tscn, tienda.tscn,
+│   │                pantalla_equipo.tscn
 │   └── cinematicas/ intro.tscn
 ├── scripts/
 │   ├── autoload/    estado_juego.gd, catalogo.gd, transicion.gd, dialogo.gd
@@ -537,15 +726,15 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 ```
 
 ### 12.7 Menú de pausa (`menu`)
-**Dinos** (estadísticas y movimientos de tu dino) · **Mochila** · **Guardar** · **Salir al título**.
+**Dinos** (el equipo: ver los datos de cada dino y cambiar el orden, sección 6.2) · **Mochila** (elegir a qué dino curar) · **Guardar** · **Salir al título**.
 
 ---
 
 ## 13. Fuera de alcance en esta versión
-- Niveles 2 y 3 (los trae el autor 🔴).
-- Captura de dinos, equipo de más de un dino y cambio de dino en combate 🔴.
+- Captura de dinos: los dinos solo se consiguen con la historia (sección 8.5) 🔴.
 - Experiencia, subida de nivel y evolución 🔴.
-- Combates salvajes en hierba alta 🔴. **Nota:** sin ellos, en esta versión solo se ganan monedas con el tutorial y con Steller.
+- Combates salvajes en hierba alta 🔴. **Nota:** sin ellos, las monedas solo se ganan con los combates de la historia.
+- Huir de un combate (el autor la quitó del juego) ✅.
 - Multijugador, mundo abierto, mapas aleatorios, diálogos con ramas.
 
 ---
@@ -563,9 +752,16 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | **6 · Jugador y mapa greybox** | Movimiento por casillas, cámara y Nivel 0 con cajas grises | Camina y choca sin quedar entre dos casillas |
 | **7 · Nivel 0 completo** | Bolsa, elección del inicial, combate tutorial y salida norte | Se juega de inicio a fin con los 3 iniciales |
 | **8 · Nivel 1 completo** | Arthur (tienda), Josefina (curar), Steller (líder, recompensa, se aparta) | Se puede comprar, curar, perder y volver a intentar, ganar y ver abierta la salida |
-| **9 · Título, cinemática y elegir personaje** | Pantalla de título, intro de 5 partes y Hombre/Mujer | Una partida nueva recorre todo el flujo de la sección 3 |
-| **10 · Arte y sonido** | Reemplazar las cajas grises por arte ocre, sprites de dinos, música y efectos | Todo el juego se ve con el estilo definido |
-| **11 · Exportar** | Build para Windows | El `.exe` corre en otra carpeta sin abrir Godot |
+| **9 · Equipo y cambio de dino** | Equipo de hasta 5 dinos; acciones LUCHAR/DINOS/MOCHILA sin HUIR; pantalla del equipo (6.2) en combate, en la mochila y en el menú de pausa (con MOVER); cambio voluntario (gasta el turno) y obligado; rivales con varios dinos y textos entre dinos; puntos del equipo; textos del tutorial; guardado versión 2 | Pruebas: combates de 2 contra 2 y de 3 contra 3; cambiar gasta el turno; el combate solo se pierde con todo el equipo debilitado; el orden del equipo se guarda. Los niveles 0 y 1 siguen funcionando |
+| **10 · Título, cinemática y elegir personaje** | Pantalla de título, intro de 5 partes y Hombre/Mujer | Una partida nueva recorre todo el flujo de la sección 3 hasta el Nivel 1 |
+| **11 · Nivel 2 — Tierras del Jefe Rosendo** | Mapa, contraparte y su regalo (7.3), guardias, Josefina, Albeiro, subordinado, elección de seguir o curar, Jefe Rosendo con su texto entre dinos, salida norte. Arte de los NPC nuevos | Se juega de la entrada a la salida norte, perdiendo y ganando cada combate |
+| **12 · Nivel 3 — Ladera del volcán** | Árboles en llamas, segundo regalo, cara o cruz, Alfi o Lucía, Kelvin con 3 dinos y su texto antes de Dracobeast, llamas apagadas | Se juega con las dos caras de la piedra; al ganar a Kelvin se abre el camino |
+| **13 · Niveles 4 y 5 — Cueva y cima** | Cueva con lava y Albeiro, aviso antes de la cima, Sekita, elección de bestia y combate final | Se llega a la cima y se juega el combate final con las dos bestias |
+| **14 · Finales** | Final bueno (atardecer) y final malo (el mundo cae), vuelta al título | Los dos finales se ven completos y vuelven al título |
+| **15 · Arte y sonido** | Pulir el arte de mapas y combate, música y efectos | Todo el juego se ve con el estilo definido |
+| **16 · Exportar** | Build para Windows | El `.exe` corre en otra carpeta sin abrir Godot |
+
+🟡 La pausa para acordar el arte y el sonido con el autor se hace **antes del Hito 15**. Los NPC nuevos se dibujan en su propio hito (como en el Hito 8) siguiendo las imágenes del autor.
 
 ---
 
@@ -576,13 +772,20 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 - [ ] Confirmar las interpretaciones de la sección 10.6 (Tsunami, Fotosíntesis, Octocontrol, Guillotina, Coletazo marino).
 - [ ] ¿La curación de Josefina es gratis?
 - [ ] ¿Las 100 monedas de Steller se suman a las 25 o las reemplazan?
-- [ ] ¿Huir en el tutorial? (propuesta: bloqueado)
+- [x] ~~¿Huir en el tutorial?~~ El autor quitó Huir del juego; en su lugar está Dinos (10.1).
+- [x] ~~Equipo de varios dinos~~ Hasta 5 dinos y cambio en combate (8.5 y 10.1.1).
+- [x] ~~Niveles 2 y 3: bioma, líder y tipo~~ Definidos en la historia (sección 7).
 - [ ] Más especies de tipo Tierra (hoy hay 2).
-- [ ] Captura, equipo, experiencia y niveles.
+- [ ] Captura, experiencia y niveles.
 - [ ] ¿Hay combates salvajes? Sin ellos casi no hay forma de ganar monedas.
-- [ ] Niveles 2 y 3: bioma, líder y tipo.
 - [ ] Música y efectos de sonido (estilo).
 - [ ] Papel de la lanza del neandertal.
+- [ ] ¿El golpe crítico multiplica por 1.5? (el diseño solo da la probabilidad)
+- [ ] ¿Rosendo y Kelvin dan 100 monedas como Steller? (propuesta: 25, la regla general del diseño)
+- [ ] ¿El subordinado puede sacar Brontopress, Spirokraken o Dracobeast? (propuesta: sí, la historia dice "de los 3 tipos" sin excluir ninguno)
+- [ ] ¿Qué pasa con la partida guardada después de un final? (propuesta: no se toca; "Continuar" vuelve a la última vez que se guardó)
+- [ ] Nombre de la tribu del Jefe Rosendo (hoy el nivel se llama "Tierras del Jefe Rosendo").
+- [ ] Reparto de las primeras líneas de Lucía y Alfi (la historia dice que gritan juntos).
 
 ### 15.1 Decisiones tomadas durante la implementación
 | Hito | Decisión |
@@ -631,13 +834,13 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 7 | La historia describe el evento de la bolsa y el tutorial, pero no escribe sus textos. Se redactaron para el juego: los de la bolsa, "¡X se une a ti!", "¡X no está de acuerdo y quiere pelear!", las 6 explicaciones del tutorial (tipos, LUCHAR con PA, MOCHILA con 5 pociones, HUIR bloqueado) y el reintento "¡X se recuperó! Vuelve a intentarlo.". |
 | 7 | El subtítulo final usa las palabras de la historia, "…un mundo lleno de aventuras y **peleas nuevas**", en vez de "nuevas peleas". Se muestra centrado sobre la pantalla oscurecida y se cierra con `aceptar`. |
 | 7 | Antes de ganar el tutorial, la salida norte muestra "Antes de seguir, deberías revisar lo que hay junto al camino." y el jugador retrocede una casilla. Después de ganarlo, el esqueleto dice "Es un esqueleto humano. La bolsa ya está vacía.". Tras el tutorial, el dino **no** se cura. |
-| 8 | **Cambios de balance del autor** (en `Diseños Juego Dino.docx`, que manda sobre las tablas 10.6 y 11.1 de este GDD): Arañazo potencia **20** (era 10), Bola de fuego **35** (era 20), Coletazo **15** (era 10; Coletazo marino no cambia), Golpe otoñal **40** (era 35) y perder un combate **−15 monedas** (era −10; también en 11.3). Se cambiaron los `.tres`, `Balance.MONEDAS_DERROTA` y `generar_datos.gd`. |
+| 8 | **Cambios de balance del autor** (en `Diseños Juego Dino.docx`, que manda sobre las tablas 10.6 y 11.1 de este GDD): Arañazo potencia **20** (era 10), Bola de fuego **35** (era 20), Coletazo **15** (era 10; Coletazo marino no cambia), Corte volcánico **15** por golpe (era 10; se pasó por alto en el Hito 8 y se corrigió al revisar el GDD después del hito), Golpe otoñal **40** (era 35) y perder un combate **−15 monedas** (era −10; también en 11.3). Se cambiaron los `.tres`, `Balance.MONEDAS_DERROTA` y `generar_datos.gd`. |
 | 8 | **Golpe crítico** (nuevo en el diseño: "7.8 de probabilidad"): se interpreta como **7.8 %** por cada golpe que hace daño (en el multigolpe, cada golpe se sortea aparte). El diseño no dice cuánto multiplica: se usa **×1.5**. No aplica a curas, quemadura, retroceso ni al golpe propio de Cuello hoja. Mensaje "¡Un golpe crítico!" justo después del golpe (antes de "aguantó el golpe" y de la efectividad). La regla del golpe único también protege del crítico. Constantes `Balance.PROB_CRITICO` y `MULTIPLICADOR_CRITICO`. |
 | 8 | Con el nuevo balance, en 100 combates simulados un 1 contra 1 dura de media **5.0 turnos** (antes 5.6), dentro del objetivo de 4 a 7. |
 | 8 | **Mapa del Nivel 1** (15×10, pantalla fija): camino de sur a norte con un cruce; Arthur en (4,4) y Josefina en (10,4), cada uno **junto a su tienda de pieles** (a pedido del autor; Steller no tiene). Steller en (7,1) tapa la salida norte. Al vencerlo camina a (6,1), un hueco cerrado por un cráneo y un arbusto para que el jugador no pueda ocuparlo antes. También hay una fogata, huesos y un cartel ("TRIBU GUANACO" / "Al norte: tierras sin explorar."). La salida sur vuelve al Nivel 0. |
 | 8 | Los saludos de Arthur ("¡Hola, joven! Soy Arthur, el alquimista de la tribu Guanaco." / "¿Qué quieres?" / "¡Vuelve cuando quieras!") y de Josefina ("¡Hola! Soy Josefina, la curandera de la tribu." / "¿Quieres que cure a tus dinos?" / "Déjame ver a tus dinos…" / "¡Listo! Tus dinos están como nuevos." / "¡Cuídate mucho!") se redactaron para el juego: la historia dice que saludan, pero no escribe el saludo. Los textos de Steller se copian tal cual de la historia, incluido "Super pocion". |
 | 8 | **Tienda** como en los RPG de GBA: lista con precios, monedas, "Tienes: N", cantidad (arriba/abajo ±1 dando la vuelta, izquierda/derecha ±10, hasta lo que alcancen las monedas, máximo 99) y confirmación "Poción ×N por M monedas. ¿Te parece bien?". Sin monedas: "No tienes suficientes monedas.". |
-| 8 | Contra Steller no se puede huir ("¡No puedes huir de un combate contra un líder!"). Premios en este orden: los dos textos de victoria, la Superpoción, +100 monedas y "Suerte en tu viaje guerrero.". Al perder: pantalla en negro, −15 monedas, equipo curado y el jugador aparece junto a Josefina, que dice "Tus dinos estaban agotados. Ya los curé, ¡ten más cuidado!". |
+| 8 | Contra Steller no se puede huir ("¡No puedes huir de un combate contra un líder!"; después el autor quitó Huir de todo el juego, sección 10.1). Premios en este orden: los dos textos de victoria, la Superpoción, +100 monedas y "Suerte en tu viaje guerrero.". Al perder: pantalla en negro, −15 monedas, equipo curado y el jugador aparece junto a Josefina, que dice "Tus dinos estaban agotados. Ya los curé, ¡ten más cuidado!". |
 | 8 | Los NPC del mapa usan hojas de 3×4 cuadros como el jugador y se giran hacia él al hablarles. Se dibujaron siguiendo los retratos del autor y la sección 4.2: Arthur calvo con barba blanca y bastón con cráneo, Josefina rubia con moño y vestido blanco con manchas, Steller con casco de cráneo y pieles. |
 | 8 | Un solo generador, `tests/herramientas/generar_niveles.gd`, crea el TileSet y las escenas de los Niveles 0 y 1 (reemplaza a `generar_nivel_0.gd`). El esqueleto del Nivel 0 se redibujó siguiendo la imagen del autor (32×24). |
 | 8 | **Corrección:** si la pantalla va más rápido que la física (por ejemplo, un monitor de 144 Hz), la tecla que cerraba el último texto también llegaba al jugador y volvía a abrir la conversación. Ahora el jugador ignora `aceptar` y `menu` en el primer cuadro de física después de un texto, un menú o una transición. |
@@ -650,3 +853,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-02 | GDD v1 armado desde los documentos de diseño e historia del autor. |
 | 2026-12-02 | Decisiones de los Hitos 0 a 7 anotadas en la sección 15.1, incluidas la pantalla fija, las cartas de dinos y el arte de referencia del autor. |
 | 2026-12-02 | Hito 8: cambios de balance del autor (potencias, −15 monedas y golpe crítico) y decisiones del Nivel 1 anotados en la sección 15.1. |
+| 2026-12-02 | **GDD v2**, ampliado por pedido del autor ("amplía el GDD para que incluya todo lo nuevo"), por eso esta vez se editaron también las secciones 1 a 14: historia completa (Niveles 2 a 5 y los dos finales), NPC nuevos con su arte de referencia, equipo de hasta 5 dinos, **Dinos en lugar de Huir** con cambio de dino que gasta el turno, salidas que avanzan siempre hacia arriba, equipos de los rivales, economía (−15, crítico, tabla 10.6 al día) y nuevos micro-hitos 9 a 16. Corrección de datos: Corte volcánico 15 por golpe. |
