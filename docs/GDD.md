@@ -893,6 +893,13 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 13 | El combate final usa la IA de líder, no da ni quita monedas y no cura al equipo antes de empezar: la pregunta de la cueva permite volver con Josefina. |
 | 13 | **Final provisional** hasta el Hito 14: tras el combate sale "El final de esta historia llegará muy pronto." y se vuelve al título **sin guardar**, para poder repetir el combate con Continuar. En el Hito 14, el resultado quedará guardado (7.8). |
 | 13 | Las partidas guardadas antes de este hito sortean el equipo de Sekita al retarlo. |
+| Autor | **Los dinos ya no tienen nivel** (a pedido del autor): son "bestias de combate". Se quitó "Nvl 5" de todas las pantallas; las estadísticas no cambian. |
+| Autor | **Hoja de datos nueva:** carta a la derecha; a la izquierda, nombre, tipo, PS, los 4 ataques con sus PA y las estadísticas. `aceptar` sobre un ataque muestra PA, potencia, precisión y efectos. |
+| Autor | **Tipos mejor explicados:** después de elegir el inicial sale una tabla (tipo, fuerte ante, débil ante) que se explica tipo por tipo. Se puede volver a ver en el menú de pausa, en TIPOS. |
+| Autor | **Steller tiene 1 solo dino** de tipo Planta. Cambia las secciones 7.2 y 7.9. |
+| Autor | **Hierba Med.** (75 monedas, la vende Arthur): restaura todos los PA de un ataque de un dino. También se usa en combate y gasta el turno. El autor escribió "Hierva"; en el juego sale con la ortografía correcta. |
+| Autor | **Menos repeticiones:** los regalos de la contraparte no vuelven a ofrecer los iniciales ni las cartas ya ofrecidas, ni las del mismo regalo en la partida anterior (mientras queden otras). Al empezar una partida nueva, los equipos de Steller, Rosendo, Kelvin y Sekita cambian respecto a la partida guardada. |
+| Arte | **Niveles 4 y 5 con los colores de las dos imágenes del autor**, que son capturas del juego retocadas: se usan sus píxeles exactos y la lava se anima encima. |
 
 ---
 
@@ -911,3 +918,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Hito 12: decisiones del Nivel 3 (Ladera del volcán) anotadas en la sección 15.1. |
 | 2026-12-03 | Nombres y presentaciones en los diálogos, colores de los Niveles 2 y 3 y fondos de combate por escenario, a pedido del autor: anotados en la sección 15.1. |
 | 2026-12-03 | Hito 13: decisiones de los Niveles 4 (Cueva) y 5 (Cima) anotadas en la sección 15.1. |
+| 2026-12-03 | Cambios del autor antes del Hito 14: sin niveles, hoja de datos, tabla de tipos, Steller con 1 dino, Hierba Med., menos repeticiones y colores de los Niveles 4 y 5. Anotados en la sección 15.1. |

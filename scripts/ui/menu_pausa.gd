@@ -1,16 +1,17 @@
 class_name MenuPausa
 extends CanvasLayer
-## Menú de pausa (GDD 12.7): DINOS · MOCHILA · GUARDAR · SALIR (al título).
+## Menú de pausa (GDD 12.7): DINOS · MOCHILA · TIPOS · GUARDAR · SALIR (al título).
 ## Se abre con `menu` y se cierra con `cancelar` o `menu`.
 ## Uso:  var menu: MenuPausa = ESCENA.instantiate(); add_child(menu); await menu.abrir()
 
 const ESCENA_TITULO: String = "res://scenes/ui/titulo.tscn"
 
-enum Opcion { DINOS, MOCHILA, GUARDAR, SALIR, CERRAR }
-const OPCIONES: PackedStringArray = ["DINOS", "MOCHILA", "GUARDAR", "SALIR", "CERRAR"]
+enum Opcion { DINOS, MOCHILA, TIPOS, GUARDAR, SALIR, CERRAR }
+const OPCIONES: PackedStringArray = ["DINOS", "MOCHILA", "TIPOS", "GUARDAR", "SALIR", "CERRAR"]
 const AYUDAS: PackedStringArray = [
 	"Mira a tu equipo y cambia su orden.",
 	"Revisa tus objetos y úsalos.",
+	"Qué tipo vence a cuál.",
 	"Guarda tu avance.",
 	"Vuelve a la pantalla de inicio.",
 	"Cierra este menú y sigue jugando.",
@@ -19,6 +20,7 @@ const SI_NO: PackedStringArray = ["SÍ", "NO"]
 const OPCIONES_DINO: PackedStringArray = ["DATOS", "MOVER", "VOLVER"]
 const TEXTO_EQUIPO: String = "Elige un dino. El primero sale primero al combate."
 const TEXTO_MOVER: String = "¿Con qué dino cambias de lugar a %s?"
+const TEXTO_TIPOS: String = "Ataca con el tipo que es fuerte contra el de tu rival."
 const TEXTO_UN_SOLO_DINO: String = "Solo tienes un dino."
 const TEXTO_ELEGIR_OBJETIVO: String = "¿En qué dino usarás %s?"
 ## Cuadros en que se ignora `menu` tras abrir (la misma pulsación lo abrió).
@@ -62,6 +64,8 @@ func abrir() -> void:
 				await _ver_dinos()
 			Opcion.MOCHILA:
 				await _ver_mochila()
+			Opcion.TIPOS:
+				await _ver_tipos()
 			Opcion.GUARDAR:
 				await _guardar()
 			Opcion.SALIR:
@@ -163,8 +167,14 @@ func _usar_objeto(id: StringName) -> void:
 		var dino: DinoInstancia = EstadoJuego.equipo[indice]
 		if dino.esta_debilitado():
 			await pantalla_equipo.avisar("%s está debilitado. Llévalo con una curandera." % dino.nombre_mayusculas())
-		elif dino.ps_actual >= dino.ps_max():
+		elif not Objetos.sirve(id, dino):
 			await pantalla_equipo.avisar("No tendría ningún efecto.")
+		elif Objetos.restaura_pa(id):
+			var ataque: int = await pantalla_equipo.elegir_ataque(indice)
+			if ataque >= 0 and EstadoJuego.quitar_objeto(id):
+				dino.restaurar_pa(ataque)
+				await pantalla_equipo.avisar("¡%s recuperó los PA de %s!" % [dino.nombre_mayusculas(), dino.movimientos()[ataque].nombre])
+				break
 		elif EstadoJuego.quitar_objeto(id):
 			var curado: int = dino.curar_ps(Objetos.cura(id))
 			pantalla_equipo.configurar(EstadoJuego.equipo)
@@ -173,6 +183,15 @@ func _usar_objeto(id: StringName) -> void:
 			break
 	pantalla_equipo.queue_free()
 	pantalla_equipo = null
+
+
+func _ver_tipos() -> void:
+	_panel.visible = false
+	var tabla: PanelTipos = PanelTipos.new()
+	add_child(tabla)
+	await Dialogo.decir(TEXTO_TIPOS)
+	tabla.queue_free()
+	_panel.visible = true
 
 
 # ------------------------------------------------------------------ GUARDAR / SALIR

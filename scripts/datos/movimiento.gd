@@ -49,6 +49,43 @@ const OBJETIVO_USUARIO: String = "usuario"
 @export var efectos: Array[Dictionary] = []
 
 
+## Nombre de cada estadística en las descripciones.
+const NOMBRES_STAT: Dictionary[String, String] = {
+	"atq": "el Ataque", "def": "la Defensa", "atqe": "el Ataque especial", "defe": "la Defensa especial", "vel": "la Velocidad",
+}
+
+
+## Lo que hace el ataque, en palabras ("Daña al rival. Puede quemarlo (15 %).").
+func describir() -> String:
+	var frases: PackedStringArray = []
+	if es_de_dano():
+		frases.append("Daña al rival.")
+	for e: Dictionary in efectos:
+		match e.get("efecto", ""):
+			EFECTO_QUEMAR:
+				frases.append("Puede quemarlo (%d %%)." % int(e["prob"]))
+			EFECTO_ETAPA:
+				var cambio: int = int(e["cambio"])
+				var frase: String = "%s %d punto%s %s%s" % ["Sube" if cambio > 0 else "Baja", absi(cambio), "" if absi(cambio) == 1 else "s",
+						NOMBRES_STAT.get(e["stat"], ""), " del rival" if e["objetivo"] == OBJETIVO_RIVAL else " de tu dino"]
+				frases.append(frase + (" (%d %%)." % int(e["prob"]) if int(e.get("prob", 100)) < 100 else "."))
+			EFECTO_RETROCESO:
+				frases.append("Puede hacerlo retroceder y perder su turno (%d %%)." % int(e["prob"]))
+			EFECTO_ROBO_VIDA:
+				frases.append("Tu dino recupera el %d %% del daño." % int(e["porcentaje"]))
+			EFECTO_MULTIGOLPE:
+				frases.append("Golpea de %d a %d veces." % [int(e["min"]), int(e["max"])])
+			EFECTO_RECARGA:
+				frases.append("Después, tu dino descansa un turno.")
+			EFECTO_NO_CONSECUTIVO:
+				frases.append("No se puede usar dos turnos seguidos.")
+			EFECTO_RETROCESO_AL_FALLAR:
+				frases.append("Si falla, tu dino se hace daño.")
+			EFECTO_CURAR:
+				frases.append("Tu dino recupera %d PS." % int(e["cantidad"]))
+	return " ".join(frases)
+
+
 func es_de_dano() -> bool:
 	return categoria == CATEGORIA_DANO
 

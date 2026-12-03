@@ -41,6 +41,14 @@ func ejecutar() -> void:
 	await _tocar(&"aceptar")
 	await _hasta(func() -> bool: return _hoja() != null)
 	comprobar(_hoja() != null and _hoja().esta_abierta(), "DATOS abre la hoja del dino")
+	await _hasta(func() -> bool: return _hoja().lista.activo)
+	await _tocar(&"mover_abajo")
+	await _tocar(&"aceptar")
+	await _hasta(func() -> bool: return _hoja().detalle != null)
+	comprobar(_hoja().detalle != null, "`aceptar` en un ataque muestra lo que hace")
+	await _tocar(&"cancelar")
+	await _hasta(func() -> bool: return _hoja().lista.activo)
+	comprobar(_hoja().detalle == null and _hoja().lista.indice == 1, "Al cerrar el detalle se vuelve a la lista de ataques")
 	await _tocar(&"cancelar")
 	await _hasta(func() -> bool: return _equipo().lista.activo)
 	comprobar(_hoja() == null or not _hoja().esta_abierta(), "La hoja se cierra con `cancelar`")
@@ -84,6 +92,34 @@ func ejecutar() -> void:
 	await _hasta(func() -> bool: return _equipo() == null)
 	await _tocar(&"cancelar")
 	await _cuadros(6)
+
+	# Hierba Med.: recupera los PA de un solo ataque.
+	_estado.agregar_objeto(Objetos.HIERBA)
+	trice.pa_actuales[0] = 0
+	trice.pa_actuales[1] = 1
+	await _tocar(&"aceptar")
+	await _cuadros(6)
+	await _tocar(&"mover_abajo")
+	await _tocar(&"aceptar")
+	await _hasta(func() -> bool: return _equipo() != null and _equipo().lista.activo)
+	await _tocar(&"aceptar")
+	await _hasta(func() -> bool: return _equipo().submenu != null and _equipo().submenu.activo)
+	await _tocar(&"aceptar")
+	await _hasta(func() -> bool: return _equipo().esperando_aviso())
+	comprobar(trice.pa_actuales[0] == trice.movimientos()[0].pa_max and trice.pa_actuales[1] == 1, "La Hierba Med. recupera los PA de un ataque")
+	comprobar(_estado.cantidad_objeto(Objetos.HIERBA) == 0, "La Hierba Med. se gasta")
+	await _tocar(&"aceptar")
+	await _hasta(func() -> bool: return _equipo() == null)
+	await _tocar(&"cancelar")
+	await _cuadros(6)
+
+	# TIPOS: la tabla de quién vence a quién.
+	await _tocar(&"mover_abajo")
+	await _tocar(&"aceptar")
+	await _cuadros(6)
+	comprobar(_menu.get_children().any(func(n: Node) -> bool: return n is PanelTipos), "TIPOS muestra la tabla")
+	await _hasta(func() -> bool: return _toca_hasta_cerrar())
+	await _cuadros(4)
 	await _tocar(&"cancelar")
 	await _hasta(func() -> bool: return _terminado[0])
 	comprobar(_terminado[0], "El menú de pausa se cierra")
@@ -98,6 +134,15 @@ func _abrir_menu() -> void:
 
 func _equipo() -> Node:
 	return _menu.pantalla_equipo
+
+
+func _toca_hasta_cerrar() -> bool:
+	var dialogo: Node = autoload("Dialogo")
+	if dialogo.activo:
+		_enviar(&"aceptar", Engine.get_process_frames() % 4 < 2)
+		return false
+	_enviar(&"aceptar", false)
+	return true
 
 
 func _hoja() -> Node:

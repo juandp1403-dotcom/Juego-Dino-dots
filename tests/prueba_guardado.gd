@@ -28,8 +28,7 @@ func ejecutar() -> void:
 		for stat: String in DinoEspecie.STATS:
 			stats[stat] = estado.stats_especies[id][stat]
 		comprobar(GeneradorStats.es_valido(catalogo.obtener_especie(StringName(id)), stats), "Stats válidas para %s" % id)
-	comprobar(estado.equipo_steller.size() == 2, "Steller tiene 2 dinos")
-	comprobar(estado.equipo_steller[0] != estado.equipo_steller[1], "El equipo de Steller no repite especie")
+	comprobar(estado.equipo_steller.size() == 1, "Steller tiene 1 dino")
 	for id: StringName in estado.equipo_steller:
 		comprobar(id in estado.CANDIDATOS_STELLER, "%s es un candidato de Planta" % id)
 		comprobar(catalogo.obtener_especie(id).tipo == "Planta", "%s es de tipo Planta" % id)
@@ -90,6 +89,21 @@ func ejecutar() -> void:
 	comprobar(orden == [&"veloraz", &"trice", &"t_rey", &"mozza", &"ictiorey"], "El orden del equipo se guarda (%s)" % [orden])
 	comprobar(otro.equipo[1].ps_actual == 0, "El dino debilitado sigue debilitado tras cargar")
 	otro.free()
+	estado.equipo = [dino] as Array[DinoInstancia]
+
+	# --- Una partida nueva no repite los rivales de la anterior ---
+	estado.regalos_ofrecidos = {"regalo_nivel_2": ["parasiphon"]}
+	for i: int in 30:
+		estado.guardar()
+		var previos: Dictionary = {}
+		for clave: String in estado.MAX_REPETIDOS:
+			previos[clave] = estado.get(clave).duplicate()
+		estado.nueva_partida(estado.PERSONAJE_HOMBRE, "")
+		for clave: String in previos:
+			var repetidos: int = estado.get(clave).filter(func(id: StringName) -> bool: return id in previos[clave]).size()
+			comprobar(repetidos <= estado.MAX_REPETIDOS[clave], "%s cambia en la partida nueva (%d repetidos)" % [clave, repetidos])
+		if i == 0:
+			comprobar(estado.regalos_anteriores == {"regalo_nivel_2": ["parasiphon"]}, "Se recuerdan los regalos de la partida anterior")
 	estado.equipo = [dino] as Array[DinoInstancia]
 
 	# --- Reglas de monedas ---

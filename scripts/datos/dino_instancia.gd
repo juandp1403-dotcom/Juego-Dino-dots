@@ -5,7 +5,6 @@ extends RefCounted
 ## aquí, sino en el luchador del motor de combate.
 
 var especie: DinoEspecie
-var nivel: int = Balance.NIVEL_FIJO
 var stats: Dictionary[String, int] = {}
 var ps_actual: int = 0
 var pa_actuales: Array[int] = []
@@ -58,10 +57,22 @@ func curar_ps(cantidad: int) -> int:
 	return ps_actual - antes
 
 
+func faltan_pa(indice: int = -1) -> bool:
+	if indice >= 0:
+		return pa_actuales[indice] < especie.movimientos[indice].pa_max
+	for i: int in pa_actuales.size():
+		if faltan_pa(i):
+			return true
+	return false
+
+
+func restaurar_pa(indice: int) -> void:
+	pa_actuales[indice] = especie.movimientos[indice].pa_max
+
+
 func a_diccionario() -> Dictionary:
 	return {
 		"especie": String(especie.id),
-		"nivel": nivel,
 		"stats": stats.duplicate(),
 		"ps_actual": ps_actual,
 		"pa_actuales": pa_actuales.duplicate(),
@@ -75,7 +86,6 @@ static func desde_diccionario(datos: Dictionary, p_especie: DinoEspecie) -> Dino
 		return null
 	var dino: DinoInstancia = DinoInstancia.new()
 	dino.especie = p_especie
-	dino.nivel = int(datos.get("nivel", Balance.NIVEL_FIJO))
 	var stats_leidas: Dictionary = datos.get("stats", {})
 	for stat: String in DinoEspecie.STATS:
 		if not stats_leidas.has(stat):

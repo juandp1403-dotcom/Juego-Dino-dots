@@ -296,6 +296,10 @@ func _prueba_objetos() -> void:
 	motor.elegir_accion({"tipo": "objeto", "id": Objetos.SUPERPOCION})
 	comprobar(j.ps_actual == j.ps_max(), "La curación no pasa del máximo")
 	comprobar(not motor.puede_usar_objeto(Objetos.POCION), "Con PS completos no se puede usar un objeto")
+	j.pa_actuales[0] = 0
+	comprobar(motor.puede_usar_objeto(Objetos.HIERBA), "La Hierba Med. sirve si faltan PA")
+	motor.elegir_accion({"tipo": "objeto", "id": Objetos.HIERBA, "ataque": 0})
+	comprobar(j.pa_actuales[0] == j.movimientos()[0].pa_max, "La Hierba Med. recupera los PA del ataque elegido")
 	comprobar(not MotorCombate.Resultado.has("HUIDA") and not MotorCombate.Estado.has("HUIDA"), "Ya no existe Huir (GDD 10.1)")
 
 

@@ -18,6 +18,8 @@ const GUION: Array = [
 	[520, "", "06_turno2"],
 	[530, "mover_derecha", ""], [540, "aceptar", ""],
 	[560, "", "07_equipo"],
+	[570, "cancelar", ""], [580, "mover_izquierda", ""], [590, "mover_abajo", ""], [600, "aceptar", ""],
+	[620, "", "08_mochila"],
 ]
 
 
@@ -30,6 +32,8 @@ func _initialize() -> void:
 	estado.nueva_partida("hombre", "", rng)
 	estado.dar_dino_inicial(&"t_rey")
 	estado.dino_principal().ps_actual -= 30
+	estado.agregar_objeto(&"superpocion")
+	estado.agregar_objeto(&"hierba_med")
 	var pantalla: Node = (load("res://scenes/combate/pantalla_combate.tscn") as PackedScene).instantiate()
 	root.add_child(pantalla)
 	pantalla.combatir(estado.equipo, [estado.crear_dino(&"brontopress")] as Array[DinoInstancia],

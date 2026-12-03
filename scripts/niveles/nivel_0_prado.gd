@@ -26,12 +26,21 @@ const TEXTOS_BOLSA: Array[String] = [
 const TEXTO_SE_UNE: String = "¡%s se une a ti!"
 const TEXTO_RIVAL: String = "¡%s no está de acuerdo y quiere pelear!"
 const TEXTOS_TUTORIAL: Array[String] = [
-	"Este es tu primer combate. Cada dino tiene un tipo: Fuego, Agua, Planta o Tierra.",
-	"El Fuego vence a la Planta, la Planta vence al Agua y el Agua vence al Fuego. Tierra contra Tierra también es muy eficaz.",
+	"Este es tu primer combate.",
 	"En cada turno eliges una de 3 acciones.",
 	"LUCHAR: aparecen los 4 ataques de tu dino. Cada ataque tiene PA: las veces que lo puedes usar.",
 	"DINOS: aparece tu equipo. Puedes cambiar de dino, pero cambiar gasta tu turno.",
 	"MOCHILA: ahí están tus pociones (empiezas con 5). Cada una cura 20 PS.",
+]
+## Explicación de los tipos, con la tabla encima: [tipo que se resalta, texto].
+const TEXTOS_TIPOS: Array[Array] = [
+	["", "Cada dino tiene un tipo. Esta tabla dice quién vence a quién."],
+	["Fuego", "FUEGO: fuerte contra Planta y débil contra Agua."],
+	["Agua", "AGUA: fuerte contra Fuego y débil contra Planta."],
+	["Planta", "PLANTA: fuerte contra Agua y débil contra Fuego."],
+	["Tierra", "TIERRA: fuerte y débil contra sí misma."],
+	["", "Fuerte: sus ataques hacen más daño. Débil: recibe más daño."],
+	["", "Puedes volver a ver la tabla en el menú (Esc), en TIPOS."],
 ]
 const TEXTO_REINTENTO: String = "¡%s se recuperó! Vuelve a intentarlo."
 ## Subtítulo final, con las palabras de la historia ("…aventuras y peleas nuevas").
@@ -70,10 +79,22 @@ func _revisar_esqueleto(_jugador: Node) -> void:
 		EstadoJuego.poner_bandera(EstadoJuego.BANDERA_BOLSA_ABIERTA)
 		await Dialogo.decir(TEXTO_SE_UNE % EstadoJuego.dino_principal().nombre_mayusculas())
 		pantalla.queue_free()
+		await _explicar_tipos()
 	await _combate_tutorial()
 	EstadoJuego.poner_bandera(EstadoJuego.BANDERA_TUTORIAL_HECHO)
 	_actualizar_salida()
 	await Dialogo.subtitulo(TEXTO_FINAL)
+
+
+func _explicar_tipos() -> void:
+	var capa: CanvasLayer = CanvasLayer.new()
+	add_child(capa)
+	var tabla: PanelTipos = PanelTipos.new()
+	capa.add_child(tabla)
+	for paso: Array in TEXTOS_TIPOS:
+		tabla.resaltar(paso[0])
+		await Dialogo.decir(paso[1])
+	capa.queue_free()
 
 
 ## Combate tutorial (GDD 7.1): IA suave y sin perder monedas; se repite hasta ganar.

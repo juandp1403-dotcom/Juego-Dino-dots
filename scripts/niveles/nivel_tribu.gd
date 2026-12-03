@@ -71,7 +71,9 @@ func _reaparecer_junto_a_josefina() -> void:
 func _regalar_dino(excluidas: Array[StringName], bandera: StringName) -> void:
 	var pantalla: ElegirInicial = ESCENA_REGALO.instantiate()
 	add_child(pantalla)
-	var id: StringName = await pantalla.elegir(sortear_regalo(excluidas))
+	var cartas: Array[StringName] = sortear_regalo(excluidas, bandera)
+	EstadoJuego.regalos_ofrecidos[String(bandera)] = cartas.map(func(carta: StringName) -> String: return String(carta))
+	var id: StringName = await pantalla.elegir(cartas)
 	EstadoJuego.poner_bandera(bandera)
 	if EstadoJuego.agregar_dino(id):
 		await Dialogo.decir(TEXTO_SE_UNE % Catalogo.obtener_especie(id).nombre.to_upper())
@@ -85,11 +87,13 @@ func _vestir_contraparte(npc: Npc) -> void:
 
 
 ## Una especie al azar de Fuego, otra de Agua y otra de Planta, sin las `excluidas` ni las
-## que el jugador ya tiene (GDD 7.3).
-func sortear_regalo(excluidas: Array[StringName], rng: RandomNumberGenerator = null) -> Array[StringName]:
-	if rng == null:
-		rng = RandomNumberGenerator.new()
-		rng.randomize()
+## que el jugador ya tiene (GDD 7.3). Mientras haya otras, tampoco repite las que ya se le
+## ofrecieron en esta partida ni las de este mismo regalo en la partida anterior.
+func sortear_regalo(excluidas: Array[StringName], bandera: StringName = &"") -> Array[StringName]:
+	var vistas: Array = []
+	for cartas_vistas: Array in EstadoJuego.regalos_ofrecidos.values():
+		vistas.append_array(cartas_vistas)
+	var vistas_antes: Array = EstadoJuego.regalos_anteriores.get(String(bandera), [])
 	var fuera: Array[StringName] = excluidas.duplicate()
 	for dino: DinoInstancia in EstadoJuego.equipo:
 		fuera.append(dino.especie.id)
@@ -99,5 +103,13 @@ func sortear_regalo(excluidas: Array[StringName], rng: RandomNumberGenerator = n
 		for especie: DinoEspecie in Catalogo.especies_de_tipo(tipo):
 			if especie.id not in fuera:
 				candidatos.append(especie.id)
-		cartas.append(candidatos[rng.randi_range(0, candidatos.size() - 1)])
+		candidatos = _preferir(candidatos, func(id: StringName) -> bool: return String(id) not in vistas and not Catalogo.obtener_especie(id).es_inicial)
+		candidatos = _preferir(candidatos, func(id: StringName) -> bool: return String(id) not in vistas_antes)
+		cartas.append(candidatos.pick_random())
 	return cartas
+
+
+## Los que cumplen la condición, o todos si ninguno la cumple.
+func _preferir(ids: Array[StringName], condicion: Callable) -> Array[StringName]:
+	var preferidos: Array[StringName] = ids.filter(condicion)
+	return ids if preferidos.is_empty() else preferidos

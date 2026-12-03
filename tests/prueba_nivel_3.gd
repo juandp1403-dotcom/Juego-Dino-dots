@@ -71,6 +71,15 @@ func _prueba_contraparte() -> void:
 		for id: StringName in nivel.sortear_regalo([] as Array[StringName]):
 			if id in [&"mozza", &"trice"]:
 				comprobar(false, "el regalo no repite dinos del equipo (%s)" % id)
+	# No vuelve a ofrecer los iniciales, ni lo que ya ofreció, ni lo de la partida anterior.
+	estado.regalos_ofrecidos = {"otro": ["parasiphon"]}
+	estado.regalos_anteriores = {"regalo_nivel_3": ["carnivex"]}
+	for i: int in 40:
+		for id: StringName in nivel.sortear_regalo([] as Array[StringName], &"regalo_nivel_3"):
+			if id in [&"parasiphon", &"carnivex", &"t_rey"]:
+				comprobar(false, "el regalo no repite cartas ya vistas (%s)" % id)
+	estado.regalos_ofrecidos = {}
+	estado.regalos_anteriores = {}
 	await _hablar_con(CONTRAPARTE)
 	var regalo: Node = null
 	for i: int in 3000:

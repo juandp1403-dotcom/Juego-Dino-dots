@@ -188,10 +188,10 @@ const NIVELES: Array[Dictionary] = [
 			"MLLL...=...LLLM",
 			"MMMM.o.======.M",
 			"MMMMMMMMMMM.=.M",
-			"M.===========.M",
+			"Mo===========oM",
 			"M.=.MMMMMMMMMMM",
-			"M.======.c.LLLM",
-			"MM.....=..LLLLM",
+			"Mo======.c.LLLM",
+			"MM...o.=.oLLLLM",
 			"MMMMMMMUMMMMMMM",
 		],
 		"puntos": {
@@ -317,7 +317,7 @@ func _crear_nivel(datos: Dictionary, tileset: TileSet) -> Node2D:
 	raiz.set_script(load(datos["script"]))
 
 	if "L" in "".join(mapa):
-		_lava(raiz)
+		_lava(raiz, String(datos["escena"]).get_file().get_basename())
 	var fondo: Sprite2D = Sprite2D.new()
 	fondo.texture = load(RUTA_FONDOS % String(datos["escena"]).get_file().get_basename())
 	fondo.centered = false
@@ -468,12 +468,12 @@ func _entidades_nivel_5(entidades: Node2D, raiz: Node) -> void:
 
 
 ## Lava animada: se ve por los huecos transparentes del fondo.
-func _lava(raiz: Node) -> void:
+func _lava(raiz: Node, escena: String) -> void:
 	var lava: Sprite2D = Sprite2D.new()
 	lava.set_script(load(SCRIPT_LLAMA))
-	lava.set(&"segundos_cuadro", 0.28)
-	lava.texture = load("res://assets/sprites/mapas/efectos/lava.png")
-	lava.hframes = 6
+	lava.set(&"segundos_cuadro", 0.2)
+	lava.texture = load("res://assets/sprites/mapas/efectos/lava_%s.png" % escena)
+	lava.hframes = 8
 	lava.centered = false
 	_hijo(raiz, lava, "Lava", raiz)
 

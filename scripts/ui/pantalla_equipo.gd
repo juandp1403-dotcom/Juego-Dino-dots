@@ -1,7 +1,7 @@
 class_name PantallaEquipo
 extends Panel
 ## Pantalla del equipo (GDD 6.2), como la de los RPG de GBA: una fila por dino (hasta 5) con
-## nombre, nivel, tipo, barra y PS. El que lucha va marcado y los debilitados, en gris.
+## nombre, tipo, barra y PS. El que lucha va marcado y los debilitados, en gris.
 ## Se usa en combate (CAMBIAR / DATOS), al usar un objeto y en el menú de pausa (DATOS / MOVER).
 ## Uso:  var pantalla: PantallaEquipo = PantallaEquipo.new(); padre.add_child(pantalla)
 ##       pantalla.configurar(EstadoJuego.equipo, indice_activo)
@@ -17,6 +17,8 @@ const RECT_AYUDA: Rect2 = Rect2(0, 128, 240, 32)
 const COLOR_ACTIVO: Color = Color(1.0, 0.86, 0.62)
 const COLOR_DEBILITADO: Color = Color(1, 1, 1, 0.5)
 const TEXTO_LUCHANDO: String = "LUCHANDO"
+const TEXTO_ELEGIR_ATAQUE: String = "¿Qué ataque recuperará sus PA?"
+const TEXTO_PA_LLENOS: String = "Ese ataque ya tiene todos sus PA."
 const TEXTO_DEBILITADO: String = "DEBILITADO"
 
 ## Para las pruebas: la lista de dinos y el submenú abierto (o null).
@@ -77,23 +79,37 @@ func elegir(texto_ayuda: String, permite_cancelar: bool = true) -> int:
 
 
 ## Submenú sobre la lista (CAMBIAR / DATOS / VOLVER…). Devuelve la opción o -1 si cancela.
-func elegir_opcion(opciones: PackedStringArray, texto_ayuda: String = "") -> int:
+func elegir_opcion(opciones: PackedStringArray, texto_ayuda: String = "", ancho: float = 88.0) -> int:
 	if not texto_ayuda.is_empty():
 		_ayuda.text = texto_ayuda
 	var alto: float = opciones.size() * 13.0 + 10.0
 	var panel: Panel = Panel.new()
-	panel.position = Vector2(150, RECT_AYUDA.position.y - alto - 2.0)
-	panel.size = Vector2(88, alto)
+	panel.position = Vector2(238 - ancho, RECT_AYUDA.position.y - alto - 2.0)
+	panel.size = Vector2(ancho, alto)
 	add_child(panel)
 	submenu = MenuOpciones.new()
 	submenu.position = Vector2(6, 5)
-	submenu.ancho_columna = 76.0
+	submenu.ancho_columna = ancho - 12.0
 	panel.add_child(submenu)
 	submenu.configurar(opciones, 1)
 	var eleccion: int = await submenu.elegir()
 	submenu = null
 	panel.queue_free()
 	return eleccion
+
+
+## Qué ataque del dino recupera sus PA. Devuelve su índice o -1 si cancela.
+func elegir_ataque(indice: int) -> int:
+	var dino: DinoInstancia = dinos[indice]
+	var opciones: PackedStringArray = []
+	for i: int in dino.movimientos().size():
+		opciones.append("%s %d/%d" % [dino.movimientos()[i].nombre, dino.pa_actuales[i], dino.movimientos()[i].pa_max])
+	while true:
+		var ataque: int = await elegir_opcion(opciones, TEXTO_ELEGIR_ATAQUE, 160.0)
+		if ataque < 0 or dino.faltan_pa(ataque):
+			return ataque
+		await avisar(TEXTO_PA_LLENOS)
+	return -1
 
 
 ## Muestra un aviso en la caja de ayuda y espera `aceptar` o `cancelar`.
@@ -133,8 +149,7 @@ func _crear_fila(dino: DinoInstancia, i: int) -> Panel:
 	add_child(fila)
 	if i == indice_activo:
 		fila.self_modulate = COLOR_ACTIVO
-	_etiqueta(fila, "Nv%d" % dino.nivel, Vector2(88, 2))
-	_etiqueta(fila, dino.tipo(), Vector2(116, 2))
+	_etiqueta(fila, dino.tipo(), Vector2(104, 2)).add_theme_color_override(&"font_color", CartaDino.color_de_tipo(dino.tipo()).darkened(0.2))
 	var estado: String = TEXTO_DEBILITADO if dino.esta_debilitado() else (TEXTO_LUCHANDO if i == indice_activo else "")
 	var etiqueta_estado: Label = _etiqueta(fila, estado, Vector2(160, 2))
 	etiqueta_estado.size = Vector2(66, 13)

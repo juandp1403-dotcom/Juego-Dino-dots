@@ -124,6 +124,18 @@ func _prueba_arthur() -> void:
 	comprobar(dialogo.activo and "suficientes monedas" in _texto_dialogo(), "sin monedas: «No tienes suficientes monedas.»")
 	await _cerrar_dialogo()
 	comprobar(estado.cantidad_objeto(&"pocion") == pociones + 3, "sin monedas no se compra")
+	# Arthur también vende Hierba Med.
+	estado.sumar_monedas(80)
+	await _esperar(func() -> bool: return tienda.lista.activo)
+	await _tocar(&"mover_abajo")
+	await _tocar(&"aceptar")
+	await _esperar(func() -> bool: return tienda.eligiendo_cantidad)
+	await _tocar(&"aceptar")
+	await _hasta_pregunta()
+	await _responder(0)
+	await _cerrar_dialogo()
+	comprobar(estado.monedas == 5 and estado.cantidad_objeto(&"hierba_med") == 1, "la Hierba Med. cuesta 75 (monedas %d)" % estado.monedas)
+	estado.restar_monedas(5)
 	# SALIR cierra la tienda y Arthur se despide.
 	await _esperar(func() -> bool: return tienda.lista.activo)
 	await _tocar(&"mover_abajo")

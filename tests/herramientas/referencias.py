@@ -28,13 +28,14 @@ def _cuadricula(a: np.ndarray, eje: int, aprox: float) -> tuple:
 	return p, (-angulo / (2 * np.pi) * p) % p + 0.5
 
 
-def nativa(ruta: Path, aprox: float) -> np.ndarray:
-	"""Imagen (alto, ancho, 3) con un píxel por celda. `aprox`: tamaño aproximado de la celda."""
+def nativa(ruta: Path, aprox: float, aprox_y: float = 0.0) -> np.ndarray:
+	"""Imagen (alto, ancho, 3) con un píxel por celda. `aprox`: tamaño aproximado de la celda
+	(`aprox_y`, si la imagen está achatada)."""
 	a = np.asarray(Image.open(ruta).convert("RGB")).astype(float)
 	h, w = a.shape[:2]
 	ejes = []
 	for eje, largo in ((0, h), (1, w)):
-		p, inicio = _cuadricula(a, eje, aprox)
+		p, inicio = _cuadricula(a, eje, aprox_y if eje == 0 and aprox_y else aprox)
 		ejes.append([c for c in (inicio + (k + 0.5) * p for k in range(-1, int(largo / p) + 1)) if 1 < c < largo - 2])
 	r = max(1, int(aprox * 0.22))
 	salida = np.zeros((len(ejes[0]), len(ejes[1]), 3), np.uint8)

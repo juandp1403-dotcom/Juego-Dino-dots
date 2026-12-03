@@ -19,7 +19,7 @@ CARPETA = RAIZ / "assets/sprites/mapas"
 T, ANCHO, ALTO = 16, 240, 160
 
 # Estos fondos salen directamente de las imágenes del autor (importar_arte_mapas.py).
-CON_REFERENCIA = ["Nivel0Prado", "Nivel1Guanaco"]
+CON_REFERENCIA = ["Nivel0Prado", "Nivel1Guanaco", "Nivel4Cueva", "Nivel5Cima"]
 CAMINO = "=NSU"
 # Cada ambiente: `tonos` del suelo (claro, medio, sombra, tierra seca; cada uno: base, mata oscura, mata
 # clara) y `verde`: cuánto se secan los árboles y el seto.
@@ -221,8 +221,8 @@ def poner_rocas(img: Image.Image, mapa: list, objetos: dict, rng: random.Random,
 	img.alpha_composite(Image.fromarray(recorte))
 
 
-def pintar_lava() -> None:
-	"""Lava animada (6 cuadros de pantalla completa en bucle): se ve por los huecos del fondo."""
+def pintar_lava() -> np.ndarray:
+	"""Lava (6 cuadros de pantalla completa): base para lo que tapan los personajes de las referencias."""
 	rng = random.Random("lava")
 	a, b, c, d = (ruido(rng, paso) for paso in (14, 14, 7, 7))
 	tira = np.zeros((ALTO, ANCHO * CUADROS_LAVA, 3), dtype=np.uint8)
@@ -230,7 +230,7 @@ def pintar_lava() -> None:
 		t = 2 * np.pi * i / CUADROS_LAVA
 		v = np.abs(a + (b * np.cos(t) + c * np.sin(t)) * 0.3 + d * 0.25)   # vetas claras entre costras oscuras
 		tira[:, i * ANCHO:(i + 1) * ANCHO] = LAVA[np.digitize(-v, [-0.5, -0.24, -0.11, -0.045])]
-	Image.fromarray(tira).save(CARPETA / "efectos/lava.png")
+	return tira
 
 
 def abrir_lava(img: Image.Image, mapa: list, rng: random.Random, oscuridad: bool) -> Image.Image:
@@ -326,7 +326,6 @@ def pintar(nombre: str, mapa: list) -> Image.Image:
 
 
 if __name__ == "__main__":
-	pintar_lava()
 	for nombre, escena, mapa in leer_niveles():
 		if nombre in CON_REFERENCIA:
 			continue

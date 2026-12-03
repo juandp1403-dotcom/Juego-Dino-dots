@@ -16,13 +16,15 @@ import sys
 from collections import deque
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw
-from referencias import a_la_mitad, nativa
+from PIL import Image, ImageDraw, ImageFilter
+import pintar_mapas
+from referencias import a_la_mitad, nativa, piezas
 
 RAIZ = Path(__file__).resolve().parents[2]
 SALIDA = RAIZ / "assets/sprites/mapas/objetos"
 ANCHO, ALTO = 240, 160
 COLORES = 40
+CUADROS_LAVA = 8
 IMAGENES = {
 	"prado": "Gemini_Generated_Image_s7j3q9s7j3q9s7j3.jpg",
 	"aldea": "Gemini_Generated_Image_ndyc9tndyc9tndyc.jpg",
@@ -36,6 +38,13 @@ OBJETOS_LADERA = {
 	"hoguera": (106, 28, 136, 60),
 	"tronco_ardiendo": (178, 3, 205, 47),
 	"charca_azul": (25, 168, 98, 212),
+}
+# Cueva y cima: mis mapas retocados por el autor. (imagen, celda x, celda y, desfase y, desfase x, última fila que
+# no tapa la caja de texto, personajes que hay que quitar)
+RETOQUES = {
+	"Nivel4Cueva": ("Gemini_Generated_Image_ysdqhnysdqhnysdq.jpg", 10.67, 10.28, -1, 2, 158, [(108, 0, 146, 30)]),
+	"Nivel5Cima": ("Gemini_Generated_Image_ysdqhnysdqhnysdq (1).jpg", 10.95, 10.47, -1, -1, 109,
+		[(24, 22, 72, 64), (168, 22, 218, 64), (110, 50, 130, 112)]),
 }
 TITULO = "Gemini_Generated_Image_unto05unto05unto.jpg"
 # nombre: (imagen, recorte en píxeles nativos, opciones)
@@ -228,6 +237,63 @@ def objetos_ladera(ruta: Path) -> None:
 		objeto.save(SALIDA / (nombre + ".png"))
 
 
+def retocar(nombre: str, escena: str, mapa: list, carpeta: Path) -> None:
+	"""Fondo con los píxeles de la referencia; debajo de los personajes y del texto queda el mapa pintado."""
+	archivo, celda_x, celda_y, dy, dx, ultima, personajes = RETOQUES[nombre]
+	base = np.array(pintar_mapas.pintar(nombre, mapa)).astype(int)
+	lava = pintar_mapas.pintar_lava()[:, :ANCHO].astype(int)
+	hueco = base[..., 3] == 0
+	mio = np.where(hueco[..., None], lava, base[..., :3])
+	ref = nativa(carpeta / archivo, celda_x, celda_y).astype(int)
+	yy, xx = np.mgrid[0:ALTO, 0:ANCHO]
+	ry, rx = yy + dy, xx + dx
+	valido = (ry >= 0) & (ry < ref.shape[0]) & (rx >= 0) & (rx < ref.shape[1]) & (yy <= ultima)
+	for x0, y0, x1, y1 in personajes:
+		valido[y0:y1, x0:x1] = False
+	suyo = ref[ry.clip(0, ref.shape[0] - 1), rx.clip(0, ref.shape[1] - 1)]
+	# Los colores del mapa pintado se ajustan a los de la referencia donde se ven los dos.
+	for c in range(3):
+		x, y = mio[valido & ~hueco][:, c], suyo[valido & ~hueco][:, c]
+		cerca = np.abs(x - y) < 40
+		a, b = np.polyfit(x[cerca], y[cerca], 1)
+		mio[..., c] = np.where(hueco, mio[..., c], (mio[..., c] * a + b).clip(0, 255))
+	img = np.where(valido[..., None], suyo, mio)
+
+	r, g, b = (img[..., i] for i in range(3))
+	ardiente = (r > 125) & (r - b > 95) & (r - g > 20) | (r > 215) & (g > 150) & (b < 140)
+	pozo = np.array(Image.fromarray(hueco).convert("L").filter(ImageFilter.MaxFilter(11))) > 0
+	liquido = np.zeros((ALTO, ANCHO), dtype=bool)
+	for pieza in piezas(ardiente & pozo):
+		if len(pieza) > 60:
+			liquido[tuple(zip(*pieza))] = True
+	if nombre == "Nivel5Cima":
+		liquido |= hueco & pozo & (r + g + b > 170)
+	liquido = np.array(Image.fromarray(liquido).convert("L").filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))) > 0   # el vapor también
+	chispas = np.zeros_like(liquido)   # sueltas por el suelo: en el juego se mueven
+	for pieza in piezas(ardiente & ~liquido):
+		if len(pieza) <= 5:
+			chispas[tuple(zip(*pieza))] = True
+	img[chispas] = mio[chispas]
+
+	# Lava animada: los mismos píxeles, que ondulan en bucle.
+	fuente = img.copy()
+	ys, xs = np.nonzero(liquido)
+	orilla = pintar_mapas.distancia(np.pad(liquido, 16), 8)[16:-16, 16:-16]
+	for y, x in zip(*np.nonzero((orilla > 0) & (orilla < 8))):
+		i = np.argmin((ys - y) ** 2 + (xs - x) ** 2)
+		fuente[y, x] = img[ys[i], xs[i]]
+	tira = np.zeros((ALTO, ANCHO * CUADROS_LAVA, 3), dtype=np.uint8)
+	for i in range(CUADROS_LAVA):
+		t = 2 * np.pi * i / CUADROS_LAVA
+		sy = np.rint(yy + 1.6 * np.sin(t + xx / 9.0)).astype(int).clip(0, ALTO - 1)
+		sx = np.rint(xx + 1.6 * np.cos(t + yy / 7.0)).astype(int).clip(0, ANCHO - 1)
+		tira[:, i * ANCHO:(i + 1) * ANCHO] = fuente[sy, sx]
+	Image.fromarray(tira).save(SALIDA.parent / "efectos" / ("lava_%s.png" % escena))
+	img = np.dstack([img, np.where(liquido, 0, 255)])
+	img[liquido] = 0
+	Image.fromarray(img.astype(np.uint8)).save(SALIDA.parent / (escena + ".png"))
+
+
 def efectos() -> None:
 	"""Llamas (4 cuadros de 12x16) con los píxeles de la fogata, dinos a la mitad y la piedra."""
 	destino = SALIDA.parent / "efectos"
@@ -293,6 +359,9 @@ def main(carpeta: Path) -> None:
 		print("%-16s %dx%d" % (nombre, *objeto.size))
 	objetos_ladera(carpeta / LADERA)
 	efectos()
+	for nombre, escena, mapa in pintar_mapas.leer_niveles():
+		if nombre in RETOQUES:
+			retocar(nombre, escena, mapa, carpeta)
 
 
 if __name__ == "__main__":

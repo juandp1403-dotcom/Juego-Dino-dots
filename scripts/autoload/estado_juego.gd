@@ -24,13 +24,16 @@ const BANDERA_AMIGOS_VENCIDOS: StringName = &"amigos_vencidos"
 const BANDERA_KELVIN_VENCIDO: StringName = &"kelvin_vencido"
 const BANDERA_ALBEIRO_CUEVA: StringName = &"albeiro_cueva"
 
-## Candidatos al equipo de Steller (GDD 7.2): 2 de tipo Planta, sin repetir.
+## Candidatos al equipo de Steller (GDD 7.2): 1 de tipo Planta (decisión del autor, 15.1).
 const CANDIDATOS_STELLER: Array[StringName] = [&"trice", &"parasiphon", &"brontopress", &"estegostrius"]
-const TAMANO_EQUIPO_STELLER: int = 2
+const TAMANO_EQUIPO_STELLER: int = 1
 ## Rosendo: 2 de tipo Agua, sin repetir. Su subordinado: 1 de estos tipos (GDD 7.4).
 const TAMANO_EQUIPO_ROSENDO: int = 2
 const ESPECIE_KELVIN: StringName = &"dracobeast"
 const TIPOS_SUBORDINADO: Array[String] = [Movimiento.TIPO_FUEGO, Movimiento.TIPO_AGUA, Movimiento.TIPO_PLANTA]
+## Cuántos dinos puede repetir cada líder respecto a la partida anterior (Dracobeast es fijo en Kelvin).
+const MAX_REPETIDOS: Dictionary[String, int] = {"equipo_steller": 0, "equipo_rosendo": 1, "equipo_kelvin": 1, "equipo_sekita": 1}
+const MAX_SORTEOS: int = 100
 
 ## Se puede cambiar en las pruebas para no tocar la partida real.
 var ruta_guardado: String = RUTA_GUARDADO_POR_DEFECTO
@@ -47,6 +50,10 @@ var equipo_rosendo: Array[StringName] = []
 var equipo_kelvin: Array[StringName] = []
 ## Los 3 primeros dinos de Sekita; el cuarto es la bestia que no eligió el jugador.
 var equipo_sekita: Array[StringName] = []
+## Cartas que ya ofreció la contraparte en esta partida: {bandera del regalo: [ids]}.
+var regalos_ofrecidos: Dictionary = {}
+## Lo mismo, en la partida anterior (para que la nueva sea distinta).
+var regalos_anteriores: Dictionary = {}
 var banderas: Dictionary[StringName, bool] = {}
 var escena_actual: String = ""
 var posicion_jugador: Vector2i = Vector2i.ZERO
@@ -61,6 +68,7 @@ var punto_entrada: StringName = &""
 func nueva_partida(p_personaje: String, p_nombre: String, rng: RandomNumberGenerator = null) -> void:
 	if rng == null:
 		rng = _rng_nuevo()
+	var anterior: Dictionary = _leer_guardado()
 	reiniciar()
 	personaje = p_personaje
 	nombre_jugador = limpiar_nombre(p_nombre, p_personaje)
@@ -70,10 +78,12 @@ func nueva_partida(p_personaje: String, p_nombre: String, rng: RandomNumberGener
 	for id: StringName in Catalogo.ids_especies():
 		especies.append(Catalogo.obtener_especie(id))
 	stats_especies = GeneradorStats.generar_todas(especies, rng)
-	equipo_steller = _sortear(CANDIDATOS_STELLER, TAMANO_EQUIPO_STELLER, rng)
-	equipo_rosendo = _sortear(_ids_de_tipo(Movimiento.TIPO_AGUA), TAMANO_EQUIPO_ROSENDO, rng)
-	equipo_kelvin = _sortear_kelvin(rng)
-	equipo_sekita = _sortear_sekita(rng)
+	equipo_steller = _sortear_distinto(_sortear.bind(CANDIDATOS_STELLER, TAMANO_EQUIPO_STELLER, rng), "equipo_steller", anterior)
+	equipo_rosendo = _sortear_distinto(
+			_sortear.bind(_ids_de_tipo(Movimiento.TIPO_AGUA), TAMANO_EQUIPO_ROSENDO, rng), "equipo_rosendo", anterior)
+	equipo_kelvin = _sortear_distinto(_sortear_kelvin.bind(rng), "equipo_kelvin", anterior)
+	equipo_sekita = _sortear_distinto(_sortear_sekita.bind(rng), "equipo_sekita", anterior)
+	regalos_anteriores = anterior.get("regalos_ofrecidos", {})
 	partida_iniciada = true
 	monedas_cambiadas.emit(monedas)
 	mochila_cambiada.emit()
@@ -91,6 +101,8 @@ func reiniciar() -> void:
 	equipo_rosendo = []
 	equipo_kelvin = []
 	equipo_sekita = []
+	regalos_ofrecidos = {}
+	regalos_anteriores = {}
 	banderas = {}
 	escena_actual = ""
 	posicion_jugador = Vector2i.ZERO
@@ -162,7 +174,7 @@ func equipo_puede_luchar() -> bool:
 
 
 func crear_equipo_steller() -> Array[DinoInstancia]:
-	return _crear_dinos(equipo_steller)
+	return _crear_dinos(equipo_steller.slice(0, TAMANO_EQUIPO_STELLER))  # las partidas viejas tenían 2
 
 
 func crear_equipo_rosendo() -> Array[DinoInstancia]:
@@ -253,6 +265,17 @@ func _sortear(ids: Array[StringName], cantidad: int, rng: RandomNumberGenerator)
 	for i: int in cantidad:
 		elegidos.append(candidatos.pop_at(rng.randi_range(0, candidatos.size() - 1)))
 	return elegidos
+
+
+## Repite el sorteo hasta que el equipo se parezca poco al de la partida anterior.
+func _sortear_distinto(sorteo: Callable, clave: String, anterior: Dictionary) -> Array[StringName]:
+	var antes: Array = anterior.get(clave, [])
+	var ids: Array[StringName] = []
+	for i: int in MAX_SORTEOS:
+		ids = sorteo.call()
+		if ids.filter(func(id: StringName) -> bool: return String(id) in antes).size() <= MAX_REPETIDOS[clave]:
+			break
+	return ids
 
 
 func _rng_nuevo() -> RandomNumberGenerator:
@@ -348,6 +371,8 @@ func a_diccionario() -> Dictionary:
 		"equipo_rosendo": equipo_rosendo.map(func(id: StringName) -> String: return String(id)),
 		"equipo_kelvin": equipo_kelvin.map(func(id: StringName) -> String: return String(id)),
 		"equipo_sekita": equipo_sekita.map(func(id: StringName) -> String: return String(id)),
+		"regalos_ofrecidos": regalos_ofrecidos.duplicate(true),
+		"regalos_anteriores": regalos_anteriores.duplicate(true),
 		"banderas": banderas_datos,
 		"escena_actual": escena_actual,
 		"posicion_jugador": [posicion_jugador.x, posicion_jugador.y],
@@ -370,13 +395,21 @@ func guardar() -> Error:
 func cargar() -> bool:
 	if not existe_partida():
 		return false
-	var texto: String = FileAccess.get_file_as_string(ruta_guardado)
-	var json: JSON = JSON.new()
-	var datos: Variant = json.data if json.parse(texto) == OK else null
-	if not datos is Dictionary:
+	var datos: Dictionary = _leer_guardado()
+	if datos.is_empty():
 		push_warning("EstadoJuego: el guardado está dañado (%s)" % ruta_guardado)
 		return false
 	return desde_diccionario(datos)
+
+
+## Contenido del archivo guardado, o vacío si no hay o está dañado.
+func _leer_guardado() -> Dictionary:
+	if not existe_partida():
+		return {}
+	var json: JSON = JSON.new()
+	if json.parse(FileAccess.get_file_as_string(ruta_guardado)) != OK or not json.data is Dictionary:
+		return {}
+	return json.data
 
 
 func desde_diccionario(datos: Dictionary) -> bool:
@@ -419,6 +452,8 @@ func desde_diccionario(datos: Dictionary) -> bool:
 		equipo_kelvin.append(StringName(id))
 	for id: String in datos.get("equipo_sekita", []):
 		equipo_sekita.append(StringName(id))
+	regalos_ofrecidos = datos.get("regalos_ofrecidos", {})
+	regalos_anteriores = datos.get("regalos_anteriores", {})
 	for nombre: String in datos.get("banderas", {}):
 		banderas[StringName(nombre)] = bool(datos["banderas"][nombre])
 	escena_actual = datos.get("escena_actual", "")

@@ -55,7 +55,10 @@ func _hablar_con_arthur(_jugador: Node) -> void:
 		var tienda: Tienda = ESCENA_TIENDA.instantiate()
 		tienda.vendedor = arthur.nombre
 		add_child(tienda)
-		await tienda.abrir([{"id": Objetos.POCION, "precio": Balance.PRECIO_POCION}] as Array[Dictionary])
+		await tienda.abrir([
+			{"id": Objetos.POCION, "precio": Balance.PRECIO_POCION},
+			{"id": Objetos.HIERBA, "precio": Balance.PRECIO_HIERBA},
+		] as Array[Dictionary])
 		tienda.queue_free()
 	await arthur.decir(TEXTO_ARTHUR_ADIOS)
 

@@ -10,7 +10,6 @@ const STAT_MINIMA: int = 20
 const MAX_INTENTOS_GENERACION: int = 1000
 ## PS máximos en combate = PS (estadística) + BONO_PS.
 const BONO_PS: int = 30
-const NIVEL_FIJO: int = 5
 
 # --- Daño (GDD 9.2 y 10.3) ---
 const FACTOR_DANO: float = 0.4
@@ -50,6 +49,7 @@ const MONEDAS_DERROTA: int = 15
 ## Vencer a un líder (Steller, Rosendo o Kelvin) da 100 en lugar de 25.
 const MONEDAS_LIDER: int = 100
 const PRECIO_POCION: int = 50
+const PRECIO_HIERBA: int = 75
 const POCIONES_INICIALES: int = 5
 const CURA_POCION: int = 20
 const CURA_SUPERPOCION: int = 40

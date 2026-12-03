@@ -84,7 +84,7 @@ func _prueba_contraparte() -> void:
 			await _tocar(&"aceptar")
 		await process_frame
 	comprobar(estado.equipo.size() == 2 and estado.equipo[1].especie.id == id_elegido, "el regalo queda al final del equipo (%s)" % id_elegido)
-	comprobar(estado.equipo[1].ps_actual == estado.equipo[1].ps_max() and estado.equipo[1].nivel == 5, "llega a nivel 5 con los PS llenos")
+	comprobar(estado.equipo[1].ps_actual == estado.equipo[1].ps_max(), "llega con los PS llenos")
 	await _fisica(3)
 	comprobar(not jugador.bloqueado and nivel.get_node_or_null("Entidades/Contraparte") == null, "la contraparte se va y el jugador se mueve")
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2a7jg16xmi7e"
-path="res://.godot/imported/lava.png-fec8faa218b16eceb9730fafa628c94f.ctex"
+uid="uid://0nadktl7t3gk"
+path="res://.godot/imported/lava_nivel_5_cima.png-fc9ac3940fd3a2dc57d9568896f3761c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/mapas/efectos/lava.png"
-dest_files=["res://.godot/imported/lava.png-fec8faa218b16eceb9730fafa628c94f.ctex"]
+source_file="res://assets/sprites/mapas/efectos/lava_nivel_5_cima.png"
+dest_files=["res://.godot/imported/lava_nivel_5_cima.png-fc9ac3940fd3a2dc57d9568896f3761c.ctex"]
 
 [params]
 

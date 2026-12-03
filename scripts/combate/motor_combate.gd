@@ -145,14 +145,14 @@ func jugador_debe_recargar() -> bool:
 	return jugador.debe_recargar
 
 
-## Un objeto se puede usar en un dino del equipo que no esté debilitado ni con los PS al máximo.
+## Un objeto se puede usar en un dino del equipo que no esté debilitado y que lo necesite.
 ## `indice` = posición en el equipo (-1 = el que está luchando).
-func puede_usar_objeto(_id: StringName, indice: int = -1) -> bool:
+func puede_usar_objeto(id: StringName, indice: int = -1) -> bool:
 	if indice < 0:
 		indice = indice_activo
 	if indice >= equipo.size():
 		return false
-	return not equipo[indice].esta_debilitado() and not equipo[indice].ps_completos()
+	return Objetos.sirve(id, equipo[indice].dino)
 
 
 ## True si el dino `indice` del equipo puede entrar a luchar (no debilitado ni ya luchando).
@@ -191,6 +191,7 @@ func estado_equipo_rival() -> Array[bool]:
 # --- Turno ---
 
 ## Acción del jugador: {"tipo":"movimiento","indice":i} | {"tipo":"objeto","id":&"pocion","objetivo":i} |
+## (Hierba Med.: además "ataque":i, el que recupera sus PA)
 ## {"tipo":"cambio","indice":i} | {"tipo":"recargar"} | {"tipo":"forcejeo"}.
 ## Si el dino debe recargar o no tiene PA, el motor corrige la acción. Un cambio imposible
 ## (a un dino debilitado o al que ya lucha) se ignora sin gastar el turno.
@@ -273,7 +274,7 @@ func _ejecutar(luchador: Luchador, accion: Dictionary) -> void:
 			luchador.debe_recargar = false
 			mensaje.emit("¡%s necesita descansar!" % luchador.etiqueta)
 		ACCION_OBJETO:
-			_usar_objeto(StringName(accion["id"]), int(accion.get("objetivo", indice_activo)))
+			_usar_objeto(StringName(accion["id"]), int(accion.get("objetivo", indice_activo)), int(accion.get("ataque", 0)))
 		ACCION_CAMBIO:
 			_cambiar_jugador(int(accion["indice"]))
 		ACCION_FORCEJEO:
@@ -294,10 +295,14 @@ func _anunciar_retroceso(luchador: Luchador) -> void:
 	mensaje.emit("¡%s retrocedió y no pudo moverse!" % luchador.etiqueta)
 
 
-func _usar_objeto(id: StringName, indice: int) -> void:
+func _usar_objeto(id: StringName, indice: int, ataque: int) -> void:
 	var destino: Luchador = equipo[clampi(indice, 0, equipo.size() - 1)]
 	objeto_usado.emit(id)
 	mensaje.emit("¡Usaste %s!" % Objetos.nombre(id))
+	if Objetos.restaura_pa(id):
+		destino.dino.restaurar_pa(ataque)
+		mensaje.emit("¡%s recuperó los PA de %s!" % [destino.etiqueta, destino.dino.movimientos()[ataque].nombre])
+		return
 	var curado: int = destino.dino.curar_ps(Objetos.cura(id))
 	if destino == jugador:
 		ps_cambiado.emit(JUGADOR, jugador.dino.ps_actual, jugador.dino.ps_max())

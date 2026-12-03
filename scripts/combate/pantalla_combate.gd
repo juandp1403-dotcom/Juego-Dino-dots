@@ -57,11 +57,9 @@ const SEGUNDOS_RETRATO: float = 0.3
 @onready var sprite_rival: SpriteDino = $SpriteRival
 @onready var sprite_jugador: SpriteDino = $SpriteJugador
 @onready var nombre_rival: Label = $CajaRival/Nombre
-@onready var nivel_rival: Label = $CajaRival/Nivel
 @onready var barra_rival: BarraPS = $CajaRival/Barra
 @onready var quemado_rival: Label = $CajaRival/Quemado
 @onready var nombre_jugador: Label = $CajaJugador/Nombre
-@onready var nivel_jugador: Label = $CajaJugador/Nivel
 @onready var barra_jugador: BarraPS = $CajaJugador/Barra
 @onready var ps_jugador: Label = $CajaJugador/PS
 @onready var quemado_jugador: Label = $CajaJugador/Quemado
@@ -177,7 +175,6 @@ func _mostrar_dino_jugador(luchador: Luchador, ps: int = -1) -> void:
 	var dino: DinoInstancia = luchador.dino
 	sprite_jugador.mostrar_especie(dino.especie)
 	nombre_jugador.text = dino.nombre_mayusculas()
-	nivel_jugador.text = "Nv%d" % dino.nivel
 	barra_jugador.fijar(dino.ps_actual if ps < 0 else ps, dino.ps_max())
 	quemado_jugador.visible = luchador.esta_quemado()
 
@@ -190,7 +187,6 @@ func _actualizar_puntos() -> void:
 func _mostrar_dino_rival(dino: DinoInstancia) -> void:
 	sprite_rival.mostrar_especie(dino.especie)
 	nombre_rival.text = dino.nombre_mayusculas()
-	nivel_rival.text = "Nv%d" % dino.nivel
 	barra_rival.fijar(dino.ps_actual, dino.ps_max())
 	quemado_rival.visible = false
 
@@ -219,9 +215,9 @@ func _elegir_accion_jugador() -> Dictionary:
 			Accion.MOCHILA:
 				var id: StringName = await _elegir_objeto()
 				if id != &"":
-					var objetivo: int = await _elegir_objetivo(id)
-					if objetivo >= 0:
-						return {"tipo": MotorCombate.ACCION_OBJETO, "id": id, "objetivo": objetivo}
+					var objetivo: Vector2i = await _elegir_objetivo(id)
+					if objetivo.x >= 0:
+						return {"tipo": MotorCombate.ACCION_OBJETO, "id": id, "objetivo": objetivo.x, "ataque": objetivo.y}
 	return {}
 
 
@@ -270,16 +266,19 @@ func _elegir_dino(obligado: bool) -> int:
 	return elegido
 
 
-## Tras elegir un objeto: en qué dino del equipo se usa (-1 si se cancela).
-func _elegir_objetivo(id: StringName) -> int:
+## Tras elegir un objeto: en qué dino del equipo (x; -1 si se cancela) y, si restaura PA, en
+## cuál de sus ataques (y).
+func _elegir_objetivo(id: StringName) -> Vector2i:
 	var pantalla: PantallaEquipo = _abrir_pantalla_equipo()
-	var elegido: int = -1
-	while elegido < 0:
+	var elegido: Vector2i = Vector2i(-1, 0)
+	while elegido.x < 0:
 		var indice: int = await pantalla.elegir(TEXTO_ELEGIR_OBJETIVO % Objetos.nombre(id))
 		if indice < 0:
 			break
 		if motor.puede_usar_objeto(id, indice):
-			elegido = indice
+			var ataque: int = await pantalla.elegir_ataque(indice) if Objetos.restaura_pa(id) else 0
+			if ataque >= 0:
+				elegido = Vector2i(indice, ataque)
 		else:
 			await pantalla.avisar(TEXTO_SIN_EFECTO)
 	_cerrar_pantalla_equipo()

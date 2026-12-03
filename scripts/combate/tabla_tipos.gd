@@ -16,6 +16,22 @@ static func efectividad(tipo_movimiento: String, tipo_defensor: String) -> float
 	return fila.get(tipo_defensor, 1.0)
 
 
+## El tipo al que más daño le hace (cada tipo tiene uno).
+static func fuerte_contra(tipo: String) -> String:
+	for otro: String in TABLA:
+		if es_muy_eficaz(efectividad(tipo, otro)):
+			return otro
+	return ""
+
+
+## El tipo que más daño le hace.
+static func debil_contra(tipo: String) -> String:
+	for otro: String in TABLA:
+		if es_muy_eficaz(efectividad(otro, tipo)):
+			return otro
+	return ""
+
+
 static func es_muy_eficaz(multiplicador: float) -> bool:
 	return multiplicador > 1.0
 
