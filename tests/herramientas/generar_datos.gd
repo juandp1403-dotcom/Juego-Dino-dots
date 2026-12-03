@@ -8,12 +8,12 @@ extends SceneTree
 
 const MOVIMIENTOS: Array = [
 	# [id, nombre, tipo, categoria, potencia, pa_max, precision, efectos]
-	["aranazo", "Arañazo", "Normal", "Dano", 10, 15, 100, []],
+	["aranazo", "Arañazo", "Normal", "Dano", 20, 15, 100, []],
 	["meneo", "Meneo", "Normal", "Estado", 0, 10, 100,
 		[{"efecto": "etapa", "objetivo": "rival", "stat": "def", "cambio": -1, "prob": 100}]],
-	["bola_de_fuego", "Bola de fuego", "Fuego", "Dano", 20, 15, 100, [{"efecto": "quemar", "prob": 15}]],
+	["bola_de_fuego", "Bola de fuego", "Fuego", "Dano", 35, 15, 100, [{"efecto": "quemar", "prob": 15}]],
 	["explosion_de_almas", "Explosión de almas", "Fuego", "Dano", 80, 5, 80, []],
-	["coletazo", "Coletazo", "Normal", "Dano", 10, 15, 100, []],
+	["coletazo", "Coletazo", "Normal", "Dano", 15, 15, 100, []],
 	["coletazo_marino", "Coletazo marino", "Normal", "Dano", 60, 7, 85, []],
 	["salto_agil", "Salto ágil", "Normal", "Estado", 0, 10, 100,
 		[{"efecto": "etapa", "objetivo": "usuario", "stat": "vel", "cambio": 1, "prob": 100}]],
@@ -44,7 +44,7 @@ const MOVIMIENTOS: Array = [
 		{"efecto": "no_consecutivo"}]],
 	["embestida", "Embestida", "Normal", "Dano", 25, 15, 100, []],
 	["fotosintesis", "Fotosíntesis", "Planta", "Curacion", 0, 10, 85, [{"efecto": "curar", "cantidad": 40}]],
-	["golpe_otonal", "Golpe otoñal", "Planta", "Dano", 35, 15, 100, []],
+	["golpe_otonal", "Golpe otoñal", "Planta", "Dano", 40, 15, 100, []],
 	["hojas_vibrantes", "Hojas vibrantes", "Planta", "Dano", 40, 15, 100, []],
 	["llamado_aurora", "Llamado aurora", "Planta", "Dano", 45, 10, 100,
 		[{"efecto": "etapa", "objetivo": "usuario", "stat": "atq", "cambio": 1, "prob": 20}]],

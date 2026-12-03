@@ -2,9 +2,11 @@ extends PruebaBase
 ## Hito 7: el Nivel 0 se juega de inicio a fin con los 3 iniciales.
 ## Con teclas simuladas: revisar el esqueleto, abrir la bolsa, elegir la carta (una vez
 ## se responde NO a la confirmación), combate tutorial (si se pierde, se repite), subtítulo
-## final y salida norte abierta.
+## final y salida norte abierta, que lleva al Nivel 1.
 
 const ESCENA: String = "res://scenes/niveles/nivel_0_prado.tscn"
+const ESCENA_NIVEL_1: String = "res://scenes/niveles/nivel_1_guanaco.tscn"
+const SUR_NIVEL_1: Vector2i = Vector2i(7, 8)
 const INICIALES: Array[StringName] = [&"trice", &"t_rey", &"mozza"]
 const RIVALES: Dictionary = {&"t_rey": &"trice", &"mozza": &"t_rey", &"trice": &"mozza"}
 const JUNTO_ESQUELETO: Vector2i = Vector2i(7, 5)
@@ -119,28 +121,40 @@ func _partida_completa(indice: int, decir_no_primero: bool) -> void:
 
 	# Revisar otra vez el esqueleto: la bolsa está vacía (no hay otro combate).
 	jugador.colocar(JUNTO_ESQUELETO, Vector2i.RIGHT)
+	# El jugador ignora `aceptar` en el primer cuadro de física tras cerrar un texto.
+	await _fisica(3)
 	await _tocar(&"aceptar")
 	await _fisica(4)
 	comprobar(dialogo.activo, "%s: el esqueleto se puede volver a revisar" % id)
 	await _cerrar_dialogo()
 	comprobar(nivel.resultados_tutorial.size() == resultados.size(), "%s: no hay un segundo tutorial" % id)
 
-	# La salida norte ya deja pasar (por ahora, "Próximamente").
+	# La salida norte ya deja pasar: lleva al Nivel 1 (entrada sur).
+	var transicion: Node = autoload("Transicion")
 	jugador.colocar(SALIDA + Vector2i(0, 2), Vector2i.UP)
 	await _fisica(2)
 	_tecla(&"mover_arriba", true)
-	for i: int in 200:
+	for i: int in 300:
 		await physics_frame
-		if dialogo.activo:
+		if transicion.ocupada:
 			break
 	_tecla(&"mover_arriba", false)
-	comprobar(jugador.casilla == SALIDA, "%s: llega a la salida norte (está en %s)" % [id, jugador.casilla])
-	await _cerrar_dialogo()
+	for i: int in 600:
+		if not transicion.ocupada:
+			break
+		await process_frame
+	var actual: Node = current_scene
+	comprobar(actual != null and actual.scene_file_path == ESCENA_NIVEL_1, "%s: la salida norte lleva al Nivel 1" % id)
+	if actual != null and actual.has_node("Entidades/Jugador"):
+		var nuevo: Node2D = actual.get_node("Entidades/Jugador")
+		comprobar(nuevo.casilla == SUR_NIVEL_1 and nuevo.direccion == Vector2i.UP,
+				"%s: aparece en la entrada sur del Nivel 1 mirando al norte (%s)" % [id, nuevo.casilla])
 
 
 func _cargar_nivel() -> void:
-	if nivel != null:
-		nivel.queue_free()
+	# Tras usar una salida, la escena actual ya no es `nivel`.
+	if current_scene != null and is_instance_valid(current_scene):
+		current_scene.queue_free()
 		await process_frame
 	nivel = (load(ESCENA) as PackedScene).instantiate()
 	root.add_child(nivel)

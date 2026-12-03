@@ -53,10 +53,12 @@ var mensaje_no_huir: String = "¡Ahora no puedes huir!"
 var modo_ia: String = IaRival.MODO_LIDER
 var nombre_entrenador: String = ""
 var movimiento_forcejeo: Movimiento
+## Golpes críticos activos (las pruebas de daño exacto los apagan).
+var criticos: bool = true
 
 
 ## opciones: {"puede_huir": bool, "mensaje_no_huir": String, "modo_ia": String,
-##            "nombre_entrenador": String, "forcejeo": Movimiento}
+##            "nombre_entrenador": String, "forcejeo": Movimiento, "criticos": bool}
 func _init(dino_jugador: DinoInstancia, dinos_rivales: Array[DinoInstancia], opciones: Dictionary = {}, p_rng: RandomNumberGenerator = null) -> void:
 	rng = p_rng
 	if rng == null:
@@ -67,6 +69,7 @@ func _init(dino_jugador: DinoInstancia, dinos_rivales: Array[DinoInstancia], opc
 	modo_ia = opciones.get("modo_ia", IaRival.MODO_LIDER)
 	nombre_entrenador = opciones.get("nombre_entrenador", "")
 	movimiento_forcejeo = opciones.get("forcejeo", null)
+	criticos = opciones.get("criticos", true)
 	if movimiento_forcejeo == null:
 		movimiento_forcejeo = load(RUTA_FORCEJEO) as Movimiento
 	jugador = Luchador.new(dino_jugador, JUGADOR, dino_jugador.nombre_mayusculas())
@@ -270,7 +273,11 @@ func _ataque_con_dano(usuario: Luchador, objetivo: Luchador, mov: Movimiento) ->
 	for i: int in golpes:
 		if objetivo.esta_debilitado():
 			break
-		dano_total += _aplicar_golpe(objetivo, calcular_dano(usuario, objetivo, mov))
+		var dano: int = calcular_dano(usuario, objetivo, mov)
+		var critico: bool = _es_critico()
+		if critico:
+			dano = maxi(Balance.DANO_MINIMO, roundi(dano * Balance.MULTIPLICADOR_CRITICO))
+		dano_total += _aplicar_golpe(objetivo, dano, critico)
 		golpes_dados += 1
 
 	var efectividad: float = TablaTipos.efectividad(mov.tipo, objetivo.tipo())
@@ -351,6 +358,12 @@ func _intentar_quemar(objetivo: Luchador) -> void:
 	mensaje.emit("¡%s se quemó!" % objetivo.etiqueta)
 
 
+## Golpe crítico (diseño, "Ataque crítico"): cada golpe que hace daño tiene un 7.8 %.
+## No aplica a curas, quemadura, retroceso ni al golpe contra sí mismo al fallar.
+func _es_critico() -> bool:
+	return criticos and rng.randf() < Balance.PROB_CRITICO
+
+
 func _probabilidad(porcentaje: int) -> bool:
 	if porcentaje >= 100:
 		return true
@@ -375,7 +388,7 @@ func calcular_dano_bruto(potencia: int, tipo_mov: String, atacante: Luchador, de
 
 
 ## Aplica un golpe con la regla "no morir de un golpe". Devuelve el daño real.
-func _aplicar_golpe(objetivo: Luchador, dano: int) -> int:
+func _aplicar_golpe(objetivo: Luchador, dano: int, critico: bool = false) -> int:
 	var ps_antes: int = objetivo.dino.ps_actual
 	var aguanto: bool = false
 	if Balance.PROTECCION_GOLPE_UNICO and ps_antes >= objetivo.dino.ps_max() and dano >= ps_antes:
@@ -385,6 +398,8 @@ func _aplicar_golpe(objetivo: Luchador, dano: int) -> int:
 	objetivo.dino.ps_actual = ps_antes - dano
 	golpe_recibido.emit(objetivo.lado, dano, ps_antes, objetivo.dino.ps_actual, objetivo.dino.ps_max())
 	ps_cambiado.emit(objetivo.lado, objetivo.dino.ps_actual, objetivo.dino.ps_max())
+	if critico:
+		mensaje.emit("¡Un golpe crítico!")
 	if aguanto:
 		mensaje.emit("¡%s aguantó el golpe!" % objetivo.etiqueta)
 	return dano

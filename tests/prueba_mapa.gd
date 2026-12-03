@@ -1,7 +1,8 @@
 extends PruebaBase
 ## Hito 6: el jugador camina por casillas y choca sin quedar entre dos casillas.
 ## También: girar con una pulsación corta, revisar el objeto de enfrente, salida norte
-## (cerrada hasta ganar el tutorial), menú de pausa y aparecer en la posición guardada.
+## (cerrada hasta ganar el tutorial; después lleva al Nivel 1 y su salida sur trae de
+## vuelta), menú de pausa y aparecer en la posición guardada.
 ## El evento de la bolsa y el tutorial se prueban en prueba_nivel_0.gd.
 ## Las teclas se simulan con Input.parse_input_event (como un jugador real).
 
@@ -9,6 +10,8 @@ const ESCENA: String = "res://scenes/niveles/nivel_0_prado.tscn"
 const INICIO: Vector2i = Vector2i(7, 8)
 const CASILLA_JUNTO_ESQUELETO: Vector2i = Vector2i(7, 5)
 const SALIDA: Vector2i = Vector2i(7, 0)
+const ESCENA_NIVEL_1: String = "res://scenes/niveles/nivel_1_guanaco.tscn"
+const SUR_NIVEL_1: Vector2i = Vector2i(7, 8)
 const PASOS_ALEATORIOS: int = 220
 const MAX_SEGUNDOS: float = 150.0
 const ESCALA_TIEMPO: float = 4.0
@@ -46,16 +49,16 @@ func ejecutar() -> void:
 	estado.poner_bandera(estado.BANDERA_TUTORIAL_HECHO)
 	await _cargar_nivel()
 	await _prueba_esqueleto()
-	await _prueba_salida_norte()
 	await _prueba_menu_pausa()
 	await _prueba_posicion_guardada(estado)
+	await _prueba_salida_norte()
 	Engine.time_scale = 1.0
 	_soltar_todo()
 
 
 func _cargar_nivel() -> void:
-	if nivel != null:
-		nivel.queue_free()
+	if current_scene != null and is_instance_valid(current_scene):
+		current_scene.queue_free()
 		await process_frame
 	nivel = (load(ESCENA) as PackedScene).instantiate()
 	root.add_child(nivel)
@@ -170,19 +173,37 @@ func _prueba_salida_cerrada() -> void:
 	comprobar(_alineado(), "tras retroceder queda alineado")
 
 
+## Ida y vuelta: la salida norte lleva al Nivel 1 y su salida sur trae al marcador Norte.
 func _prueba_salida_norte() -> void:
 	jugador.colocar(SALIDA + Vector2i(0, 2), Vector2i.UP)
 	await _fisica(2)
-	_tecla(&"mover_arriba", true)
-	for i: int in 120:
+	await _cruzar_salida(&"mover_arriba")
+	comprobar(current_scene.scene_file_path == ESCENA_NIVEL_1, "la salida norte lleva al Nivel 1 (%s)" % current_scene.scene_file_path)
+	jugador = current_scene.get_node("Entidades/Jugador")
+	comprobar(jugador.casilla == SUR_NIVEL_1 and jugador.direccion == Vector2i.UP,
+			"en el Nivel 1 aparece en la entrada sur mirando al norte (%s)" % jugador.casilla)
+	comprobar(_alineado(), "al llegar al Nivel 1 queda alineado")
+	await _cruzar_salida(&"mover_abajo")
+	comprobar(current_scene.scene_file_path == ESCENA, "la salida sur del Nivel 1 vuelve al Nivel 0")
+	jugador = current_scene.get_node("Entidades/Jugador")
+	comprobar(jugador.casilla == SALIDA + Vector2i.DOWN and jugador.direccion == Vector2i.DOWN,
+			"vuelve al marcador Norte mirando hacia abajo (%s)" % jugador.casilla)
+
+
+## Camina hacia `accion` hasta que empieza el cambio de escena y espera a que termine.
+func _cruzar_salida(accion: StringName) -> void:
+	var transicion: Node = autoload("Transicion")
+	_tecla(accion, true)
+	for i: int in 300:
 		await physics_frame
-		if dialogo.activo:
+		if transicion.ocupada:
 			break
-	_tecla(&"mover_arriba", false)
-	comprobar(jugador.casilla == SALIDA, "llega a la casilla de salida norte (está en %s)" % jugador.casilla)
-	comprobar(dialogo.activo, "la salida norte sin destino muestra «Próximamente»")
-	await _cerrar_dialogo()
-	comprobar(_alineado(), "tras la salida queda alineado")
+	_tecla(accion, false)
+	for i: int in 600:
+		if not transicion.ocupada:
+			break
+		await process_frame
+	await _fisica(2)
 
 
 func _prueba_menu_pausa() -> void:

@@ -49,6 +49,7 @@ var _tiempo_pulsado: float = 0.0
 var _girando: bool = false
 var _seguir_caminando: bool = false
 var _pasos: int = 0
+var _ignorar_pulsaciones: bool = false
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var camara: Camera2D = $Camara
@@ -90,13 +91,21 @@ func puede_actuar() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	if not puede_actuar():
+	if bloqueado or Dialogo.activo or Transicion.ocupada:
+		_ignorar_pulsaciones = true
 		return
-	if Input.is_action_just_pressed(&"menu"):
+	if moviendo:
+		return
+	# Primer cuadro de física tras un texto, un menú o un cambio de escena: si la pantalla va
+	# más rápido que la física (p. ej. a 144 Hz), la tecla que cerró el texto todavía cuenta
+	# como "recién pulsada" aquí y volvería a hablar con el NPC. Se ignora.
+	var ignorar: bool = _ignorar_pulsaciones
+	_ignorar_pulsaciones = false
+	if not ignorar and Input.is_action_just_pressed(&"menu"):
 		_seguir_caminando = false
 		menu_pedido.emit()
 		return
-	if Input.is_action_just_pressed(&"aceptar"):
+	if not ignorar and Input.is_action_just_pressed(&"aceptar"):
 		_seguir_caminando = false
 		_interactuar()
 		return

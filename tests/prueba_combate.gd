@@ -1,6 +1,7 @@
 extends PruebaBase
 ## Hito 4: reglas del motor de combate (GDD 10) y 100 combates simulados.
 ## Criterio: los 100 combates terminan sin errores y ningún dino con PS completos cae de un golpe.
+## Las pruebas de reglas apagan los críticos (daño exacto); los combates simulados los usan.
 
 const COMBATES_SIMULADOS: int = 100
 const MAX_TURNOS: int = 300
@@ -31,6 +32,7 @@ func ejecutar() -> void:
 	_prueba_etapas()
 	_prueba_cambio_de_rival()
 	_prueba_curacion()
+	_prueba_criticos()
 	_simular_combates()
 
 
@@ -69,7 +71,9 @@ func _motor(jugador: DinoInstancia, rivales: Array[DinoInstancia], opciones: Dic
 	golpes.clear()
 	usados.clear()
 	objetos_usados.clear()
-	var motor: MotorCombate = MotorCombate.new(jugador, rivales, opciones, rng)
+	var opciones_motor: Dictionary = {"criticos": false}
+	opciones_motor.merge(opciones, true)
+	var motor: MotorCombate = MotorCombate.new(jugador, rivales, opciones_motor, rng)
 	motor.mensaje.connect(func(t: String) -> void: mensajes.append(t))
 	motor.golpe_recibido.connect(func(l: int, d: int, a: int, b: int, _m: int) -> void: golpes.append([l, d, a, b]))
 	motor.movimiento_usado.connect(func(l: int, m: Movimiento) -> void: usados.append([l, m.id]))
@@ -328,6 +332,45 @@ func _prueba_curacion() -> void:
 	comprobar(j.ps_actual == j.ps_max(), "Fotosíntesis no pasa del máximo")
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
 	comprobar(_hay_mensaje("ya están al máximo"), "Mensaje con PS al máximo")
+
+
+## Golpe crítico: 7.8 % por golpe, ×1.5 de daño y mensaje tras el golpe.
+func _prueba_criticos() -> void:
+	var j: DinoInstancia = _dino(_especie(&"t_rey", ["aranazo"]), _stats(60, 50, 50, 50, 50, 50))
+	var r: DinoInstancia = _dino(_especie(&"trice", ["meneo"]), _stats(2000, 50, 50, 50, 50, 50))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia], {"criticos": true})
+	motor.rng = _rng_fijo(31)
+	var mov: Movimiento = _mov(&"aranazo")
+	var normal_max: int = motor.calcular_dano(motor.jugador, motor.rival, mov, 1.0)
+	var normal_min: int = motor.calcular_dano(motor.jugador, motor.rival, mov, 0.85)
+	var intentos: int = 4000
+	var criticos: int = 0
+	var rangos_ok: bool = true
+	var orden_ok: bool = true
+	for i: int in intentos:
+		r.ps_actual = r.ps_max() - 1
+		mensajes.clear()
+		golpes.clear()
+		motor._ataque_con_dano(motor.jugador, motor.rival, mov)
+		var dano: int = golpes[0][1]
+		if mensajes.has("¡Un golpe crítico!"):
+			criticos += 1
+			orden_ok = orden_ok and mensajes[0] == "¡Un golpe crítico!"
+			rangos_ok = rangos_ok and dano >= roundi(normal_min * 1.5) - 1 and dano <= roundi(normal_max * 1.5) + 1
+		else:
+			rangos_ok = rangos_ok and dano >= normal_min and dano <= normal_max
+	var tasa: float = criticos / float(intentos)
+	comprobar(tasa > 0.06 and tasa < 0.10, "Los críticos salen cerca del 7.8 %% (%.1f %%)" % (tasa * 100.0))
+	comprobar(rangos_ok, "El crítico multiplica el daño ×1.5; el golpe normal no")
+	comprobar(orden_ok, "El mensaje del crítico va justo después del golpe")
+	motor.criticos = false
+	var hubo: bool = false
+	for i: int in 300:
+		r.ps_actual = r.ps_max() - 1
+		mensajes.clear()
+		motor._ataque_con_dano(motor.jugador, motor.rival, mov)
+		hubo = hubo or mensajes.has("¡Un golpe crítico!")
+	comprobar(not hubo, "Con la opción \"criticos\" apagada no hay críticos")
 
 
 # --- 100 combates simulados ---

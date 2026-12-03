@@ -1,14 +1,14 @@
 extends PruebaBase
 ## Hito 1: el catálogo tiene las 14 especies con sus 4 movimientos y los 36 movimientos
-## coinciden con el GDD (8.2, 8.3 y 10.6).
+## coinciden con el GDD (8.2, 8.3 y 10.6) y los cambios de balance del diseño (GDD 15.1).
 
 # id: [tipo, categoria, potencia, pa_max, precision, efectos esperados]
 const MOVIMIENTOS_GDD: Dictionary = {
-	"aranazo": ["Normal", "Dano", 10, 15, 100, []],
+	"aranazo": ["Normal", "Dano", 20, 15, 100, []],
 	"meneo": ["Normal", "Estado", 0, 10, 100, ["etapa"]],
-	"bola_de_fuego": ["Fuego", "Dano", 20, 15, 100, ["quemar"]],
+	"bola_de_fuego": ["Fuego", "Dano", 35, 15, 100, ["quemar"]],
 	"explosion_de_almas": ["Fuego", "Dano", 80, 5, 80, []],
-	"coletazo": ["Normal", "Dano", 10, 15, 100, []],
+	"coletazo": ["Normal", "Dano", 15, 15, 100, []],
 	"coletazo_marino": ["Normal", "Dano", 60, 7, 85, []],
 	"salto_agil": ["Normal", "Estado", 0, 10, 100, ["etapa"]],
 	"mordisco_pirico": ["Fuego", "Dano", 30, 12, 100, ["retroceso"]],
@@ -29,7 +29,7 @@ const MOVIMIENTOS_GDD: Dictionary = {
 	"octocontrol": ["Normal", "Estado", 0, 10, 100, ["etapa", "etapa", "no_consecutivo"]],
 	"embestida": ["Normal", "Dano", 25, 15, 100, []],
 	"fotosintesis": ["Planta", "Curacion", 0, 10, 85, ["curar"]],
-	"golpe_otonal": ["Planta", "Dano", 35, 15, 100, []],
+	"golpe_otonal": ["Planta", "Dano", 40, 15, 100, []],
 	"hojas_vibrantes": ["Planta", "Dano", 40, 15, 100, []],
 	"llamado_aurora": ["Planta", "Dano", 45, 10, 100, ["etapa"]],
 	"cuello_hoja": ["Planta", "Dano", 60, 10, 80, ["retroceso_al_fallar"]],

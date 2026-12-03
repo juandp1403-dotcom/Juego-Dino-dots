@@ -8,5 +8,5 @@ id = &"golpe_otonal"
 nombre = "Golpe otoñal"
 tipo = "Planta"
 categoria = "Dano"
-potencia = 35
+potencia = 40
 pa_max = 15

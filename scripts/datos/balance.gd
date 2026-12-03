@@ -17,6 +17,9 @@ const FACTOR_DANO: float = 0.4
 const AZAR_DANO_MIN: float = 0.85
 const AZAR_DANO_MAX: float = 1.00
 const DANO_MINIMO: int = 1
+## Golpe crítico (diseño, "Ataque crítico"): 7.8 % por golpe que hace daño.
+const PROB_CRITICO: float = 0.078
+const MULTIPLICADOR_CRITICO: float = 1.5
 ## Un dino con los PS al máximo no puede caer de un solo golpe: se queda con 1 PS.
 const PROTECCION_GOLPE_UNICO: bool = true
 ## Agua: (Atq + 0.25·Vel) / 1.25 y Planta: (Atq + 0.5·PS) / 1.5 si es true.
@@ -42,7 +45,7 @@ const IA_LIDER_PROB_MEJOR: float = 0.70
 # --- Economía (GDD 11) ---
 const MONEDAS_INICIALES: int = 150
 const MONEDAS_VICTORIA: int = 25
-const MONEDAS_DERROTA: int = 10
+const MONEDAS_DERROTA: int = 15
 const MONEDAS_STELLER: int = 100
 const PRECIO_POCION: int = 50
 const POCIONES_INICIALES: int = 5

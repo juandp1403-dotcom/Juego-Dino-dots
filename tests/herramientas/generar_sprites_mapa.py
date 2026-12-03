@@ -6,10 +6,13 @@ Salida:
                                             filas 0-1: casillas sueltas (ver CASILLAS)
                                             filas 2-3: camino con bordes (16 variantes)
                                             filas 4-5: agua con orilla (16 variantes)
-  assets/sprites/tiles/esqueleto_bolsa.png  esqueleto humano con la bolsa (32x20)
+  assets/sprites/tiles/esqueleto_bolsa.png  esqueleto humano con la bolsa (32x24)
+  assets/sprites/tiles/cartel.png           cartel de madera (16x16)
   assets/sprites/personajes/hombre.png      jugador: 3 cuadros x 4 direcciones de 16x32
   assets/sprites/personajes/mujer.png       (filas: abajo, arriba, izquierda, derecha;
                                              columnas: quieto, paso A, paso B)
+  assets/sprites/personajes/{arthur,josefina,steller}.png   NPC del Nivel 1, misma
+                                             distribución (Arthur: cuadros de 22x32 por el bastón)
 Variantes con bordes: índice = máscara de vecinos del mismo tipo (N=1, E=2, S=4, O=8).
 Los personajes siguen la guía de diseño del autor (imágenes de Gemini) con proporciones
 de RPG de GBA: cabeza grande, cuerpo corto (unos 22 px de alto en una celda de 16x32).
@@ -241,6 +244,61 @@ def casilla_rejilla(filas: list[str], nombre: str) -> Image.Image:
 	return img
 
 
+# Tienda de pieles de los neandertales (2x2 casillas): palos cruzados arriba, pieles
+# cosidas y la entrada oscura abajo. Se corta en 4 casillas del atlas (11-14).
+PIEL_TIENDA = (0xC8, 0x9A, 0x60, 255)
+PIEL_TIENDA_SOMBRA = (0xA0, 0x74, 0x44, 255)
+PIEL_TIENDA_CLARA = (0xDC, 0xB4, 0x7C, 255)
+ENTRADA = (0x3A, 0x24, 0x16, 255)
+
+
+def imagen_tienda() -> Image.Image:
+	img = Image.new("RGBA", (2 * T, 2 * T), TRANSPARENTE)
+	d = ImageDraw.Draw(img)
+	# Sombra en el suelo.
+	d.ellipse([1, 26, 30, 31], fill=(0x4A, 0x52, 0x26, 140))
+	# Palos que sobresalen por arriba.
+	d.line([11, 0, 17, 8], fill=CONTORNO, width=3)
+	d.line([20, 0, 14, 8], fill=CONTORNO, width=3)
+	d.line([12, 1, 16, 7], fill=TIERRA)
+	d.line([19, 1, 15, 7], fill=TIERRA)
+	# Cuerpo de la tienda: mitad izquierda iluminada y mitad derecha en sombra.
+	d.polygon([(15, 4), (16, 4), (31, 29), (0, 29)], fill=PIEL_TIENDA, outline=CONTORNO)
+	d.polygon([(16, 5), (30, 28), (17, 28)], fill=PIEL_TIENDA_SOMBRA)
+	# Costuras entre pieles.
+	for (x0, y0, x1, y1) in [(9, 16, 5, 27), (23, 16, 26, 27), (13, 10, 11, 16), (19, 10, 21, 16)]:
+		d.line([x0, y0, x1, y1], fill=PIEL_TIENDA_SOMBRA if x0 < 16 else ENTRADA)
+	for (x, y) in [(6, 20), (8, 24), (4, 26), (11, 14)]:
+		img.putpixel((x, y), PIEL_TIENDA_CLARA)
+	# Manchas del pelaje.
+	for (x, y) in [(10, 21), (7, 25), (22, 22), (25, 25), (13, 12)]:
+		img.putpixel((x, y), TIERRA)
+		img.putpixel((x + 1, y), TIERRA)
+	# Entrada con la solapa recogida.
+	d.polygon([(16, 13), (21, 28), (11, 28)], fill=ENTRADA, outline=CONTORNO)
+	d.line([16, 13, 20, 28], fill=PIEL_TIENDA_CLARA)
+	d.line([0, 29, 31, 29], fill=CONTORNO)
+	return img
+
+
+def casilla_fogata() -> Image.Image:
+	img = Image.new("RGBA", (T, T), TRANSPARENTE)
+	d = ImageDraw.Draw(img)
+	d.ellipse([1, 8, 14, 15], fill=(0x4A, 0x52, 0x26, 140))
+	# Anillo de piedras.
+	for (x, y) in [(1, 11), (4, 13), (8, 14), (12, 13), (14, 10), (3, 9), (12, 8)]:
+		d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=ROCA, outline=CONTORNO)
+	# Leños cruzados.
+	d.line([4, 12, 11, 9], fill=CONTORNO, width=3)
+	d.line([4, 9, 11, 12], fill=CONTORNO, width=3)
+	d.line([5, 12, 10, 10], fill=TIERRA)
+	d.line([5, 9, 10, 11], fill=TIERRA)
+	# Llama.
+	d.polygon([(8, 1), (11, 7), (10, 10), (6, 10), (5, 7)], fill=(0xD8, 0x64, 0x2A, 255), outline=CONTORNO)
+	d.polygon([(8, 4), (9, 8), (7, 9), (6, 8)], fill=(0xF0, 0xC0, 0x40, 255))
+	return img
+
+
 def generar_atlas() -> None:
 	rng = random.Random(7)
 	sueltas = [
@@ -256,6 +314,10 @@ def generar_atlas() -> None:
 		casilla_rejilla(CRANEO, "craneo"),        # 9 cráneo de dino (bloquea)
 		casilla_rejilla(HUEVO_ROTO, "huevo"),     # 10 huevo roto (decorado)
 	]
+	tienda = imagen_tienda()
+	for (cx, cy) in [(0, 0), (1, 0), (0, 1), (1, 1)]:   # 11-14 tienda (bloquea)
+		sueltas.append(tienda.crop((cx * T, cy * T, cx * T + T, cy * T + T)))
+	sueltas.append(casilla_fogata())             # 15 fogata (bloquea)
 	atlas = Image.new("RGBA", (T * COLUMNAS_ATLAS, T * 6), TRANSPARENTE)
 	for i, casilla in enumerate(sueltas):
 		atlas.paste(casilla, ((i % COLUMNAS_ATLAS) * T, (i // COLUMNAS_ATLAS) * T))
@@ -269,34 +331,43 @@ def generar_atlas() -> None:
 
 # ---------------------------------------------------------------- esqueleto
 
-def hueso(d: ImageDraw.ImageDraw, a: tuple, b: tuple) -> None:
-	d.line([a, b], fill=CONTORNO, width=4)
-	d.line([a, b], fill=HUESO, width=2)
+# Esqueleto tendido con la bolsa de piel, dibujado a mano siguiendo la imagen del autor:
+# cráneo arriba, costillas en diagonal, un brazo estirado, la mano sobre la bolsa
+# (con solapa y hebillas) y las piernas hacia abajo a la derecha.
+ESQUELETO = [
+	"..........KKKKK.................",
+	"........KKBBBBBKK...............",
+	".......KBBBBBBBBBK..............",
+	".......KBBBBBBBBbK..............",
+	"......KBKKKBBKKKBK..............",
+	"......KBKKKBBKKKbK..............",
+	"......KBBBBKKBBBbK..............",
+	".......KBKBKBKBbK..KKKK.........",
+	"........KKKKKKKKKKBBBBKKKK......",
+	".......KBK..KBBKBKBKBBBBBBKK....",
+	"......KBK..KBKBKBKBK.KKKBBBBK...",
+	".....KBK...KBKBKBKBK....KKKBBK..",
+	"..KKKKBKK..KBKBKBKBKK......KBBK.",
+	".KTTTTBTKK..KKBKBKBBBKK....KKK..",
+	"KTTTTTKKTTK...KKKKBBBBBK........",
+	"KtttttttttK.....KBBKKBBBKK......",
+	"KTThTTTThTK.....KBK..KKBBBKK....",
+	"KTThTTTThTTK....KBBK...KKBBBKK..",
+	"KtTTTTTTTTtK.....KBBK....KKBBBK.",
+	"KTTTTTTTTTTK......KBBK.....KBBK.",
+	".KtttttttttK.......KBBKK...KKBK.",
+	"..KKKKKKKKK.........KKBBK...KK..",
+	"......sssssssssssssssssKKs......",
+	"................................",
+]
 
 
 def generar_esqueleto() -> None:
-	"""Esqueleto humano tendido junto a una bolsa de piel (guía: imagen del autor).
-	Mide 32x20: ocupa 2 casillas y sobresale 4 px hacia arriba."""
-	img = Image.new("RGBA", (32, 20), TRANSPARENTE)
-	d = ImageDraw.Draw(img)
-	oy = 4
-	d.ellipse([2, 13 + oy, 30, 16 + oy], fill=(0x4A, 0x52, 0x26, 120))      # sombra
-	# Bolsa de piel con correa, a la izquierda (debajo del brazo).
-	d.ellipse([0, 4 + oy, 11, 13 + oy], fill=TIERRA, outline=CONTORNO)
-	d.rectangle([2, 4 + oy, 9, 6 + oy], fill=TIERRA_OSCURA)
-	d.line([1, 6 + oy, 10, 6 + oy], fill=CONTORNO)
-	d.point([(4, 9 + oy), (7, 10 + oy)], fill=(0xC0, 0x8A, 0x4E, 255))
-	d.arc([3, -2 + oy, 14, 8 + oy], 180, 300, fill=CONTORNO)               # correa
-	hueso(d, (13, 7 + oy), (22, 9 + oy))                                     # columna
-	for x in (14, 17, 20):                                                   # costillas
-		hueso(d, (x, 3 + oy), (x + 1, 12 + oy))
-	hueso(d, (14, 4 + oy), (8, 8 + oy))                                      # brazo sobre la bolsa
-	hueso(d, (22, 8 + oy), (31, 5 + oy))                                     # piernas
-	hueso(d, (22, 10 + oy), (30, 13 + oy))
-	d.ellipse([20, 6 + oy, 25, 12 + oy], fill=HUESO, outline=CONTORNO)        # pelvis
-	d.ellipse([9, -1 + oy, 17, 7 + oy], fill=HUESO, outline=CONTORNO)         # cráneo
-	for x, y in [(11, 2), (12, 2), (14, 2), (15, 2), (13, 4)]:
-		img.putpixel((x, y + oy), CONTORNO)
+	"""Esqueleto con la bolsa: 32x24, ocupa 2 casillas y sobresale 8 px hacia arriba."""
+	comprobar(ESQUELETO, 32, "esqueleto")
+	img = Image.new("RGBA", (32, len(ESQUELETO)), TRANSPARENTE)
+	rejilla(img, ESQUELETO, {"K": CONTORNO, "B": HUESO, "b": HUESO_SOMBRA, "T": TIERRA,
+			"t": TIERRA_OSCURA, "h": (0xD8, 0xB0, 0x60, 255), "s": (0x4A, 0x52, 0x26, 110)})
 	guardar(img, "assets/sprites/tiles/esqueleto_bolsa.png")
 
 
@@ -485,6 +556,270 @@ PALETA_H = {**PIEL, "H": (0x3A, 0x24, 0x16, 255), "h": (0x5E, 0x3E, 0x26, 255),
 PALETA_M = {**PIEL, "H": (0x6E, 0x3E, 0x1E, 255), "h": (0x9A, 0x5E, 0x30, 255),
 			"D": (0xC8, 0xA0, 0x70, 255), "d": (0x9A, 0x74, 0x48, 255), "B": (0x5A, 0x34, 0x18, 255)}
 
+# ---------------------------------------------------------------- NPC del Nivel 1 (GDD 4.2)
+
+# Arthur: anciano calvo con barba blanca larga, ropa de pieles y bastón con un cráneo
+# pequeño de tricerátops (cuadros de 22 px de ancho para que quepa el bastón).
+CABEZA_ARTHUR = {
+	"abajo": [
+		"................",
+		"....KKKKKKKK....",
+		"...KSSSSSSSSK...",
+		"..KSSSSSSSSSsK..",
+		".KWSSSSSSSSSsWK.",
+		".KWWWWSSSSWWWWK.",
+		".KWSSKSSSSKSSWK.",
+		".KWSSSSssSSSSWK.",
+		".KWWWWWWWWWWWWK.",
+		".KWWWWKKKKWWWWK.",
+		"..KWWWWWWWWWWK..",
+		"...KWWWwWWWWK...",
+	],
+	"arriba": [
+		"................",
+		"....KKKKKKKK....",
+		"...KSSSSSSSSK...",
+		"..KSSSSSSSSSSK..",
+		".KWSSSSSSSSSSWK.",
+		".KWSSSSSSSsSSWK.",
+		".KWWSSSSSSSSWWK.",
+		".KWWWWWWWWWWWWK.",
+		".KWWWWWWWWWWWWK.",
+		".KWWWwWWWWwWWWK.",
+		"..KWWWWWWWWWWK..",
+		"...KKWWWWWWKK...",
+	],
+	"izquierda": [
+		"................",
+		".....KKKKKKK....",
+		"....KSSSSSSSK...",
+		"...KSSSSSSSSsK..",
+		"..KSSSSSSSSSWWK.",
+		"..KWWWSSSSSWWWK.",
+		".KSKSSSSSSSWWWK.",
+		"KSSSSSSSSSWWWK..",
+		"KWWWWWSSSSWWWK..",
+		"KWWWWWWWSSWWK...",
+		".KWWWWWWWWWK....",
+		"..KWWWwWWWK.....",
+	],
+}
+CUERPO_ARTHUR = {
+	"abajo": [
+		"..KRRKWWWWKRRK..",
+		".KRRRRKWWKRRRRK.",
+		".KSKRRRKKRRRKSK.",
+		".KSKRrRRRRrRKSK.",
+		"..KKRRRRRRRRKK..",
+		"..KRRrRRRRrRRK..",
+	],
+	"arriba": [
+		"..KRRRRRRRRRRK..",
+		".KRRRRRRRRRRRRK.",
+		".KSKRRRrRRRRKSK.",
+		".KSKRRRRRRRRKSK.",
+		"..KKRRRRrRRRKK..",
+		"..KRRrRRRRrRRK..",
+	],
+	"izquierda": [
+		".....KWWWRRK....",
+		"....KWWWKRRRK...",
+		"....KSKRRRRRK...",
+		"....KSKRrRRRK...",
+		"....KRRRRRRRK...",
+		"....KRrRRRrRK...",
+	],
+}
+# La túnica llega a los pies.
+PIERNAS_TUNICA = {
+	"frente": [
+		["..KRRRRRRRRRRK..", "..KrRRrRRrRRrK..", "...KTTK..KTTK...", "...KKKK..KKKK..."],
+		["..KRRRRRRRRRRK..", "..KrRRrRRrRRrK..", "...KTTK..KKKK...", "...KKKK........."],
+	],
+	"lado": [
+		["....KRRRRRRK....", "....KrRRrRRK....", "....KTTTTK......", "....KKKKKK......"],
+		["...KRRRRRRRK....", "...KrRRrRRrK....", "...KTTK.KTTK....", "...KKKK.KKKK...."],
+		["....KRRRRRRK....", "....KRrRRrRK....", "....KTTKKTTK....", "....KKKK.KKK...."],
+	],
+}
+ANCHO_ARTHUR = 22
+# Bastón a la izquierda del cuerpo, con el cráneo (cuernos y gola) arriba.
+BASTON = [
+	"K...K.................",
+	"KBKKBK................",
+	".KBBBK................",
+	"KBKBKBK...............",
+	"KBBBBBK...............",
+	".KBBBK................",
+	"..KtK.................",
+] + ["..KtK................."] * 23 + ["..KKK.................", "......................"]
+PALETA_ARTHUR = {**PIEL, "W": (0xEC, 0xE8, 0xDE, 255), "w": (0xB8, 0xB2, 0xA6, 255),
+		"R": (0x9A, 0x6A, 0x3A, 255), "r": (0x6A, 0x44, 0x22, 255), "t": (0x7A, 0x4A, 0x26, 255),
+		"B": HUESO}
+
+# Josefina: rubia con moño, piel clara y vestido blanco con manchas marrones (jirafa).
+CABEZA_JOSEFINA = {
+	"abajo": [
+		"......KKKK......",
+		".....KYYYyK.....",
+		"....KKYYYYKK....",
+		"...KYYKKKKYYK...",
+		"..KYYYYYYYYYYK..",
+		".KYYYYYyYYYYYYK.",
+		".KYSSSSSSSSSSYK.",
+		".KYSSKSSSSKSSYK.",
+		".KySSKSSSSKSSyK.",
+		"..KsSSSSSSSSsK..",
+		"...KsSSmmSSsK...",
+		"....KKssssKK....",
+	],
+	"arriba": [
+		"......KKKK......",
+		".....KYYYyK.....",
+		"....KKYYYYKK....",
+		"...KYYKKKKYYK...",
+		"..KYYYYYYYYYYK..",
+		".KYYYYYyYYYYYYK.",
+		".KYYYYYYYYYYYYK.",
+		".KYYYyYYYYYyYYK.",
+		".KyYYYYYYYYYYyK.",
+		"..KyYYYYYYYYyK..",
+		"...KKSSSSSSKK...",
+		"....KKSSSSKK....",
+	],
+	"izquierda": [
+		".......KKKK.....",
+		"......KYYYyK....",
+		".....KKYYYYKK...",
+		"....KYYKKKKYK...",
+		"...KYYYYYYYYYK..",
+		"..KYYYYYYyYYYYK.",
+		"..KSSSSYYYYYYYK.",
+		".KSKSSSSYYYYYYK.",
+		".KSKSSSSSYYYYK..",
+		"KSSSSSSSSYYYK...",
+		".KKmSSSSSKyK....",
+		"..KKKssSSKK.....",
+	],
+}
+CUERPO_JOSEFINA = {
+	"abajo": [
+		"....KSSVVVSK....",
+		".KSKVVVVvVVVKSK.",
+		".KSKVvVVVVVVKSK.",
+		".KsKVVVVVvVVKsK.",
+		"...KVVvVVVVVK...",
+		"..KVVVVVVvVVVK..",
+	],
+	"izquierda": [
+		".....KSSVVK.....",
+		"....KVVVVvVK....",
+		"....KSSVVVVK....",
+		"....KsSVvVVK....",
+		"....KVVVVvVK....",
+		"...KVVvVVVVVK...",
+	],
+}
+PALETA_JOSEFINA = {**PIEL, "S": (0xF0, 0xC8, 0x9E, 255), "s": (0xC8, 0x9A, 0x70, 255),
+		"Y": (0xF0, 0xB8, 0x58, 255), "y": (0xC8, 0x84, 0x34, 255),
+		"V": (0xF4, 0xEE, 0xE0, 255), "v": (0x9A, 0x5A, 0x2A, 255), "m": (0xB8, 0x48, 0x38, 255)}
+
+# Steller: casco hecho con el cráneo de un dinosaurio carnívoro, barba y pieles.
+CABEZA_STELLER = {
+	"abajo": [
+		"...KK......KK...",
+		"..KBBK.KK.KBBK..",
+		"..KBBKKBBKKBBK..",
+		".KBBBBBBBBBBBBK.",
+		".KBKKBBBBBBKKBK.",
+		".KBKKBbBBbBKKBK.",
+		"KBBBBBBBBBBBBBBK",
+		"KKBKBKBKBKBKBKKK",
+		".KSSKSSSSSSKSSK.",
+		".KSSSSSssSSSSSK.",
+		".KHHHHKKKKHHHHK.",
+		"..KHHHHHHHHHHK..",
+	],
+	"arriba": [
+		"...KK......KK...",
+		"..KBBK.KK.KBBK..",
+		"..KBBKKBBKKBBK..",
+		".KBBBBBBBBBBBBK.",
+		".KBBBBBbBBBBBBK.",
+		".KBbBBBBBBBBbBK.",
+		"KBBBBBBBBBBBBBBK",
+		"KbBBBBBbBBBBBBbK",
+		".KHHHHHHHHHHHHK.",
+		".KHHhHHHHHHhHHK.",
+		"..KHHHHHHHHHHK..",
+		"...KKSSSSSSKK...",
+	],
+	"izquierda": [
+		"..........KK....",
+		"......KK.KBBK...",
+		"..KKKKBBKKBBK...",
+		".KBBBBBBBBBBBK..",
+		"KBKKBBBBBBBBBBK.",
+		"KBKKBBBbBBBbBBK.",
+		"KBBBBBBBBBBBBBK.",
+		"KBKBKBKBBBBBBBK.",
+		".KSKSSSSHHHHHK..",
+		"KSSSSSSSHHHHK...",
+		".KHHHKSSHHHHK...",
+		"..KHHHHHHHHK....",
+	],
+}
+CUERPO_STELLER = {
+	"abajo": [
+		"..KFFfFFFFfFFK..",
+		".KSKFFFFFFFFKSK.",
+		".KSKFfFFFFfFKSK.",
+		".KSKFFFFfFFFKSK.",
+		"..KKTTTTTTTTKK..",
+		"..KfFfKffKfFfK..",
+	],
+	"izquierda": [
+		".....KFFFFK.....",
+		"....KFFfFFFK....",
+		"....KSSFFFFK....",
+		"....KsSFfFFK....",
+		"....KTTTTTTK....",
+		"....KfFKfFfK....",
+	],
+}
+PALETA_STELLER = {**PIEL, "S": (0xC8, 0x8C, 0x5E, 255), "s": (0x98, 0x62, 0x3C, 255),
+		"B": HUESO, "b": HUESO_SOMBRA, "H": (0x3A, 0x24, 0x16, 255), "h": (0x5E, 0x3E, 0x26, 255),
+		"F": (0x7A, 0x5A, 0x3A, 255), "f": (0x4E, 0x38, 0x22, 255), "T": (0x5A, 0x34, 0x18, 255)}
+
+
+# ---------------------------------------------------------------- cartel
+
+CARTEL = [
+	"................",
+	"................",
+	".KKKKKKKKKKKKKK.",
+	"KMMMMMMMMMMMMMMK",
+	"KMmKKmMKKKMmKmMK",
+	"KMMMMMMMMMMMMMMK",
+	"KMmKKKmMKKmKKMMK",
+	"KMMMMMMMMMMMMMMK",
+	"KmmmmmmmmmmmmmmK",
+	".KKKKKKKKKKKKKK.",
+	"......KMmK......",
+	"......KMmK......",
+	"......KMmK......",
+	"......KMmK......",
+	".....sKMmKs.....",
+	"......KKKK......",
+]
+
+
+def generar_cartel() -> None:
+	comprobar(CARTEL, T, "cartel")
+	img = Image.new("RGBA", (T, T), TRANSPARENTE)
+	rejilla(img, CARTEL, {"K": CONTORNO, "M": TIERRA, "m": TIERRA_OSCURA, "s": (0x4A, 0x52, 0x26, 140)})
+	guardar(img, "assets/sprites/tiles/cartel.png")
+
 
 def espejo(filas: list[str]) -> list[str]:
 	return [f[::-1] for f in filas]
@@ -497,22 +832,38 @@ def cuadro(cabeza: list[str], cuerpo: list[str], piernas: list[str]) -> list[str
 	return filas
 
 
-def generar_personaje(nombre: str, cabezas: dict, cuerpos: dict, paleta: dict) -> None:
+def generar_personaje(nombre: str, cabezas: dict, cuerpos: dict, paleta: dict, piernas_propias: dict | None = None,
+		ancho: int = T, extras: dict | None = None) -> None:
+	"""Hoja de 3 cuadros x 4 direcciones. `extras` (rejillas de ancho x 32 por dirección,
+	como el bastón de Arthur) se pinta encima; el cuerpo va centrado en el cuadro."""
+	piernas_todas = piernas_propias or PIERNAS
 	cuerpo_arriba = cuerpos.get("arriba", espejo(cuerpos["abajo"]))
-	frente = PIERNAS["frente"]
+	frente = piernas_todas["frente"]
 	direcciones = [
-		(cabezas["abajo"], cuerpos["abajo"], [frente[0], frente[1], espejo(frente[1])]),
-		(cabezas["arriba"], cuerpo_arriba, [frente[0], espejo(frente[1]), frente[1]]),
-		(cabezas["izquierda"], cuerpos["izquierda"], PIERNAS["lado"]),
+		("abajo", cabezas["abajo"], cuerpos["abajo"], [frente[0], frente[1], espejo(frente[1])]),
+		("arriba", cabezas["arriba"], cuerpo_arriba, [frente[0], espejo(frente[1]), frente[1]]),
+		("izquierda", cabezas["izquierda"], cuerpos["izquierda"], piernas_todas["lado"]),
 	]
-	img = Image.new("RGBA", (T * 3, 32 * 4), TRANSPARENTE)
-	for fila, (cabeza, cuerpo, piernas) in enumerate(direcciones):
+	margen = (ancho - T) // 2
+	extras = extras or {}
+	if "abajo" in extras and "arriba" not in extras:
+		extras["arriba"] = espejo(extras["abajo"])
+	for direccion, rejilla_extra in extras.items():
+		comprobar(rejilla_extra, ancho, f"{nombre} extra {direccion}")
+	img = Image.new("RGBA", (ancho * 3, 32 * 4), TRANSPARENTE)
+	for fila, (direccion, cabeza, cuerpo, piernas) in enumerate(direcciones):
 		for col, pierna in enumerate(piernas):
-			filas = cuadro(cabeza, cuerpo, pierna)
-			rejilla(img, filas, paleta, col * T, fila * 32)
+			filas = ["." * margen + f + "." * margen for f in cuadro(cabeza, cuerpo, pierna)]
+			if direccion in extras:
+				filas = [encima(a, b) for a, b in zip(filas, extras[direccion])]
+			rejilla(img, filas, paleta, col * ancho, fila * 32)
 			if fila == 2:  # derecha = izquierda en espejo
-				rejilla(img, espejo(filas), paleta, col * T, 3 * 32)
+				rejilla(img, espejo(filas), paleta, col * ancho, 3 * 32)
 	guardar(img, f"assets/sprites/personajes/{nombre}.png")
+
+
+def encima(fondo: str, frente: str) -> str:
+	return "".join(b if b != "." else a for a, b in zip(fondo, frente))
 
 
 def guardar(img: Image.Image, ruta: str) -> None:
@@ -527,3 +878,8 @@ if __name__ == "__main__":
 	generar_esqueleto()
 	generar_personaje("hombre", CABEZA_H, CUERPO_H, PALETA_H)
 	generar_personaje("mujer", CABEZA_M, CUERPO_M, PALETA_M)
+	generar_personaje("arthur", CABEZA_ARTHUR, CUERPO_ARTHUR, PALETA_ARTHUR, PIERNAS_TUNICA, ANCHO_ARTHUR,
+			{"abajo": BASTON, "izquierda": BASTON})
+	generar_personaje("josefina", CABEZA_JOSEFINA, CUERPO_JOSEFINA, PALETA_JOSEFINA)
+	generar_personaje("steller", CABEZA_STELLER, CUERPO_STELLER, PALETA_STELLER)
+	generar_cartel()

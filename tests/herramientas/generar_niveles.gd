@@ -1,0 +1,332 @@
+extends SceneTree
+## Herramienta: genera el TileSet del prado y las escenas de los niveles a partir de sus
+## mapas en texto (Nivel 0 — Prado inicial y Nivel 1 — Tribu Guanaco).
+## Uso (desde la raíz):  godot --headless --path . -s res://tests/herramientas/generar_niveles.gd
+## OJO: sobrescribe assets/sprites/tiles/prado.tres y las escenas de scenes/niveles/
+## (los cambios hechos a mano en el editor se pierden). Ejecutar antes:  godot --headless --import
+
+const RUTA_ATLAS: String = "res://assets/sprites/tiles/prado.png"
+const RUTA_TILESET: String = "res://assets/sprites/tiles/prado.tres"
+const RUTA_NIVEL_0: String = "res://scenes/niveles/nivel_0_prado.tscn"
+const RUTA_NIVEL_1: String = "res://scenes/niveles/nivel_1_guanaco.tscn"
+const ESCENA_JUGADOR: String = "res://scenes/entidades/jugador.tscn"
+const ESCENA_NPC: String = "res://scenes/entidades/npc.tscn"
+const SCRIPT_INTERACTUABLE: String = "res://scripts/entidades/interactuable.gd"
+const SCRIPT_SALIDA: String = "res://scripts/entidades/salida.gd"
+const T: int = 16
+const COLUMNAS_ATLAS: int = 8
+const CAPA_INTERACTUABLES: int = 1 << 3
+const CAPA_SALIDAS: int = 1 << 4
+
+## Casillas sueltas del atlas, en el orden de generar_sprites_mapa.py.
+enum Casilla {
+	PASTO, FLORES, PASTO_2, COPA, TRONCO, BOSQUE, ROCA, ARBUSTO, COSTILLAS, CRANEO, HUEVO,
+	TIENDA_AI, TIENDA_AD, TIENDA_BI, TIENDA_BD, FOGATA,
+}
+## Camino y agua tienen 16 variantes con bordes: índice base + máscara de vecinos (N=1, E=2, S=4, O=8).
+const CAMINO_BASE: int = 16
+const AGUA_BASE: int = 32
+const BLOQUEAN: Array[int] = [
+	Casilla.COPA, Casilla.TRONCO, Casilla.BOSQUE, Casilla.ROCA,
+	Casilla.ARBUSTO, Casilla.COSTILLAS, Casilla.CRANEO,
+	Casilla.TIENDA_AI, Casilla.TIENDA_AD, Casilla.TIENDA_BI, Casilla.TIENDA_BD, Casilla.FOGATA,
+]
+const VECINOS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+
+## Leyenda de los mapas (pantalla fija de 15x10 casillas = 240x160 px):
+##   T bosque denso   A árbol (copa; el tronco va en la casilla de abajo, marcada con |)
+##   . pasto   , flores   = camino   ~ agua   o roca   b arbusto
+##   r costillas de dino   c cráneo de dino   e huevo roto (decorado, no bloquea)
+##   P p / Q q  tienda de pieles de 2x2 (arriba izq./der., abajo izq./der.)   f fogata
+##   N U S  camino con salida o inicio (las salidas y los puntos se definen en NIVELES)
+const CAMINO: String = "=NSU"
+const SUELO: Dictionary = {",": Casilla.FLORES}
+const OBSTACULOS: Dictionary = {
+	"T": Casilla.BOSQUE, "A": Casilla.COPA, "|": Casilla.TRONCO, "o": Casilla.ROCA, "b": Casilla.ARBUSTO,
+	"r": Casilla.COSTILLAS, "c": Casilla.CRANEO, "e": Casilla.HUEVO,
+	"P": Casilla.TIENDA_AI, "p": Casilla.TIENDA_AD, "Q": Casilla.TIENDA_BI, "q": Casilla.TIENDA_BD,
+	"f": Casilla.FOGATA,
+}
+
+## Puntos: nombre → [casilla, dirección]. Salidas: nombre → [casilla, destino, punto de destino].
+const NIVELES: Array[Dictionary] = [
+	{
+		"nombre": "Nivel0Prado",
+		"escena": RUTA_NIVEL_0,
+		"script": "res://scripts/niveles/nivel_0_prado.gd",
+		"mapa": [
+			"TTTTTTANATTTTTT",
+			"TA.A.,|=|.,A.AT",
+			"T|.|.e.=...|.|T",
+			"T.c....=.....bT",
+			"T..,...=.....rT",
+			"T.~~...=......T",
+			"T~~~...=...e..T",
+			"T.~~..,=..o...T",
+			"T.....,S......T",
+			"TTTTTTTTTTTTTTT",
+		],
+		"puntos": {
+			"Inicio": [Vector2i(7, 8), Vector2i.UP],
+			"Norte": [Vector2i(7, 1), Vector2i.DOWN],
+		},
+		"salidas": {
+			"SalidaNorte": [Vector2i(7, 0), RUTA_NIVEL_1, "Sur"],
+		},
+	},
+	{
+		"nombre": "Nivel1Guanaco",
+		"escena": RUTA_NIVEL_1,
+		"script": "res://scripts/niveles/nivel_1_guanaco.gd",
+		# Steller tapa la salida en (7,1) y al perder se aparta al hueco (6,1), cerrado por el
+		# cráneo y el arbusto para que el jugador no pueda ocuparlo antes.
+		"mapa": [
+			"TTTTTTTNTTTTTTT",
+			"TA...c.=...r.AT",
+			"T|...,b=.....|T",
+			"T.Pp...=...Pp.T",
+			"T.Qq...=...Qq.T",
+			"T..,=======.,.T",
+			"T.b....=....e.T",
+			"Tr..f..=......T",
+			"T.,..o.=...,..T",
+			"TTTTTTTUTTTTTTT",
+		],
+		"puntos": {
+			"Inicio": [Vector2i(7, 8), Vector2i.UP],
+			"Sur": [Vector2i(7, 8), Vector2i.UP],
+			"JuntoJosefina": [Vector2i(10, 5), Vector2i.UP],
+		},
+		"salidas": {
+			"SalidaNorte": [Vector2i(7, 0), "", ""],
+			"SalidaSur": [Vector2i(7, 9), RUTA_NIVEL_0, "Norte"],
+		},
+	},
+]
+
+
+func _initialize() -> void:
+	await process_frame
+	var tileset: TileSet = _crear_tileset()
+	var codigo: int = 0
+	for datos: Dictionary in NIVELES:
+		var mapa: PackedStringArray = datos["mapa"]
+		if not _comprobar_mapa(mapa, datos["nombre"]):
+			codigo = 1
+			continue
+		var raiz: Node2D = _crear_nivel(datos, tileset)
+		var escena: PackedScene = PackedScene.new()
+		var error: Error = escena.pack(raiz)
+		if error == OK:
+			error = ResourceSaver.save(escena, datos["escena"])
+		print("Escena %s: %s" % [datos["escena"], error_string(error)])
+		raiz.free()
+		if error != OK:
+			codigo = 1
+	quit(codigo)
+
+
+func _comprobar_mapa(mapa: PackedStringArray, nombre: String) -> bool:
+	var ok: bool = true
+	for y: int in mapa.size():
+		if mapa[y].length() != mapa[0].length():
+			printerr("%s, fila %d: mide %d y no %d" % [nombre, y, mapa[y].length(), mapa[0].length()])
+			ok = false
+		for x: int in mapa[y].length():
+			var c: String = mapa[y][x]
+			if c == "A" and _letra(mapa, Vector2i(x, y + 1)) != "|":
+				printerr("%s: árbol en (%d,%d) sin tronco debajo" % [nombre, x, y])
+				ok = false
+			if c == "P" and (_letra(mapa, Vector2i(x + 1, y)) != "p" or _letra(mapa, Vector2i(x, y + 1)) != "Q" \
+					or _letra(mapa, Vector2i(x + 1, y + 1)) != "q"):
+				printerr("%s: tienda incompleta en (%d,%d) (debe ser Pp / Qq)" % [nombre, x, y])
+				ok = false
+	return ok
+
+
+func _letra(mapa: PackedStringArray, celda: Vector2i) -> String:
+	if celda.y < 0 or celda.y >= mapa.size() or celda.x < 0 or celda.x >= mapa[celda.y].length():
+		return ""
+	return mapa[celda.y][celda.x]
+
+
+func _crear_tileset() -> TileSet:
+	var tileset: TileSet = TileSet.new()
+	tileset.tile_size = Vector2i(T, T)
+	tileset.add_physics_layer()
+	tileset.set_physics_layer_collision_layer(0, 1)  # capa 1: Muros
+	tileset.set_physics_layer_collision_mask(0, 0)
+	var fuente: TileSetAtlasSource = TileSetAtlasSource.new()
+	fuente.texture = load(RUTA_ATLAS)
+	fuente.texture_region_size = Vector2i(T, T)
+	tileset.add_source(fuente, 0)
+	var mitad: float = T / 2.0
+	var cuadrado: PackedVector2Array = [
+		Vector2(-mitad, -mitad), Vector2(mitad, -mitad), Vector2(mitad, mitad), Vector2(-mitad, mitad),
+	]
+	var indices: Array[int] = []
+	for i: int in Casilla.size():
+		indices.append(i)
+	for i: int in 16:
+		indices.append(CAMINO_BASE + i)
+		indices.append(AGUA_BASE + i)
+	for i: int in indices:
+		var coords: Vector2i = _coords_atlas(i)
+		fuente.create_tile(coords)
+		if i in BLOQUEAN or i >= AGUA_BASE:
+			var datos: TileData = fuente.get_tile_data(coords, 0)
+			datos.add_collision_polygon(0)
+			datos.set_collision_polygon_points(0, 0, cuadrado)
+	var error: Error = ResourceSaver.save(tileset, RUTA_TILESET)
+	print("TileSet %s: %s" % [RUTA_TILESET, error_string(error)])
+	return load(RUTA_TILESET)
+
+
+func _coords_atlas(casilla: int) -> Vector2i:
+	return Vector2i(casilla % COLUMNAS_ATLAS, casilla / COLUMNAS_ATLAS)
+
+
+func _crear_nivel(datos: Dictionary, tileset: TileSet) -> Node2D:
+	var mapa: PackedStringArray = datos["mapa"]
+	var raiz: Node2D = Node2D.new()
+	raiz.name = datos["nombre"]
+	raiz.set_script(load(datos["script"]))
+
+	var suelo: TileMapLayer = _capa(raiz, "Suelo", tileset)
+	var obstaculos: TileMapLayer = _capa(raiz, "Obstaculos", tileset)
+	var entidades: Node2D = _hijo(raiz, Node2D.new(), "Entidades", raiz)
+	entidades.y_sort_enabled = true
+	var puntos: Node2D = _hijo(raiz, Node2D.new(), "Puntos", raiz)
+	var salidas: Node2D = _hijo(raiz, Node2D.new(), "Salidas", raiz)
+
+	for y: int in mapa.size():
+		for x: int in mapa[y].length():
+			var c: String = mapa[y][x]
+			var celda: Vector2i = Vector2i(x, y)
+			suelo.set_cell(celda, 0, _coords_atlas(_casilla_suelo(mapa, celda)))
+			if OBSTACULOS.has(c):
+				obstaculos.set_cell(celda, 0, _coords_atlas(OBSTACULOS[c]))
+
+	var jugador: Node2D = (load(ESCENA_JUGADOR) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	_hijo(entidades, jugador, "Jugador", raiz)
+	jugador.position = _centro(datos["puntos"]["Inicio"][0])
+
+	for nombre: String in datos["puntos"]:
+		var punto: Array = datos["puntos"][nombre]
+		var marcador: Marker2D = _hijo(puntos, Marker2D.new(), nombre, raiz)
+		marcador.position = _centro(punto[0])
+		marcador.set_meta(&"direccion", punto[1])
+
+	for nombre: String in datos["salidas"]:
+		var datos_salida: Array = datos["salidas"][nombre]
+		var salida: Area2D = Area2D.new()
+		salida.set_script(load(SCRIPT_SALIDA))
+		salida.collision_layer = CAPA_SALIDAS
+		salida.collision_mask = 0
+		salida.monitoring = false
+		_hijo(salidas, salida, nombre, raiz)
+		salida.position = _centro(datos_salida[0])
+		salida.set(&"destino", datos_salida[1])
+		salida.set(&"punto_destino", StringName(datos_salida[2]))
+		_forma(salida, Vector2(T - 2, T - 2), raiz)
+
+	match datos["nombre"]:
+		"Nivel0Prado":
+			_entidades_nivel_0(entidades, raiz)
+		"Nivel1Guanaco":
+			_entidades_nivel_1(entidades, raiz)
+	return raiz
+
+
+## Nivel 0: el esqueleto con la bolsa, tendido junto al camino (ocupa 2 casillas).
+func _entidades_nivel_0(entidades: Node2D, raiz: Node) -> void:
+	var esqueleto: StaticBody2D = _interactuable(entidades, "Esqueleto", Vector2i(8, 5), raiz)
+	esqueleto.position += Vector2(T / 2.0, 0)  # entre sus dos casillas
+	_forma(esqueleto, Vector2(T * 2 - 2, T - 2), raiz)
+	# 32x24: la base del dibujo queda en el borde inferior de la casilla.
+	_sprite(esqueleto, "res://assets/sprites/tiles/esqueleto_bolsa.png", Vector2(0, -4), raiz)
+
+
+## Nivel 1: Arthur y Josefina junto a sus tiendas, Steller en la salida norte y un cartel.
+func _entidades_nivel_1(entidades: Node2D, raiz: Node) -> void:
+	_npc(entidades, "Arthur", Vector2i(4, 4), "res://assets/sprites/personajes/arthur.png", raiz)
+	_npc(entidades, "Josefina", Vector2i(10, 4), "res://assets/sprites/personajes/josefina.png", raiz)
+	_npc(entidades, "Steller", Vector2i(7, 1), "res://assets/sprites/personajes/steller.png", raiz)
+	var cartel: StaticBody2D = _interactuable(entidades, "Cartel", Vector2i(8, 1), raiz)
+	_forma(cartel, Vector2(T - 2, T - 2), raiz)
+	_sprite(cartel, "res://assets/sprites/tiles/cartel.png", Vector2.ZERO, raiz)
+
+
+func _npc(entidades: Node2D, nombre: String, celda: Vector2i, textura: String, raiz: Node) -> void:
+	var npc: Node2D = (load(ESCENA_NPC) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	_hijo(entidades, npc, nombre, raiz)
+	npc.position = _centro(celda)
+	npc.set(&"textura", load(textura))
+	npc.set(&"direccion", Vector2i.DOWN)
+	# También en el Sprite, para que el NPC se vea en el editor.
+	(npc.get_node("Sprite") as Sprite2D).texture = load(textura)
+
+
+func _interactuable(entidades: Node2D, nombre: String, celda: Vector2i, raiz: Node) -> StaticBody2D:
+	var cuerpo: StaticBody2D = StaticBody2D.new()
+	cuerpo.set_script(load(SCRIPT_INTERACTUABLE))
+	cuerpo.collision_layer = CAPA_INTERACTUABLES
+	cuerpo.collision_mask = 0
+	_hijo(entidades, cuerpo, nombre, raiz)
+	cuerpo.position = _centro(celda)
+	return cuerpo
+
+
+func _sprite(padre: Node, textura: String, desplazamiento: Vector2, raiz: Node) -> void:
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.texture = load(textura)
+	sprite.offset = desplazamiento
+	_hijo(padre, sprite, "Sprite", raiz)
+
+
+## Casilla de suelo: camino y agua eligen la variante según sus vecinos; el pasto alterna 2 dibujos.
+func _casilla_suelo(mapa: PackedStringArray, celda: Vector2i) -> int:
+	var c: String = mapa[celda.y][celda.x]
+	if c in CAMINO:
+		return CAMINO_BASE + _mascara(mapa, celda, CAMINO, true)
+	if c == "~":
+		return AGUA_BASE + _mascara(mapa, celda, "~", false)
+	if SUELO.has(c):
+		return SUELO[c]
+	return Casilla.PASTO if (celda.x * 7 + celda.y * 13) % 5 != 0 else Casilla.PASTO_2
+
+
+## Bits de los vecinos del mismo tipo. Fuera del mapa cuenta como `fuera` (el camino sigue).
+func _mascara(mapa: PackedStringArray, celda: Vector2i, tipos: String, fuera: bool) -> int:
+	var mascara: int = 0
+	for i: int in VECINOS.size():
+		var letra: String = _letra(mapa, celda + VECINOS[i])
+		var igual: bool = fuera if letra == "" else letra in tipos
+		if igual:
+			mascara |= 1 << i
+	return mascara
+
+
+func _capa(raiz: Node, nombre: String, tileset: TileSet) -> TileMapLayer:
+	var capa: TileMapLayer = TileMapLayer.new()
+	capa.tile_set = tileset
+	return _hijo(raiz, capa, nombre, raiz)
+
+
+func _forma(padre: Node, tam: Vector2, raiz: Node) -> void:
+	var forma: CollisionShape2D = CollisionShape2D.new()
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = tam
+	forma.shape = rect
+	_hijo(padre, forma, "Forma", raiz)
+
+
+func _hijo(padre: Node, nodo: Node, nombre: String, raiz: Node) -> Node:
+	nodo.name = nombre
+	padre.add_child(nodo)
+	nodo.owner = raiz
+	return nodo
+
+
+func _centro(celda: Vector2i) -> Vector2:
+	return Vector2(celda * T) + Vector2.ONE * (T / 2.0)

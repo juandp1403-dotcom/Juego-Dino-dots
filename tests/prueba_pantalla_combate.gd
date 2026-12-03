@@ -40,7 +40,7 @@ func ejecutar() -> void:
 		comprobar(estado.cantidad_objeto(Objetos.SUPERPOCION) == super_antes + 1, "Victoria contra el líder: +1 Superpoción")
 	else:
 		comprobar(r2 == MotorCombate.Resultado.DERROTA, "El combate de líder termina (%d)" % r2)
-		comprobar(estado.monedas == maxi(0, monedas_antes - 10), "Derrota: −10 monedas")
+		comprobar(estado.monedas == maxi(0, monedas_antes - Balance.MONEDAS_DERROTA), "Derrota: −%d monedas" % Balance.MONEDAS_DERROTA)
 
 	# 3) Combate normal en el que se puede huir.
 	estado.curar_equipo()
