@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/hojas_vibrantes.tres" id="4_7rmq0"]
 [ext_resource type="Resource" path="res://data/movimientos/llamado_aurora.tres" id="5_3mtle"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_me4uy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/parasiphon.png" id="sprite_parasiphon"]
 
 [resource]
 script = ExtResource("6_me4uy")
@@ -23,3 +24,4 @@ perfil = Dictionary[String, String]({
 })
 movimientos = Array[ExtResource("1_dl5fy")]([ExtResource("2_8gg1w"), ExtResource("3_n0m4j"), ExtResource("4_7rmq0"), ExtResource("5_3mtle")])
 color_principal = Color(0.24705882, 0.627451, 0.47843137, 1)
+sprite_frente = ExtResource("sprite_parasiphon")

@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/pulsochorro.tres" id="4_450i1"]
 [ext_resource type="Resource" path="res://data/movimientos/tsunami.tres" id="5_v13ur"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_twifm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/ictiorey.png" id="sprite_ictiorey"]
 
 [resource]
 script = ExtResource("6_twifm")
@@ -23,3 +24,4 @@ perfil = Dictionary[String, String]({
 })
 movimientos = Array[ExtResource("1_c0ke6")]([ExtResource("2_4tgdh"), ExtResource("3_hch75"), ExtResource("4_450i1"), ExtResource("5_v13ur")])
 color_principal = Color(0.18039216, 0.54509807, 0.47843137, 1)
+sprite_frente = ExtResource("sprite_ictiorey")

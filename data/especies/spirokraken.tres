@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/agua_control.tres" id="4_vasl5"]
 [ext_resource type="Resource" path="res://data/movimientos/geiser.tres" id="5_b55ov"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_ggst2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/spirokraken.png" id="sprite_spirokraken"]
 
 [resource]
 script = ExtResource("6_ggst2")
@@ -23,3 +24,4 @@ perfil = Dictionary[String, String]({
 })
 movimientos = Array[ExtResource("1_q8h44")]([ExtResource("2_ojbfe"), ExtResource("3_wtvey"), ExtResource("4_vasl5"), ExtResource("5_b55ov")])
 color_principal = Color(0.48235294, 0.24705882, 0.627451, 1)
+sprite_frente = ExtResource("sprite_spirokraken")

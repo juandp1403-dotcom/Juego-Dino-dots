@@ -1,12 +1,14 @@
 extends PruebaBase
 ## Hito 6: el jugador camina por casillas y choca sin quedar entre dos casillas.
-## También: girar con una pulsación corta, revisar el objeto de enfrente, salida norte,
-## menú de pausa y aparecer en la posición guardada.
+## También: girar con una pulsación corta, revisar el objeto de enfrente, salida norte
+## (cerrada hasta ganar el tutorial), menú de pausa y aparecer en la posición guardada.
+## El evento de la bolsa y el tutorial se prueban en prueba_nivel_0.gd.
 ## Las teclas se simulan con Input.parse_input_event (como un jugador real).
 
 const ESCENA: String = "res://scenes/niveles/nivel_0_prado.tscn"
-const INICIO: Vector2i = Vector2i(9, 19)
-const CASILLA_JUNTO_ESQUELETO: Vector2i = Vector2i(10, 14)
+const INICIO: Vector2i = Vector2i(7, 8)
+const CASILLA_JUNTO_ESQUELETO: Vector2i = Vector2i(7, 5)
+const SALIDA: Vector2i = Vector2i(7, 0)
 const PASOS_ALEATORIOS: int = 220
 const MAX_SEGUNDOS: float = 150.0
 const ESCALA_TIEMPO: float = 4.0
@@ -38,6 +40,11 @@ func ejecutar() -> void:
 	await _prueba_choque_abajo()
 	await _prueba_caminar_hasta_el_arbol()
 	await _prueba_caminata_aleatoria(rng)
+	await _prueba_salida_cerrada()
+	# Con el tutorial hecho: la bolsa ya está vacía y la salida norte está abierta.
+	estado.poner_bandera(estado.BANDERA_BOLSA_ABIERTA)
+	estado.poner_bandera(estado.BANDERA_TUTORIAL_HECHO)
+	await _cargar_nivel()
 	await _prueba_esqueleto()
 	await _prueba_salida_norte()
 	await _prueba_menu_pausa()
@@ -82,10 +89,10 @@ func _prueba_choque_abajo() -> void:
 
 
 func _prueba_caminar_hasta_el_arbol() -> void:
-	# Hacia el oeste hay 6 casillas de pasto y luego el tronco de un árbol (x = 2).
+	# Hacia el oeste hay 6 casillas de pasto y luego el bosque del borde (x = 0).
 	_pasos_contados = 0
 	await _mantener(&"mover_izquierda", 140)
-	comprobar(jugador.casilla == Vector2i(3, INICIO.y), "camina al oeste hasta el árbol y se detiene en x=3 (está en %s)" % jugador.casilla)
+	comprobar(jugador.casilla == Vector2i(1, INICIO.y), "camina al oeste hasta el bosque y se detiene en x=1 (está en %s)" % jugador.casilla)
 	comprobar(_pasos_contados == 6, "dio 6 pasos (dio %d)" % _pasos_contados)
 	comprobar(_alineado(), "tras caminar y chocar queda alineado")
 
@@ -139,16 +146,16 @@ func _prueba_esqueleto() -> void:
 	await _tocar(&"aceptar")
 	await _fisica(6)
 	comprobar(not dialogo.activo, "aceptar sin nada enfrente no abre texto")
-	# Desde abajo (casilla 11,15 mirando arriba) también se revisa.
-	jugador.colocar(Vector2i(11, 15), Vector2i.UP)
+	# Desde abajo (casilla 8,6 mirando arriba) también se revisa.
+	jugador.colocar(Vector2i(8, 6), Vector2i.UP)
 	await _tocar(&"aceptar")
 	await _fisica(4)
 	comprobar(dialogo.activo, "el esqueleto también se revisa desde abajo")
 	await _cerrar_dialogo()
 
 
-func _prueba_salida_norte() -> void:
-	jugador.colocar(Vector2i(9, 2), Vector2i.UP)
+func _prueba_salida_cerrada() -> void:
+	jugador.colocar(SALIDA + Vector2i(0, 2), Vector2i.UP)
 	await _fisica(2)
 	_tecla(&"mover_arriba", true)
 	for i: int in 120:
@@ -156,7 +163,23 @@ func _prueba_salida_norte() -> void:
 		if dialogo.activo:
 			break
 	_tecla(&"mover_arriba", false)
-	comprobar(jugador.casilla == Vector2i(9, 0), "llega a la casilla de salida norte (está en %s)" % jugador.casilla)
+	comprobar(dialogo.activo, "antes del tutorial, la salida norte avisa con un texto")
+	await _cerrar_dialogo()
+	await _esperar_quieto()
+	comprobar(jugador.casilla == SALIDA + Vector2i.DOWN, "antes del tutorial, la salida norte lo hace retroceder (está en %s)" % jugador.casilla)
+	comprobar(_alineado(), "tras retroceder queda alineado")
+
+
+func _prueba_salida_norte() -> void:
+	jugador.colocar(SALIDA + Vector2i(0, 2), Vector2i.UP)
+	await _fisica(2)
+	_tecla(&"mover_arriba", true)
+	for i: int in 120:
+		await physics_frame
+		if dialogo.activo:
+			break
+	_tecla(&"mover_arriba", false)
+	comprobar(jugador.casilla == SALIDA, "llega a la casilla de salida norte (está en %s)" % jugador.casilla)
 	comprobar(dialogo.activo, "la salida norte sin destino muestra «Próximamente»")
 	await _cerrar_dialogo()
 	comprobar(_alineado(), "tras la salida queda alineado")
@@ -203,7 +226,7 @@ func _prueba_posicion_guardada(estado: Node) -> void:
 	comprobar(jugador.casilla == casilla, "al recargar el nivel aparece en la posición guardada")
 	estado.punto_entrada = &"Norte"
 	await _cargar_nivel()
-	comprobar(jugador.casilla == Vector2i(9, 1), "al entrar por el norte aparece en el marcador Norte")
+	comprobar(jugador.casilla == SALIDA + Vector2i.DOWN, "al entrar por el norte aparece en el marcador Norte")
 	comprobar(jugador.direccion == Vector2i.DOWN, "al entrar por el norte mira hacia abajo")
 
 

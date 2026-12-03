@@ -11,7 +11,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 
 ## Estado actual
-- Último hito completado: **6 · Jugador y mapa** ✅
+- Último hito completado: **7 · Nivel 0 completo** ✅
 
 | Hito | Estado |
 |---|---|
@@ -22,7 +22,8 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 | 4 · Motor de combate | ✅ (`tests/prueba_tabla_tipos.gd`, `tests/prueba_combate.gd`) |
 | 5 · Pantalla de combate | ✅ (`tests/prueba_pantalla_combate.gd`; manual: F6 en `tests/escenas/prueba_pantalla_combate.tscn`) |
 | 6 · Jugador y mapa | ✅ (`tests/prueba_mapa.gd`; manual: F5 → Nueva partida) |
-| 7–11 | pendientes |
+| 7 · Nivel 0 completo | ✅ (`tests/prueba_nivel_0.gd`; manual: F5 → Nueva partida → Z frente al esqueleto) |
+| 8–11 | pendientes (pausa tras el 8) |
 
 ## Configuración del proyecto
 - GL Compatibility, viewport de 240×160, ventana de 960×640, stretch `viewport`, aspecto `keep`, escala `integer`, filtro Nearest y ajuste de 2D al píxel.
@@ -33,7 +34,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `Catalogo` (`scripts/autoload/catalogo.gd`): carga `data/especies` y `data/movimientos` con `ResourceLoader.list_directory`. API: `obtener_especie(id)`, `obtener_movimiento(id)`, `ids_especies()`, `especies_de_tipo(tipo)`, `movimiento_forcejeo()`.
 - `EstadoJuego` (`scripts/autoload/estado_juego.gd`): personaje, nombre, monedas, mochila, equipo (`Array[DinoInstancia]`), `stats_especies`, `equipo_steller`, banderas (`bolsa_abierta`, `tutorial_hecho`, `steller_vencido`), escena, posición y dirección. API: `nueva_partida()`, `dar_dino_inicial()`, `crear_dino()`, `crear_equipo_steller()`, `curar_equipo()`, `sumar_monedas()`/`restar_monedas()` (mínimo 0), `comprar()`, `quitar_objeto()`, `bandera()`/`poner_bandera()`, `guardar()`/`cargar()`/`existe_partida()`. Señales: `monedas_cambiadas` y `mochila_cambiada`. `ruta_guardado` se puede cambiar en las pruebas.
 - `Transicion` (`scripts/autoload/transicion.gd`, capa 100): `await cambiar_escena(ruta)` (fundido a negro de 0.3 s), `a_negro()`, `desde_negro()`. `ocupada` es true durante el cambio.
-- `Dialogo` (`scripts/autoload/dialogo.gd`, capa 20): `await decir(texto o [textos])` y `await preguntar(texto, opciones, permite_cancelar) -> int` (−1 = cancelado). `activo` es true mientras está abierto.
+- `Dialogo` (`scripts/autoload/dialogo.gd`, capa 20): `await decir(texto o [textos])`, `await preguntar(texto, opciones, permite_cancelar) -> int` (−1 = cancelado) y `await subtitulo(texto)` (texto centrado sobre la pantalla oscurecida). `activo` es true mientras está abierto.
 - Orden de los autoloads: Catalogo → EstadoJuego → Transicion → Dialogo.
 - `EstadoJuego.punto_entrada` (no se guarda): marcador por el que se entra al siguiente nivel.
 
@@ -56,11 +57,13 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 ## Interfaz (scripts/ui/)
 - `caja_texto.gd` (`CajaTexto`, Panel): `await mostrar(texto, ancho, auto, esperar_final)` escribe letra por letra en páginas de 2 líneas, `fijar(texto)` lo muestra sin esperar y `limpiar()` lo borra.
 - `menu_opciones.gd` (`MenuOpciones`, Control): `configurar(opciones, columnas, habilitadas)` y `await elegir()`, que devuelve el índice o −1. Ignora la entrada en el cuadro en que se activa, para que el `aceptar` que cerró un texto no elija nada. `cancelar()` lo cierra desde fuera.
-- `menu_pausa.gd` (`MenuPausa`, CanvasLayer capa 15, `scenes/ui/menu_pausa.tscn`): `await abrir()`. DINOS, MOCHILA (usar pociones), GUARDAR, SALIR y CERRAR.
+- `menu_pausa.gd` (`MenuPausa`, CanvasLayer capa 15, `scenes/ui/menu_pausa.tscn`): `await abrir()`. DINOS (con la carta del dino), MOCHILA (usar pociones), GUARDAR, SALIR y CERRAR.
+- `carta_dino.gd` (`CartaDino`, Control 72×100): `mostrar(especie)`, `seleccionada` y `apagada`. `CartaDino.color_de_tipo(tipo)`. Fuera del combate, los dinos se ven así.
+- `elegir_inicial.gd` (`ElegirInicial`, CanvasLayer capa 12, `scenes/ui/elegir_inicial.tscn`): `await elegir([ids]) -> StringName`, con las cartas, el texto del tipo y la confirmación SÍ/NO. `ElegirInicial.descripcion_tipo(tipo)`.
 - `barra_ps.gd` (`BarraPS`): `fijar()` y `await animar_a()`. Emite la señal `valor_mostrado`.
 - La entrada se lee con `Input.is_action_just_pressed` dentro de corrutinas y de `_process`.
 - `scenes/combate/pantalla_combate.tscn` (`PantallaCombate`, CanvasLayer): `await pantalla.combatir(dino, rivales, opciones)` devuelve `MotorCombate.Resultado`. Opciones extra: `mensajes_primer_turno`, `premios_victoria` (String, `{"monedas":n}` o `{"objeto":id}`) y `monedas_derrota`. Descuenta los objetos de `EstadoJuego` al usarlos.
-- `scripts/combate/sprite_dino.gd` (`SpriteDino`): usa `sprite_frente`/`sprite_espalda` si existen; si no, dibuja la caja de color.
+- `scripts/combate/sprite_dino.gd` (`SpriteDino`): dibuja `sprite_frente` (64×64) a tamaño real, apoyado abajo. Con `de_espaldas`, usa `sprite_espalda` o el frente reflejado. Sin imagen, dibuja la caja de color.
 
 ## Pruebas
 - Pruebas de interfaz: simula teclas con `Input.parse_input_event(InputEventAction)`, NO con `Input.action_press()`, porque desde una corrutina la pulsación puede no verse. No pongas tipos de clases que usan autoloads (p. ej. `PantallaCombate`) en scripts `-s`: usa `Node`.
@@ -75,19 +78,21 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `tests/prueba_tabla_tipos.gd`: tabla 9.1, estadísticas por tipo (9.2) y etapas.
 - `tests/prueba_combate.gd`: fórmula, golpe único, quemadura, retroceso, recarga, no consecutivo, robo de vida, multigolpe, Forcejeo, golpe propio de Cuello hoja, huir, objetos, etapas, cambio de rival, curación y 100 combates simulados.
 - `tests/prueba_mapa.gd`: Nivel 0 con teclas simuladas: giro, choques, 220 pulsaciones al azar sin quedar entre casillas ni pisar obstáculos, esqueleto, salida norte, menú de pausa y posición guardada.
-- Capturas del mapa: `godot_console --path . -s res://tests/herramientas/captura_mapa.gd -- <carpeta>`.
+- Capturas del mapa: `godot_console --path . -s res://tests/herramientas/captura_mapa.gd -- <carpeta>`. Del evento del Nivel 0: `captura_nivel_0.gd -- <carpeta>`.
+- `tests/prueba_nivel_0.gd`: el Nivel 0 de inicio a fin con los 3 iniciales (cartas, NO en la confirmación, tutorial hasta ganar, monedas, banderas, salida abierta). Variables de entorno: `SOLO_INICIAL=t_rey` y `DEPURAR_PRUEBA=1`.
 - `tests/prueba_pantalla_combate.gd`: 3 combates completos en la interfaz con teclas al azar (tutorial, líder y normal); comprueba premios, castigos y objetos.
 
 ## Escenas principales
 - `scenes/arranque.tscn`: escena principal provisional (F5), hasta el título del Hito 9. Paisaje con volcán, menú (Nueva partida → Nivel 0 con Hombre, Continuar, Probar combate → `tests/escenas/prueba_pantalla_combate.tscn`, Salir) y guía de teclas dibujada como teclas que se iluminan.
-- `scenes/niveles/nivel_0_prado.tscn` (script `scripts/niveles/nivel_0_prado.gd`, extiende `Nivel`): generada por `tests/herramientas/generar_nivel_0.gd` a partir de un mapa en texto (20×22 casillas). Inicio (9,19), esqueleto en (11,14)-(12,14), salida norte en (9,0)-(10,0).
+- `scenes/niveles/nivel_0_prado.tscn` (script `scripts/niveles/nivel_0_prado.gd`, extiende `Nivel`): generada por `tests/herramientas/generar_nivel_0.gd` a partir de un mapa en texto de **15×10 casillas** (una pantalla fija). Inicio en (7,8), esqueleto en (8,5)-(9,5) y salida norte en (7,0), cerrada hasta ganar el tutorial. Evento: bolsa → `ElegirInicial` → combate tutorial (IA suave, sin huir, sin perder monedas, se repite al perder) → subtítulo. `resultados_tutorial` guarda los resultados para las pruebas.
 
 ## Mapa (scripts/niveles/ y scripts/entidades/)
 - `nivel.gd` (`Nivel`): estructura `Suelo` y `Obstaculos` (TileMapLayer), `Entidades` (y_sort, con `Jugador`), `Puntos` (Marker2D con meta `direccion`) y `Salidas`. Coloca al jugador, ajusta la cámara y atiende interacciones, salidas y el menú de pausa. Guarda la casilla en `EstadoJuego` tras cada paso.
-- `jugador.gd` (`Jugador`, CharacterBody2D capa 2, `scenes/entidades/jugador.tscn`): casillas de 16 px, Tween de 0.2 s, `colocar(casilla, dir)`, `casilla_libre()`, `bloqueado`. Señales: `paso_terminado`, `interaccion_pedida`, `salida_pisada` y `menu_pedido`. Sprite según `EstadoJuego.personaje`.
+- `jugador.gd` (`Jugador`, CharacterBody2D capa 2, `scenes/entidades/jugador.tscn`): casillas de 16 px, Tween de 0.2 s, `colocar(casilla, dir)`, `casilla_libre()`, `await paso_forzado(dir)` (para escenas) y `bloqueado`. Señales: `paso_terminado`, `interaccion_pedida`, `salida_pisada` y `menu_pedido`. Sprite según `EstadoJuego.personaje`.
 - `interactuable.gd` (`Interactuable`, StaticBody2D capa 4): `textos` o `accion` (corrutina que recibe al jugador).
-- `salida.gd` (`Salida`, Area2D capa 5): `destino`, `punto_destino` y `activa`.
-- TileSet `assets/sprites/tiles/prado.tres`: atlas de 4×3 casillas. Las que bloquean tienen polígono de colisión en la capa 1. Sprites generados por `python tests/herramientas/generar_sprites_mapa.py`.
+- `salida.gd` (`Salida`, Area2D capa 5): `destino`, `punto_destino`, `activa` y `mensaje_bloqueada`. Si no está activa, muestra el mensaje y el jugador retrocede.
+- TileSet `assets/sprites/tiles/prado.tres`: atlas de 8×6 casillas. Filas 0-1: casillas sueltas. Filas 2-3: camino con bordes. Filas 4-5: agua con orilla. Las variantes se eligen con la máscara de vecinos N=1, E=2, S=4, O=8. Las que bloquean tienen polígono de colisión en la capa 1. Sprites del mapa: `python tests/herramientas/generar_sprites_mapa.py`.
+- Arte de referencia del autor (Gemini, en `C:\Users\ASUS\Pictures\Imagenes Dino-dots`, fuera del repositorio): `python tests/herramientas/importar_arte_gemini.py "<carpeta>"` crea `assets/sprites/dinos/<id>.png` y `assets/sprites/personajes/retratos/*.png` (64×64). Los retratos de Arthur, Josefina, Steller, Hombre y Mujer quedan listos para los Hitos 8 y 9.
 
 ## Interfaz
 - Fuente pixel original `assets/fuentes/dino_pixel.fnt` (11 px de alto, línea de 13 px). Se regenera con `python tests/herramientas/generar_fuente_pixel.py`.

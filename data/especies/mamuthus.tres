@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/plancha_terrestre.tres" id="4_fyv8h"]
 [ext_resource type="Resource" path="res://data/movimientos/carga_pesada.tres" id="5_1pbic"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_8d3g1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/mamuthus.png" id="sprite_mamuthus"]
 
 [resource]
 script = ExtResource("6_8d3g1")
@@ -23,3 +24,4 @@ perfil = Dictionary[String, String]({
 })
 movimientos = Array[ExtResource("1_oxrtl")]([ExtResource("2_kyqhu"), ExtResource("3_kyojq"), ExtResource("4_fyv8h"), ExtResource("5_1pbic")])
 color_principal = Color(0.54509807, 0.2901961, 0.16862746, 1)
+sprite_frente = ExtResource("sprite_mamuthus")

@@ -57,9 +57,13 @@ func _al_pedir_interaccion(objeto: Node) -> void:
 
 
 func _al_pisar_salida(salida: Node) -> void:
-	if not salida.activa:
-		return
 	jugador.bloqueado = true
+	if not salida.activa:
+		if not salida.mensaje_bloqueada.is_empty():
+			await Dialogo.decir(salida.mensaje_bloqueada)
+		await jugador.paso_forzado(-jugador.direccion)
+		jugador.bloqueado = false
+		return
 	if salida.destino.is_empty():
 		await Dialogo.decir(TEXTO_PROXIMAMENTE)
 		jugador.bloqueado = false

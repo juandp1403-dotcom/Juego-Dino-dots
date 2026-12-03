@@ -621,6 +621,16 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 6 | El menú de pausa se cierra con `cancelar` o con `menu`. Opciones: DINOS (datos, stats y ataques con PA), MOCHILA (las pociones se pueden usar fuera de combate, como en Rojo Fuego), GUARDAR (con confirmación), SALIR (vuelve al inicio con confirmación) y CERRAR. |
 | 6 | Hasta el Hito 7, revisar el esqueleto muestra un texto provisional ("Es un esqueleto humano. A su lado hay una bolsa de piel."), que no forma parte de la historia. |
 | 6 | La pantalla de arranque (provisional hasta el Hito 9) ofrece Nueva partida (Hombre, va al Nivel 0), Continuar (si hay partida guardada), Probar combate y Salir, con una guía de teclas que se ilumina al pulsarlas. |
+| 7 | **Arte de referencia del autor:** las imágenes que hizo el autor con Gemini (14 dinos, Hombre, Mujer, Arthur, Josefina y Steller) se reducen a 64×64 con `tests/herramientas/importar_arte_gemini.py`, que quita el fondo de cuadros y los textos. Los originales no se copian al repositorio. Esto reemplaza en combate las cajas de color del Hito 5. |
+| 7 | En combate no hay sprites de espalda: el dino del jugador es su imagen de frente reflejada, mirando al rival. Todas las imágenes miran a la izquierda (la de Trice se refleja al importarla). |
+| 7 | **Pantalla fija:** a pedido del autor, cada mapa mide 15×10 casillas, una pantalla (240×160), y la cámara no se mueve. |
+| 7 | Los personajes del mapa se redibujaron con proporciones de RPG de GBA: cabeza grande, cuerpo corto, unos 22 px de alto en una celda de 16×32. Siguen la guía del autor: pelo revuelto y túnica moteada de un hombro para el Hombre, pelo largo castaño y vestido claro con cinturón para la Mujer. El Hombre va **sin barba**, como dice la sección 4.1, aunque la imagen de referencia tiene barba. |
+| 7 | El camino y el agua tienen 16 variantes con bordes, que se eligen según las casillas vecinas. El esqueleto del mapa se dibujó a mano siguiendo la imagen del autor, porque la imagen reducida quedaba borrosa. |
+| 7 | **Cartas:** fuera del combate, los dinos se ven como cartas (`CartaDino`, 72×100): franja y marco del color de su tipo, nombre, imagen y tipo. Se usan al elegir el inicial y en DINOS del menú de pausa. |
+| 7 | Elección del inicial: las 3 cartas salen de la bolsa en el orden de la historia (Trice, T-Rey, Mozza). Se mueve con izquierda/derecha, abajo se muestra el tipo con sus fortalezas y debilidades, y se confirma con "¿Eliges a X?" (SÍ/NO). Con NO se vuelve a las cartas. Tras confirmar no hay vuelta atrás. |
+| 7 | La historia describe el evento de la bolsa y el tutorial, pero no escribe sus textos. Se redactaron para el juego: los de la bolsa, "¡X se une a ti!", "¡X no está de acuerdo y quiere pelear!", las 6 explicaciones del tutorial (tipos, LUCHAR con PA, MOCHILA con 5 pociones, HUIR bloqueado) y el reintento "¡X se recuperó! Vuelve a intentarlo.". |
+| 7 | El subtítulo final usa las palabras de la historia, "…un mundo lleno de aventuras y **peleas nuevas**", en vez de "nuevas peleas". Se muestra centrado sobre la pantalla oscurecida y se cierra con `aceptar`. |
+| 7 | Antes de ganar el tutorial, la salida norte muestra "Antes de seguir, deberías revisar lo que hay junto al camino." y el jugador retrocede una casilla. Después de ganarlo, el esqueleto dice "Es un esqueleto humano. La bolsa ya está vacía.". Tras el tutorial, el dino **no** se cura. |
 
 ---
 
@@ -628,3 +638,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Fecha | Cambio |
 |---|---|
 | 2026-12-02 | GDD v1 armado desde los documentos de diseño e historia del autor. |
+| 2026-12-02 | Decisiones de los Hitos 0 a 7 anotadas en la sección 15.1, incluidas la pantalla fija, las cartas de dinos y el arte de referencia del autor. |

@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/lanzallamas.tres" id="4_lbm1i"]
 [ext_resource type="Resource" path="res://data/movimientos/fragua_viva.tres" id="5_8k1of"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_4x1bn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/dracobeast.png" id="sprite_dracobeast"]
 
 [resource]
 script = ExtResource("6_4x1bn")
@@ -23,3 +24,4 @@ perfil = Dictionary[String, String]({
 })
 movimientos = Array[ExtResource("1_rv74o")]([ExtResource("2_dt0gi"), ExtResource("3_o4w6h"), ExtResource("4_lbm1i"), ExtResource("5_8k1of")])
 color_principal = Color(0.13725491, 0.10980392, 0.10980392, 1)
+sprite_frente = ExtResource("sprite_dracobeast")

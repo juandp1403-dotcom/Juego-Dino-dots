@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/cuello_hoja.tres" id="4_24rep"]
 [ext_resource type="Resource" path="res://data/movimientos/hojas_vibrantes.tres" id="5_s5cnb"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_xpdk7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/brontopress.png" id="sprite_brontopress"]
 
 [resource]
 script = ExtResource("6_xpdk7")
@@ -23,3 +24,4 @@ perfil = Dictionary[String, String]({
 })
 movimientos = Array[ExtResource("1_30ke7")]([ExtResource("2_8av6h"), ExtResource("3_4ytyb"), ExtResource("4_24rep"), ExtResource("5_s5cnb")])
 color_principal = Color(0.18431373, 0.30980393, 0.16470589, 1)
+sprite_frente = ExtResource("sprite_brontopress")

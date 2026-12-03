@@ -79,34 +79,33 @@ func _ver_dinos() -> void:
 		return
 	var dino: DinoInstancia = EstadoJuego.dino_principal()
 	var hoja: Panel = _crear_panel(self, Rect2(0, 0, 240, 160))
-	var sprite: SpriteDino = SpriteDino.new()
-	sprite.position = Vector2(170, 8)
-	sprite.size = Vector2(62, 56)
-	hoja.add_child(sprite)
-	sprite.mostrar_especie(dino.especie)
+	# Fuera del combate, los dinos se ven como cartas.
+	var carta: CartaDino = CartaDino.new()
+	carta.position = Vector2(162, 6)
+	hoja.add_child(carta)
+	carta.mostrar(dino.especie)
 	_crear_etiqueta(hoja, "%s  Nv%d" % [dino.nombre_mayusculas(), dino.nivel], Vector2(8, 5))
 	_crear_etiqueta(hoja, "Tipo: %s" % dino.tipo(), Vector2(8, 18))
 	_crear_etiqueta(hoja, "PS %d/%d" % [dino.ps_actual, dino.ps_max()], Vector2(8, 31))
 	var barra: BarraPS = BarraPS.new()
 	barra.position = Vector2(70, 35)
-	barra.size = Vector2(90, 5)
+	barra.size = Vector2(84, 5)
 	hoja.add_child(barra)
 	barra.fijar(dino.ps_actual, dino.ps_max())
 	var columnas: Array[String] = ["atq", "def", "atqe", "defe", "vel"]
 	for i: int in columnas.size():
 		var stat: String = columnas[i]
 		var texto: String = "%s %d" % [DinoEspecie.NOMBRES_STATS[stat], dino.stats.get(stat, 0)]
-		_crear_etiqueta(hoja, texto, Vector2(8 + (i % 3) * 54, 46 + (i / 3) * 12))
-	_crear_etiqueta(hoja, "Ataques", Vector2(8, 72))
+		_crear_etiqueta(hoja, texto, Vector2(8 + (i % 2) * 72, 45 + (i / 2) * 12))
+	_crear_etiqueta(hoja, "Ataques (Z o X: volver)", Vector2(8, 93))
 	var movimientos: Array[Movimiento] = dino.movimientos()
 	for i: int in movimientos.size():
 		var mov: Movimiento = movimientos[i]
-		var y: float = 85 + i * 12
+		var y: float = 108 + i * 12
 		_crear_etiqueta(hoja, "· " + mov.nombre, Vector2(8, y))
-		_crear_etiqueta(hoja, mov.tipo, Vector2(126, y))
+		_crear_etiqueta(hoja, mov.tipo, Vector2(124, y))
 		var pa: String = "PA --" if mov.pa_max <= 0 else "PA %d/%d" % [dino.pa_actuales[i], mov.pa_max]
-		_crear_etiqueta(hoja, pa, Vector2(176, y))
-	_crear_etiqueta(hoja, "Z o X: volver", Vector2(8, 141))
+		_crear_etiqueta(hoja, pa, Vector2(174, y))
 	while true:
 		await get_tree().process_frame
 		if Input.is_action_just_pressed(&"aceptar") or Input.is_action_just_pressed(&"cancelar"):

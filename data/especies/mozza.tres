@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/geiser.tres" id="4_7gv80"]
 [ext_resource type="Resource" path="res://data/movimientos/agua_control.tres" id="5_rp3xs"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_kntx5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/mozza.png" id="sprite_mozza"]
 
 [resource]
 script = ExtResource("6_kntx5")
@@ -24,3 +25,4 @@ perfil = Dictionary[String, String]({
 movimientos = Array[ExtResource("1_x2lk1")]([ExtResource("2_0rrry"), ExtResource("3_6cnjw"), ExtResource("4_7gv80"), ExtResource("5_rp3xs")])
 es_inicial = true
 color_principal = Color(0.43137255, 0.7764706, 0.9411765, 1)
+sprite_frente = ExtResource("sprite_mozza")

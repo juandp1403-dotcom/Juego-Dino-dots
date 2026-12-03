@@ -9,15 +9,20 @@ const RUTA_TILESET: String = "res://assets/sprites/tiles/prado.tres"
 const RUTA_ESCENA: String = "res://scenes/niveles/nivel_0_prado.tscn"
 const RUTA_SCRIPT: String = "res://scripts/niveles/nivel_0_prado.gd"
 const T: int = 16
-const COLUMNAS_ATLAS: int = 4
+const COLUMNAS_ATLAS: int = 8
 
-## Casillas del atlas, en el orden de generar_sprites_mapa.py.
-enum Casilla { PASTO, FLORES, CAMINO, AGUA, COPA, TRONCO, BOSQUE, ROCA, ARBUSTO, COSTILLAS, CRANEO, HUEVO }
+## Casillas sueltas del atlas, en el orden de generar_sprites_mapa.py.
+enum Casilla { PASTO, FLORES, PASTO_2, COPA, TRONCO, BOSQUE, ROCA, ARBUSTO, COSTILLAS, CRANEO, HUEVO }
+## Camino y agua tienen 16 variantes con bordes: índice base + máscara de vecinos (N=1, E=2, S=4, O=8).
+const CAMINO_BASE: int = 16
+const AGUA_BASE: int = 32
 const BLOQUEAN: Array[int] = [
-	Casilla.AGUA, Casilla.COPA, Casilla.TRONCO, Casilla.BOSQUE, Casilla.ROCA,
+	Casilla.COPA, Casilla.TRONCO, Casilla.BOSQUE, Casilla.ROCA,
 	Casilla.ARBUSTO, Casilla.COSTILLAS, Casilla.CRANEO,
 ]
+const VECINOS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
+## Pantalla fija como en los RPG de GBA: el mapa mide 15x10 casillas (= 240x160 px).
 ## Leyenda del mapa:
 ##   T bosque denso   A árbol (copa; el tronco va en la casilla de abajo, marcada con |)
 ##   . pasto   , flores   = camino   ~ agua   o roca   b arbusto
@@ -25,30 +30,19 @@ const BLOQUEAN: Array[int] = [
 ##   S inicio del jugador (camino)   N salida norte (camino)
 ##   E esqueleto con la bolsa (ocupa E y la casilla X de su derecha)
 const MAPA: PackedStringArray = [
-	"TTTTTTTTTNNTTTTTTTTT",
-	"TTTTTTTTA==ATTTTTTTT",
-	"TTTA.A..|==|.A..ATTT",
-	"TT.|.|...==..|..|.TT",
-	"TT,....b.==.....e.TT",
-	"TT..c....==..,....TT",
-	"TT.....,.==.......TT",
-	"TTA..e...==...r.A.TT",
-	"TT|......==.....|.TT",
-	"TT..~~~..==..b....TT",
-	"TT.~~~~..==.......TT",
-	"TT..~~...==...o...TT",
-	"TT.......==..,..A.TT",
-	"TTA.,....==.....|.TT",
-	"TT|......==EX.....TT",
-	"TT...e...==.......TT",
-	"TTo......==...b...TT",
-	"TT....,..==.....A.TT",
-	"TTA......==.....|.TT",
-	"TT|......S=.......TT",
-	"TTTTTTTTTTTTTTTTTTTT",
-	"TTTTTTTTTTTTTTTTTTTT",
+	"TTTTTTANATTTTTT",
+	"TA.A.,|=|.,A.AT",
+	"T|.|.e.=...|.|T",
+	"T.c....=.....bT",
+	"T..,...=.....rT",
+	"T.~~...=EX....T",
+	"T~~~...=...e..T",
+	"T.~~..,=..o...T",
+	"T.....,S......T",
+	"TTTTTTTTTTTTTTT",
 ]
-const SUELO: Dictionary = {",": Casilla.FLORES, "=": Casilla.CAMINO, "N": Casilla.CAMINO, "S": Casilla.CAMINO, "~": Casilla.AGUA}
+const CAMINO: String = "=NS"
+const SUELO: Dictionary = {",": Casilla.FLORES}
 const OBSTACULOS: Dictionary = {
 	"T": Casilla.BOSQUE, "A": Casilla.COPA, "|": Casilla.TRONCO, "o": Casilla.ROCA, "b": Casilla.ARBUSTO,
 	"r": Casilla.COSTILLAS, "c": Casilla.CRANEO, "e": Casilla.HUEVO,
@@ -100,10 +94,16 @@ func _crear_tileset() -> TileSet:
 	var cuadrado: PackedVector2Array = [
 		Vector2(-mitad, -mitad), Vector2(mitad, -mitad), Vector2(mitad, mitad), Vector2(-mitad, mitad),
 	]
+	var indices: Array[int] = []
 	for i: int in Casilla.size():
+		indices.append(i)
+	for i: int in 16:
+		indices.append(CAMINO_BASE + i)
+		indices.append(AGUA_BASE + i)
+	for i: int in indices:
 		var coords: Vector2i = _coords_atlas(i)
 		fuente.create_tile(coords)
-		if i in BLOQUEAN:
+		if i in BLOQUEAN or i >= AGUA_BASE:
 			var datos: TileData = fuente.get_tile_data(coords, 0)
 			datos.add_collision_polygon(0)
 			datos.set_collision_polygon_points(0, 0, cuadrado)
@@ -135,7 +135,7 @@ func _crear_nivel(tileset: TileSet) -> Node2D:
 		for x: int in MAPA[y].length():
 			var c: String = MAPA[y][x]
 			var celda: Vector2i = Vector2i(x, y)
-			suelo.set_cell(celda, 0, _coords_atlas(SUELO.get(c, Casilla.PASTO)))
+			suelo.set_cell(celda, 0, _coords_atlas(_casilla_suelo(celda)))
 			if OBSTACULOS.has(c):
 				obstaculos.set_cell(celda, 0, _coords_atlas(OBSTACULOS[c]))
 			match c:
@@ -178,6 +178,31 @@ func _crear_nivel(tileset: TileSet) -> Node2D:
 	salida.position = (_centro(salida_norte[0]) + _centro(salida_norte[-1])) / 2.0
 	_forma(salida, Vector2(T * salida_norte.size() - 2, T - 2), raiz)
 	return raiz
+
+
+## Casilla de suelo: camino y agua eligen la variante según sus vecinos; el pasto alterna 2 dibujos.
+func _casilla_suelo(celda: Vector2i) -> int:
+	var c: String = MAPA[celda.y][celda.x]
+	if c in CAMINO:
+		return CAMINO_BASE + _mascara(celda, CAMINO, true)
+	if c == "~":
+		return AGUA_BASE + _mascara(celda, "~", false)
+	if SUELO.has(c):
+		return SUELO[c]
+	return Casilla.PASTO if (celda.x * 7 + celda.y * 13) % 5 != 0 else Casilla.PASTO_2
+
+
+## Bits de los vecinos del mismo tipo. Fuera del mapa cuenta como `fuera` (el camino sigue).
+func _mascara(celda: Vector2i, tipos: String, fuera: bool) -> int:
+	var mascara: int = 0
+	for i: int in VECINOS.size():
+		var v: Vector2i = celda + VECINOS[i]
+		var igual: bool = fuera
+		if v.y >= 0 and v.y < MAPA.size() and v.x >= 0 and v.x < MAPA[v.y].length():
+			igual = MAPA[v.y][v.x] in tipos
+		if igual:
+			mascara |= 1 << i
+	return mascara
 
 
 func _capa(raiz: Node, nombre: String, tileset: TileSet) -> TileMapLayer:

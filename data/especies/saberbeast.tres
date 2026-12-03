@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/sables_de_historia.tres" id="4_5x684"]
 [ext_resource type="Resource" path="res://data/movimientos/mordida_certera.tres" id="5_hsqhp"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_hix2q"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/saberbeast.png" id="sprite_saberbeast"]
 
 [resource]
 script = ExtResource("6_hix2q")
@@ -23,3 +24,4 @@ perfil = Dictionary[String, String]({
 })
 movimientos = Array[ExtResource("1_blo8d")]([ExtResource("2_qeg2g"), ExtResource("3_243gw"), ExtResource("4_5x684"), ExtResource("5_hsqhp")])
 color_principal = Color(0.78431374, 0.5882353, 0.24313726, 1)
+sprite_frente = ExtResource("sprite_saberbeast")

@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/bola_de_fuego.tres" id="4_0mtle"]
 [ext_resource type="Resource" path="res://data/movimientos/explosion_de_almas.tres" id="5_yfr12"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_s2wgv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/t_rey.png" id="sprite_t_rey"]
 
 [resource]
 script = ExtResource("6_s2wgv")
@@ -24,3 +25,4 @@ perfil = Dictionary[String, String]({
 movimientos = Array[ExtResource("1_n5317")]([ExtResource("2_bk4ti"), ExtResource("3_higg5"), ExtResource("4_0mtle"), ExtResource("5_yfr12")])
 es_inicial = true
 color_principal = Color(0.78431374, 0.2509804, 0.16470589, 1)
+sprite_frente = ExtResource("sprite_t_rey")

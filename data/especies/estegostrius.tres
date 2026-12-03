@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/placas_vitales.tres" id="4_phmkw"]
 [ext_resource type="Resource" path="res://data/movimientos/golpe_otonal.tres" id="5_wqkcf"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_1f326"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/estegostrius.png" id="sprite_estegostrius"]
 
 [resource]
 script = ExtResource("6_1f326")
@@ -23,3 +24,4 @@ perfil = Dictionary[String, String]({
 })
 movimientos = Array[ExtResource("1_crj87")]([ExtResource("2_we3sy"), ExtResource("3_hg7do"), ExtResource("4_phmkw"), ExtResource("5_wqkcf")])
 color_principal = Color(0.18039216, 0.8, 0.44313726, 1)
+sprite_frente = ExtResource("sprite_estegostrius")

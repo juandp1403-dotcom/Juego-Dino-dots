@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/mordisco_pirico.tres" id="4_cpwb8"]
 [ext_resource type="Resource" path="res://data/movimientos/embestida_de_calor.tres" id="5_grtk8"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_6ogre"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/carnivex.png" id="sprite_carnivex"]
 
 [resource]
 script = ExtResource("6_6ogre")
@@ -23,3 +24,4 @@ perfil = Dictionary[String, String]({
 })
 movimientos = Array[ExtResource("1_choxd")]([ExtResource("2_po4wi"), ExtResource("3_homjd"), ExtResource("4_cpwb8"), ExtResource("5_grtk8")])
 color_principal = Color(0.16862746, 0.29803923, 0.60784316, 1)
+sprite_frente = ExtResource("sprite_carnivex")

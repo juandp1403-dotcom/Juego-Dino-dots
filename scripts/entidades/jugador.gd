@@ -143,11 +143,27 @@ func casilla_de_enfrente() -> Vector2i:
 	return casilla + direccion
 
 
+## Paso dado por el juego (escenas): ignora las teclas. Devuelve false si estaba bloqueado.
+func paso_forzado(p_direccion: Vector2i) -> bool:
+	direccion = p_direccion
+	_seguir_caminando = false
+	if moviendo or not casilla_libre(casilla + direccion):
+		_mostrar_cuadro(0)
+		return false
+	await _avanzar(false)
+	return true
+
+
 func _intentar_paso() -> void:
 	var destino: Vector2i = casilla + direccion
 	if not casilla_libre(destino):
 		await _chocar()
 		return
+	await _avanzar(true)
+
+
+func _avanzar(revisar_salidas: bool) -> void:
+	var destino: Vector2i = casilla + direccion
 	moviendo = true
 	casilla = destino
 	_pasos += 1
@@ -159,8 +175,10 @@ func _intentar_paso() -> void:
 	await tween.finished
 	position = a_posicion(casilla)
 	moviendo = false
-	_seguir_caminando = true
+	_seguir_caminando = revisar_salidas
 	paso_terminado.emit(casilla)
+	if not revisar_salidas:
+		return
 	var salida: Object = _consultar(casilla, CAPA_SALIDAS, false, true)
 	if salida != null:
 		_seguir_caminando = false

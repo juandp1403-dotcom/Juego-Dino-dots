@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/movimientos/pulsochorro.tres" id="4_ebsrc"]
 [ext_resource type="Resource" path="res://data/movimientos/guillotina.tres" id="5_8vgul"]
 [ext_resource type="Script" path="res://scripts/datos/dino_especie.gd" id="6_d1l4s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dinos/dunkletipus.png" id="sprite_dunkletipus"]
 
 [resource]
 script = ExtResource("6_d1l4s")
@@ -23,3 +24,4 @@ perfil = Dictionary[String, String]({
 })
 movimientos = Array[ExtResource("1_mi8ep")]([ExtResource("2_eib6t"), ExtResource("3_lu6fq"), ExtResource("4_ebsrc"), ExtResource("5_8vgul")])
 color_principal = Color(0.49019608, 0.52156866, 0.5647059, 1)
+sprite_frente = ExtResource("sprite_dunkletipus")

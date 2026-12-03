@@ -1,7 +1,9 @@
 class_name SpriteDino
 extends Control
-## Imagen de un dino en combate. Hasta el Hito 10 es arte provisional: una caja con el
-## color principal de la especie y su nombre. `de_espaldas` = vista del jugador.
+## Imagen de un dino en combate o en una carta. Dibuja `sprite_frente` a tamaño real,
+## centrado y apoyado abajo. `de_espaldas` = dino del jugador: usa `sprite_espalda` o, si
+## no hay, el frente reflejado (mirando hacia el rival). Sin imagen, dibuja una caja con
+## el color principal de la especie y su nombre.
 
 const COLOR_BORDE: Color = Color("#2B1D12")
 const COLOR_TEXTO_CLARO: Color = Color("#E8D9B5")
@@ -22,9 +24,19 @@ func mostrar_especie(p_especie: DinoEspecie) -> void:
 func _draw() -> void:
 	if especie == null:
 		return
-	var textura: Texture2D = especie.sprite_espalda if de_espaldas else especie.sprite_frente
+	var textura: Texture2D = especie.sprite_frente
+	var reflejar: bool = de_espaldas
+	if de_espaldas and especie.sprite_espalda != null:
+		textura = especie.sprite_espalda
+		reflejar = false
 	if textura != null:
-		draw_texture_rect(textura, Rect2(Vector2.ZERO, size), false)
+		var tam_tex: Vector2 = textura.get_size()
+		var pos: Vector2 = Vector2(roundf((size.x - tam_tex.x) / 2.0), size.y - tam_tex.y)
+		if reflejar:
+			# Con ancho negativo Godot refleja la textura sin moverla de sitio.
+			draw_texture_rect(textura, Rect2(pos, Vector2(-tam_tex.x, tam_tex.y)), false)
+		else:
+			draw_texture_rect(textura, Rect2(pos, tam_tex), false)
 		return
 	var color: Color = especie.color_principal
 	draw_rect(Rect2(Vector2.ZERO, size), COLOR_BORDE)
