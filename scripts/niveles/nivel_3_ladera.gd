@@ -1,0 +1,258 @@
+extends NivelTribu
+## Nivel 3 — Ladera del volcán (GDD 7.5).
+## 1. La contraparte cierra el primer paso y regala otro dino. 2. Lucía y Alfi defienden a
+## Kelvin: una piedra decide a cara o cruz quién lucha; basta con vencer a uno. 3. Al vencer a
+## Kelvin, los tres se van, se apaga el fuego y se abre la cueva del volcán.
+
+const RETRATO_ALFI: Texture2D = preload("res://assets/sprites/personajes/retratos/alfi.png")
+const RETRATO_LUCIA: Texture2D = preload("res://assets/sprites/personajes/retratos/lucia.png")
+const RETRATO_KELVIN: Texture2D = preload("res://assets/sprites/personajes/retratos/kelvin.png")
+const TEXTURA_PIEDRA: Texture2D = preload("res://assets/sprites/mapas/efectos/piedra.png")
+
+const CASILLA_CONTRAPARTE_DESPUES: Vector2i = Vector2i(5, 4)
+const CASILLA_ALFI_DESPUES: Vector2i = Vector2i(8, 3)
+## Al pisar una de estas casillas, Lucía y Alfi detienen al jugador.
+const CASILLAS_DETENTE: Array[Vector2i] = [Vector2i(6, 4), Vector2i(7, 4), Vector2i(8, 4)]
+const CARA: int = 0
+const CRUZ: int = 1
+## Cuadros de la piedra: cara, canto, cruz y canto.
+const GIRO_PIEDRA: Array[int] = [0, 1, 2, 1]
+const VUELTAS_PIEDRA: int = 4
+const SEGUNDOS_PIEDRA: float = 1.1
+const ALTURA_PIEDRA: float = 34.0
+## Donde cae: el suelo despejado a la derecha del camino.
+const CAIDA_PIEDRA: Vector2 = Vector2(156, 78)
+
+## Textos copiados tal cual de la historia.
+const TEXTO_CONTRAPARTE_SOLA: String = "Que bendito loco, me da un poco de lastima…"
+const TEXTOS_CONTRAPARTE: Array[String] = [
+	"Ey! ¿A que hora llegaste?",
+	"¡¡¿Le ganaste al jefe Rosendo?!! WOW!!!",
+	"Eso merece un premio, sabes que escoge:",
+]
+const TEXTO_CONTRAPARTE_CALMA: String = "Oye si puedes calma a ese loco"
+const TEXTOS_CONTRAPARTE_ADIOS: Array[String] = [
+	"Bien, ahora si puedes seguir tranquilo",
+	TEXTO_CONTRAPARTE_CALMA,
+	"Ahora ya sabes si hablas con josefina ella te curara los dinos.",
+]
+const TEXTO_DETENTE: String = "¡DETENTE!"
+const TEXTO_LUCIA_1: String = "¿No estarás pensando en interrumpir a nuestro amigo?"
+const TEXTO_ALFI_1: String = "Parece que si, jmmm….."
+const TEXTO_LUCIA_2: String = "Bien decidamos esto como adultos responsables"
+const TEXTO_ALFI_2: String = "Arrojemos esta piedra si cae cara voy yo si cae cruz vas tu"
+const TEXTOS_ALFI_RETO: Array[String] = ["Jejejeje nos toca luchar? Pues bueno"]
+const TEXTOS_ALFI_GANA: Array[String] = ["¿Y así quieres enfrentar a ese loco?", "Pierdete jajajaja"]
+const TEXTOS_ALFI_PIERDE: Array[String] = ["Que? Ganaste?", "Bueno es hora de que te midas de verdad."]
+const TEXTOS_LUCIA_RETO: Array[String] = ["Uy jajajaja", "Parece que tu y yo vamos a bailar", "¡¡¡¡Bien empecemos!!!!"]
+const TEXTOS_LUCIA_GANA: Array[String] = ["Jajajaja ay no bailas super mal", "Mejor ve y practica un rato"]
+const TEXTOS_LUCIA_PIERDE: Array[String] = ["Wow me sorpendiste", "Que buenos movimientos, mejor pruébate con alguien de tu calaña."]
+const TEXTOS_KELVIN_SOLO: Array[String] = [
+	"¡¡¡¡Jajajajaja esooo ARDEEEEEE!!!!",
+	"¡¡¡Esto es tan lindo, sigue DracoBeast!!!",
+	"Jajajajaja….",
+]
+const TEXTOS_KELVIN_RETO: Array[String] = [
+	"Eh…",
+	"Que…",
+	"¿Que pare? ¿Acaso estas imbécil?",
+	"¿No ves como esto nos divierte?",
+	"Pues tendré que divertirme contigo entonces…",
+]
+const TEXTOS_KELVIN_ULTIMO_DINO: Array[String] = [
+	"¿Que pasa? Este inútil me va ganar? ¡¡¡¡No puede ser!!!!",
+	"¡¡¡Vamos con todo Dracooooo!!!",
+]
+const TEXTOS_KELVIN_GANA: Array[String] = ["Jajajaja déjame en paz inútil", "Tengo que divertirme un buen rato", "JAJAJAJAJAJAJA"]
+const TEXTOS_KELVIN_PIERDE: Array[String] = [
+	"¿Pero qué? Que raro esto nunca pasa",
+	"Pues parece que esto es perder…",
+	"¿Y qué hago ahora?",
+	"Me voy, aun quedan platos por quemar",
+]
+## Textos redactados para el juego (GDD 15.1).
+const TEXTOS_PIEDRA: Array[String] = ["¡Cara!", "¡Cruz!"]
+
+## Cara o cruz. Las pruebas pueden fijar la semilla.
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Para las pruebas: resultados de los combates (en orden).
+var resultados_amigos: Array[int] = []
+var resultados_kelvin: Array[int] = []
+var ultima_piedra: int = -1
+
+@onready var contraparte: Npc = $Entidades/Contraparte
+@onready var lucia: Npc = $Entidades/Lucia
+@onready var alfi: Npc = $Entidades/Alfi
+@onready var kelvin: Npc = $Entidades/Kelvin
+@onready var dracobeast: Interactuable = $Entidades/Dracobeast
+@onready var fuego: Node2D = $Entidades/Fuego
+
+
+func _ready() -> void:
+	super()
+	rng.randomize()
+	_vestir_contraparte(contraparte)
+	contraparte.accion = _hablar_con_contraparte
+	lucia.accion = _hablar_con_amigo.bind(TEXTOS_LUCIA_PIERDE[1])
+	alfi.accion = _hablar_con_amigo.bind(TEXTOS_ALFI_PIERDE[1])
+	kelvin.accion = _hablar_con_kelvin
+	kelvin.mirar_al_jugador = false
+	kelvin.mirar(Vector2i.UP)
+	if EstadoJuego.bandera(EstadoJuego.BANDERA_REGALO_NIVEL_3):
+		contraparte.colocar(CASILLA_CONTRAPARTE_DESPUES, Vector2i.DOWN)
+	else:
+		contraparte.mirar_al_jugador = false
+		contraparte.mirar(Vector2i.UP)
+	if EstadoJuego.bandera(EstadoJuego.BANDERA_AMIGOS_VENCIDOS):
+		alfi.colocar(CASILLA_ALFI_DESPUES, Vector2i.DOWN)
+	if EstadoJuego.bandera(EstadoJuego.BANDERA_KELVIN_VENCIDO):
+		_quitar_tribu()
+		fuego.queue_free()
+
+
+func _quitar_tribu() -> void:
+	for nodo: Node in [kelvin, dracobeast, lucia, alfi]:
+		nodo.queue_free()
+
+
+# --- Contraparte ---
+
+func _hablar_con_contraparte(_jugador: Node) -> void:
+	if EstadoJuego.bandera(EstadoJuego.BANDERA_REGALO_NIVEL_3):
+		await Dialogo.decir(TEXTO_CONTRAPARTE_CALMA)
+		return
+	await Dialogo.decir(TEXTO_CONTRAPARTE_SOLA)
+	contraparte.mirar(Vector2i.DOWN)
+	await Dialogo.decir(TEXTOS_CONTRAPARTE)
+	await _regalar_dino([], EstadoJuego.BANDERA_REGALO_NIVEL_3)
+	await Dialogo.decir(TEXTOS_CONTRAPARTE_ADIOS)
+	await _caminar(contraparte, Vector2i.LEFT, contraparte.casilla.x - CASILLA_CONTRAPARTE_DESPUES.x)
+	await _caminar(contraparte, Vector2i.UP, contraparte.casilla.y - CASILLA_CONTRAPARTE_DESPUES.y)
+	contraparte.mirar(Vector2i.DOWN)
+	contraparte.mirar_al_jugador = true
+
+
+# --- Lucía y Alfi ---
+
+func _al_terminar_paso(casilla: Vector2i) -> void:
+	super(casilla)
+	if casilla in CASILLAS_DETENTE and not jugador.bloqueado and not EstadoJuego.equipo.is_empty() \
+			and not EstadoJuego.bandera(EstadoJuego.BANDERA_AMIGOS_VENCIDOS):
+		jugador.bloqueado = true
+		await _luchar_con_amigos()
+		jugador.bloqueado = false
+
+
+func _hablar_con_amigo(_jugador: Node, texto: String) -> void:
+	if EstadoJuego.bandera(EstadoJuego.BANDERA_AMIGOS_VENCIDOS):
+		await Dialogo.decir(texto)
+	else:
+		await _luchar_con_amigos()
+
+
+func _luchar_con_amigos() -> void:
+	jugador.colocar(jugador.casilla, Vector2i.UP)
+	lucia.saltar()
+	alfi.saltar()
+	await Dialogo.decir(TEXTO_DETENTE)
+	for linea: Array in [[lucia, TEXTO_LUCIA_1], [alfi, TEXTO_ALFI_1], [lucia, TEXTO_LUCIA_2], [alfi, TEXTO_ALFI_2]]:
+		(linea[0] as Npc).saltar()
+		await Dialogo.decir(linea[1])
+	var piedra: Sprite2D = Sprite2D.new()
+	add_child(piedra)
+	ultima_piedra = await _lanzar(piedra)
+	await Dialogo.decir(TEXTOS_PIEDRA[ultima_piedra])
+	piedra.queue_free()
+	var gana: bool = false
+	if ultima_piedra == CARA:
+		gana = await _luchar_con_amigo(alfi, "Alfi", RETRATO_ALFI, [Movimiento.TIPO_PLANTA, Movimiento.TIPO_FUEGO], [&"dracobeast"],
+				TEXTOS_ALFI_RETO, TEXTOS_ALFI_PIERDE, TEXTOS_ALFI_GANA)
+	else:
+		gana = await _luchar_con_amigo(lucia, "Lucía", RETRATO_LUCIA, [Movimiento.TIPO_AGUA, Movimiento.TIPO_PLANTA], [&"spirokraken", &"brontopress"],
+				TEXTOS_LUCIA_RETO, TEXTOS_LUCIA_PIERDE, TEXTOS_LUCIA_GANA)
+	if not gana:
+		await _reaparecer_junto_a_josefina()
+		return
+	EstadoJuego.poner_bandera(EstadoJuego.BANDERA_AMIGOS_VENCIDOS)
+	await _caminar(alfi, Vector2i.RIGHT, CASILLA_ALFI_DESPUES.x - alfi.casilla.x)
+	alfi.mirar(Vector2i.DOWN)
+
+
+func _luchar_con_amigo(amigo: Npc, nombre: String, retrato: Texture2D, tipos: Array[String], excluidas: Array[StringName],
+		reto: Array[String], pierde: Array[String], gana: Array[String]) -> bool:
+	amigo.saltar()
+	await Dialogo.decir(reto)
+	var resultado: int = await _combatir(EstadoJuego.crear_equipo_de_tipos(tipos, excluidas), {
+		"modo_ia": IaRival.MODO_ENTRENADOR,
+		"nombre_entrenador": nombre,
+		"retrato_entrenador": retrato,
+		"premios_victoria": [pierde[0], pierde[1], {"monedas": Balance.MONEDAS_VICTORIA}],
+		"textos_derrota": gana,
+	})
+	resultados_amigos.append(resultado)
+	return resultado == MotorCombate.Resultado.VICTORIA
+
+
+## Alfi lanza la piedra, que gira en el aire y cae mostrando el resultado (50 %).
+func _lanzar(piedra: Sprite2D) -> int:
+	var lado: int = rng.randi_range(CARA, CRUZ)
+	piedra.texture = TEXTURA_PIEDRA
+	piedra.hframes = 3
+	piedra.z_index = 1
+	var mano: Vector2 = alfi.position + Vector2(8, -8)
+	# Termina justo en el cuadro del lado que tocó.
+	var pasos: int = VUELTAS_PIEDRA * GIRO_PIEDRA.size() + (0 if lado == CARA else 2)
+	var volar: Callable = func(t: float) -> void:
+		piedra.position = (mano.lerp(CAIDA_PIEDRA, t) - Vector2(0, sin(t * PI) * ALTURA_PIEDRA)).round()
+		piedra.frame = GIRO_PIEDRA[roundi(t * pasos) % GIRO_PIEDRA.size()]
+	var tween: Tween = create_tween()
+	tween.tween_method(volar, 0.0, 1.0, SEGUNDOS_PIEDRA)
+	await tween.finished
+	await get_tree().create_timer(0.4).timeout
+	return lado
+
+
+# --- Kelvin ---
+
+func _hablar_con_kelvin(_jugador: Node) -> void:
+	if EstadoJuego.equipo.is_empty():
+		return
+	kelvin.saltar()
+	await Dialogo.decir(TEXTOS_KELVIN_SOLO)
+	kelvin.mirar(jugador.casilla - kelvin.casilla)
+	await Dialogo.decir(TEXTOS_KELVIN_RETO)
+	var premios: Array = []
+	premios.append_array(TEXTOS_KELVIN_PIERDE)
+	premios.append({"monedas": Balance.MONEDAS_LIDER})
+	var resultado: int = await _combatir(EstadoJuego.crear_equipo_kelvin(), {
+		"modo_ia": IaRival.MODO_LIDER,
+		"nombre_entrenador": "Kelvin",
+		"retrato_entrenador": RETRATO_KELVIN,
+		"textos_entre_dinos": {2: TEXTOS_KELVIN_ULTIMO_DINO},
+		"premios_victoria": premios,
+		"textos_derrota": TEXTOS_KELVIN_GANA,
+	})
+	resultados_kelvin.append(resultado)
+	if resultado != MotorCombate.Resultado.VICTORIA:
+		kelvin.mirar(Vector2i.UP)
+		await _reaparecer_junto_a_josefina()
+		return
+	EstadoJuego.poner_bandera(EstadoJuego.BANDERA_KELVIN_VENCIDO)
+	await _se_van()
+
+
+## Los tres y el Dracobeast se van (con un fundido, porque el jugador les tapa el paso) y
+## luego se apaga el fuego.
+func _se_van() -> void:
+	await Transicion.a_negro()
+	# Se borran al final: si Kelvin desaparece a mitad de su conversación, esta no termina.
+	for nodo: Node2D in [kelvin, dracobeast, lucia, alfi]:
+		nodo.visible = false
+	await get_tree().create_timer(0.3).timeout
+	await Transicion.desde_negro()
+	for hijo: Node in fuego.get_children():
+		if hijo is Llama:
+			hijo.apagar()
+	await get_tree().create_timer(Llama.SEGUNDOS_APAGAR).timeout
+	fuego.queue_free()
+	_quitar_tribu()

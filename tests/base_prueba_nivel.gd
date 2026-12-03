@@ -207,3 +207,13 @@ func _salir_hacia(accion: StringName) -> void:
 	await _esperar(func() -> bool: return not transicion.ocupada)
 	nivel = current_scene
 	jugador = nivel.get_node("Entidades/Jugador")
+
+
+## Equipo invencible o a punto de caer (las reglas del combate se prueban en prueba_combate).
+func _fuerza(gana: bool) -> void:
+	for dino: RefCounted in estado.equipo:
+		for stat: String in dino.stats:
+			dino.stats[stat] = 400 if gana else 5
+		dino.curar_todo()
+		if not gana:
+			dino.ps_actual = 1

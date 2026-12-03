@@ -8,6 +8,7 @@ nativo, se recorta cada objeto y se le quita el césped: un relleno desde los bo
 que solo avanza por verdes y se detiene en el contorno oscuro del objeto.
 Los originales NO se copian al repositorio. Salida: assets/sprites/mapas/objetos/<nombre>.png
         assets/sprites/mapas/nivel_0_prado.png y nivel_1_guanaco.png (las pantallas sin los personajes)
+        assets/sprites/mapas/efectos/ (llamas, Dracobeast pequeño y piedra del cara o cruz del Nivel 3)
         assets/sprites/ui/titulo_fondo.png (paisaje de la pantalla de título, sin la interfaz)
 """
 import random
@@ -16,7 +17,7 @@ from collections import deque
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
-from referencias import nativa
+from referencias import a_la_mitad, nativa
 
 RAIZ = Path(__file__).resolve().parents[2]
 SALIDA = RAIZ / "assets/sprites/mapas/objetos"
@@ -191,6 +192,47 @@ def fondo_titulo(ref: Image.Image) -> Image.Image:
 	return img.quantize(160, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE).convert("RGB")
 
 
+def efectos() -> None:
+	"""Llamas (4 cuadros de 12x16) con los píxeles de la fogata, Dracobeast a la mitad y la piedra."""
+	destino = SALIDA.parent / "efectos"
+	destino.mkdir(parents=True, exist_ok=True)
+	fogata = Image.open(SALIDA / "fogata.png").convert("RGBA")
+	llama = Image.new("RGBA", fogata.size, (0, 0, 0, 0))
+	for y in range(fogata.height):
+		for x in range(fogata.width):
+			r, g, b, a = fogata.getpixel((x, y))
+			if a and x > 2 and (r > 190 and r - b > 120 or r > 235 and g > 215):
+				llama.putpixel((x, y), (r, g, b, 255))
+	llama = pieza_principal(llama)
+	llama = llama.crop(llama.getbbox())
+	alta = llama.resize((llama.width, llama.height + 3), Image.Resampling.NEAREST)
+	espejo = Image.Transpose.FLIP_LEFT_RIGHT
+	tira = Image.new("RGBA", (48, 16), (0, 0, 0, 0))
+	for i, img in enumerate((llama, alta, llama.transpose(espejo), alta.transpose(espejo))):
+		tira.paste(img, (i * 12 + (12 - img.width) // 2, 16 - img.height), img)
+	tira.save(destino / "llama.png")
+
+	draco = np.array(Image.open(RAIZ / "assets/sprites/dinos/dracobeast.png").convert("RGBA"))
+	Image.fromarray(a_la_mitad(draco)).save(destino / "dracobeast.png")
+
+	# Piedra del cara o cruz: la roca de la referencia de frente, de canto y por detrás (3 cuadros de 16x16).
+	roca = Image.open(SALIDA / "roca.png").convert("RGBA")
+	canto = roca.resize((roca.width, 6), Image.Resampling.NEAREST)
+	marcas = {
+		0: ["KK..KK", "KK..KK", "......", "K....K", "KK..KK", ".KKKK."],
+		2: ["KK..KK", "KKKKKK", ".KKKK.", ".KKKK.", "KKKKKK", "KK..KK"],
+	}
+	piedra = Image.new("RGBA", (48, 16), (0, 0, 0, 0))
+	for i, img in enumerate((roca, canto, roca)):
+		x0, y0 = i * 16 + (16 - img.width) // 2, (16 - img.height) // 2
+		piedra.paste(img, (x0, y0), img)
+		for y, fila in enumerate(marcas.get(i, [])):
+			for x, c in enumerate(fila):
+				if c == "K":
+					piedra.putpixel((i * 16 + 5 + x, 5 + y), (40, 28, 24, 255))
+	piedra.save(destino / "piedra.png")
+
+
 def main(carpeta: Path) -> None:
 	titulo = fondo_titulo(reducir(carpeta / TITULO))
 	titulo.save(RAIZ / "assets/sprites/ui/titulo_fondo.png")
@@ -212,6 +254,7 @@ def main(carpeta: Path) -> None:
 		objeto = objeto.crop(objeto.getbbox())
 		objeto.save(SALIDA / (nombre + ".png"))
 		print("%-16s %dx%d" % (nombre, *objeto.size))
+	efectos()
 
 
 if __name__ == "__main__":

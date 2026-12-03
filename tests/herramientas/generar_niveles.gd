@@ -13,10 +13,12 @@ const RUTA_TILESET: String = "res://assets/sprites/tiles/prado.tres"
 const RUTA_NIVEL_0: String = "res://scenes/niveles/nivel_0_prado.tscn"
 const RUTA_NIVEL_1: String = "res://scenes/niveles/nivel_1_guanaco.tscn"
 const RUTA_NIVEL_2: String = "res://scenes/niveles/nivel_2_tesos.tscn"
+const RUTA_NIVEL_3: String = "res://scenes/niveles/nivel_3_ladera.tscn"
 const ESCENA_JUGADOR: String = "res://scenes/entidades/jugador.tscn"
 const ESCENA_NPC: String = "res://scenes/entidades/npc.tscn"
 const SCRIPT_INTERACTUABLE: String = "res://scripts/entidades/interactuable.gd"
 const SCRIPT_SALIDA: String = "res://scripts/entidades/salida.gd"
+const SCRIPT_LLAMA: String = "res://scripts/entidades/llama.gd"
 const RUTA_FONDOS: String = "res://assets/sprites/mapas/%s.png"
 const T: int = 16
 const COLUMNAS_ATLAS: int = 8
@@ -44,12 +46,12 @@ const VECINOS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Ve
 ##   r costillas de dino   c cráneo de dino   e huevo roto (decorado, no bloquea)
 ##   P p / Q q  tienda de pieles de 2x2 (arriba izq./der., abajo izq./der.)   f fogata
 ##   R roble (tronco; la copa va sobre el bosque)   G roble grande (abajo a la izquierda) con sus casillas g
-##   O montón de rocas
+##   O montón de rocas   M muro de rocas
 ##   N U S  camino con salida o inicio (las salidas y los puntos se definen en NIVELES)
 const CAMINO: String = "=NSU"
 const SUELO: Dictionary = {",": Casilla.FLORES}
 const OBSTACULOS: Dictionary = {
-	"T": Casilla.BOSQUE, "A": Casilla.COPA, "|": Casilla.TRONCO, "o": Casilla.ROCA, "b": Casilla.ARBUSTO,
+	"T": Casilla.BOSQUE, "M": Casilla.ROCA, "A": Casilla.COPA, "|": Casilla.TRONCO, "o": Casilla.ROCA, "b": Casilla.ARBUSTO,
 	"r": Casilla.COSTILLAS, "c": Casilla.CRANEO, "e": Casilla.HUEVO,
 	"P": Casilla.TIENDA_AI, "p": Casilla.TIENDA_AD, "Q": Casilla.TIENDA_BI, "q": Casilla.TIENDA_BD,
 	"f": Casilla.FOGATA, "R": Casilla.TRONCO, "G": Casilla.TRONCO, "g": Casilla.COPA, "O": Casilla.ROCA,
@@ -131,13 +133,42 @@ const NIVELES: Array[Dictionary] = [
 		"puntos": {
 			"Inicio": [Vector2i(7, 8), Vector2i.UP],
 			"Sur": [Vector2i(7, 8), Vector2i.UP],
+			"Norte": [Vector2i(7, 1), Vector2i.DOWN],
 			"JuntoJosefina": [Vector2i(4, 5), Vector2i.UP],
 		},
 		# Cuarto valor: ancho en casillas (centrada).
 		"salidas": {
-			"SalidaNorte": [Vector2i(7, 0), "", "", 5],
+			"SalidaNorte": [Vector2i(7, 0), RUTA_NIVEL_3, "Sur", 5],
 			"SalidaSur": [Vector2i(7, 9), RUTA_NIVEL_1, "Norte"],
 			"SalidaOeste": [Vector2i(0, 5), "", ""],
+		},
+	},
+	{
+		"nombre": "Nivel3Ladera",
+		"escena": RUTA_NIVEL_3,
+		"script": "res://scripts/niveles/nivel_3_ladera.gd",
+		# Ladera en tres escalones. La contraparte cierra el primer paso, (7,6); Lucía y Alfi, el
+		# segundo, (6..8, 3). El fuego tapa (5..9, 1) hasta vencer a Kelvin.
+		"mapa": [
+			"MMMMMMMNMMMMMMM",
+			"MAAAA..=..AAAAM",
+			"M||||..=..||||M",
+			"MMMMMM.=.MMMMMM",
+			"M.Pp...=....A.M",
+			"M.Qq...=..r.|.M",
+			"MMMMMMM=MMMMMMM",
+			"M.c....=...o..M",
+			"M....o.=.....OM",
+			"MMMMMMMUMMMMMMM",
+		],
+		"puntos": {
+			"Inicio": [Vector2i(7, 8), Vector2i.UP],
+			"Sur": [Vector2i(7, 8), Vector2i.UP],
+			"JuntoJosefina": [Vector2i(4, 5), Vector2i.UP],
+		},
+		"salidas": {
+			"SalidaNorte": [Vector2i(7, 0), "", ""],
+			"SalidaSur": [Vector2i(7, 9), RUTA_NIVEL_2, "Norte"],
 		},
 	},
 ]
@@ -280,6 +311,8 @@ func _crear_nivel(datos: Dictionary, tileset: TileSet) -> Node2D:
 			_entidades_nivel_1(entidades, raiz)
 		"Nivel2Tesos":
 			_entidades_nivel_2(entidades, raiz)
+		"Nivel3Ladera":
+			_entidades_nivel_3(entidades, mapa, raiz)
 	return raiz
 
 
@@ -311,6 +344,45 @@ func _entidades_nivel_2(entidades: Node2D, raiz: Node) -> void:
 	for i: int in 5:
 		_npc(entidades, "Subordinado%d" % (i + 1), Vector2i(5 + i, 1), "res://assets/sprites/personajes/subordinado.png", raiz)
 	_npc(entidades, "Contraparte", Vector2i(-2, 5), "res://assets/sprites/personajes/mujer.png", raiz)
+
+
+## Nivel 3: la contraparte y los amigos de Kelvin cierran los pasos; Kelvin y su Dracobeast
+## están frente al fuego, que tapa el camino (nodo Fuego: las llamas y su muro).
+func _entidades_nivel_3(entidades: Node2D, mapa: PackedStringArray, raiz: Node) -> void:
+	_npc(entidades, "Josefina", Vector2i(4, 4), "res://assets/sprites/personajes/josefina.png", raiz)
+	_npc(entidades, "Contraparte", Vector2i(7, 5), "res://assets/sprites/personajes/mujer.png", raiz)
+	_npc(entidades, "Lucia", Vector2i(6, 3), "res://assets/sprites/personajes/lucia.png", raiz)
+	_npc(entidades, "Alfi", Vector2i(7, 3), "res://assets/sprites/personajes/alfi.png", raiz)
+	_npc(entidades, "Kelvin", Vector2i(7, 2), "res://assets/sprites/personajes/kelvin.png", raiz)
+	var dracobeast: StaticBody2D = _interactuable(entidades, "Dracobeast", Vector2i(8, 2), raiz)
+	dracobeast.position += Vector2(T / 2.0, 0)  # entre sus dos casillas
+	_forma(dracobeast, Vector2(T * 2 - 2, T - 2), raiz)
+	_sprite(dracobeast, "res://assets/sprites/mapas/efectos/dracobeast.png", Vector2(2, -14), raiz)
+
+	var fuego: Node2D = _hijo(entidades, Node2D.new(), "Fuego", raiz)
+	fuego.y_sort_enabled = true
+	var muro: StaticBody2D = _hijo(fuego, StaticBody2D.new(), "Muro", raiz)
+	muro.collision_layer = 1
+	muro.collision_mask = 0
+	muro.position = _centro(Vector2i(7, 1))
+	_forma(muro, Vector2(T * 5 - 2, T - 2), raiz)
+	var llamas: Array[Vector2] = []
+	for x: int in range(5, 10):
+		llamas.append(Vector2(x * T + 4, 28))
+		llamas.append(Vector2(x * T + 12, 31))
+	for y: int in mapa.size():
+		for x: int in mapa[y].length():
+			if mapa[y][x] == "A":
+				llamas.append_array([Vector2(x * T + 4, y * T + 13), Vector2(x * T + 11, y * T + 8), Vector2(x * T + 9, y * T + 20)])
+	for i: int in llamas.size():
+		var llama: Sprite2D = Sprite2D.new()
+		llama.set_script(load(SCRIPT_LLAMA))
+		llama.texture = load("res://assets/sprites/mapas/efectos/llama.png")
+		llama.hframes = 4
+		llama.frame = i % 4
+		llama.offset = Vector2(0, -8)
+		_hijo(fuego, llama, "Llama%d" % (i + 1), raiz)
+		llama.position = llamas[i]
 
 
 func _npc(entidades: Node2D, nombre: String, celda: Vector2i, textura: String, raiz: Node) -> void:

@@ -57,6 +57,13 @@ func caminar(p_direccion: Vector2i) -> void:
 	caminando = false
 
 
+## Saltito para que se note quién habla.
+func saltar() -> void:
+	var tween: Tween = create_tween()
+	tween.tween_property(sprite, "position:y", -4.0, 0.09)
+	tween.tween_property(sprite, "position:y", 0.0, 0.09)
+
+
 func interactuar(jugador: Node) -> void:
 	if mirar_al_jugador and jugador != null and "direccion" in jugador:
 		mirar(-(jugador.direccion as Vector2i))

@@ -5,12 +5,6 @@ extends NivelTribu
 ## jefe de una vez o curarse antes (queda guardado). 4. Al vencer a Rosendo, él y sus 5
 ## hombres se van por la salida norte. Al perder, el jugador reaparece junto a Josefina.
 
-const ESCENA_REGALO: PackedScene = preload("res://scenes/ui/elegir_inicial.tscn")
-## La contraparte usa el sprite del personaje que el jugador no eligió.
-const TEXTURAS_CONTRAPARTE: Dictionary[String, Texture2D] = {
-	"hombre": preload("res://assets/sprites/personajes/mujer.png"),
-	"mujer": preload("res://assets/sprites/personajes/hombre.png"),
-}
 const RETRATO_ROSENDO: Texture2D = preload("res://assets/sprites/personajes/retratos/rosendo.png")
 const RETRATO_SUBORDINADO: Texture2D = preload("res://assets/sprites/personajes/retratos/subordinado.png")
 
@@ -64,7 +58,6 @@ const TEXTOS_ROSENDO_ENTRE_DINOS: Array[String] = ["Con que ya venciste a uno eh
 const TEXTOS_ROSENDO_GANA: Array[String] = ["Jajajaja aun te falta", "Ve a entrenar y no me molestes"]
 const TEXTOS_ROSENDO_PIERDE: Array[String] = ["Imposible", "Yo nunca pierdoooo!!!!"]
 ## Textos redactados para el juego (GDD 15.1).
-const TEXTO_SE_UNE: String = "¡%s se une a tu equipo!"
 const TEXTO_PREGUNTA_JEFE: String = "¿Quieres retar ahora al Jefe Rosendo?"
 const TEXTO_SALIDA_OESTE: String = "Este camino se aleja de tu aventura. Hay que seguir hacia arriba."
 
@@ -106,7 +99,7 @@ func _ready() -> void:
 func _escena_contraparte() -> void:
 	en_escena = true
 	jugador.bloqueado = true
-	contraparte.sprite.texture = TEXTURAS_CONTRAPARTE.get(EstadoJuego.personaje, TEXTURAS_CONTRAPARTE["hombre"])
+	_vestir_contraparte(contraparte)
 	contraparte.colocar(CASILLA_CONTRAPARTE, Vector2i.RIGHT)
 	while Transicion.ocupada:
 		await get_tree().process_frame
@@ -116,27 +109,12 @@ func _escena_contraparte() -> void:
 	await _caminar(contraparte, Vector2i.RIGHT, jugador.casilla.x - contraparte.casilla.x)
 	contraparte.mirar(Vector2i.DOWN)
 	await Dialogo.decir(TEXTOS_CONTRAPARTE)
-	await _regalar_dino()
+	await _regalar_dino(EXCLUIDAS_REGALO, EstadoJuego.BANDERA_REGALO_NIVEL_2)
 	await Dialogo.decir(TEXTOS_CONTRAPARTE_ADIOS)
 	await _caminar(contraparte, Vector2i.LEFT, contraparte.casilla.x + 2)
 	contraparte.queue_free()
 	jugador.bloqueado = false
 	en_escena = false
-
-
-func _regalar_dino() -> void:
-	var pantalla: ElegirInicial = ESCENA_REGALO.instantiate()
-	add_child(pantalla)
-	var id: StringName = await pantalla.elegir(sortear_regalo(EXCLUIDAS_REGALO))
-	EstadoJuego.poner_bandera(EstadoJuego.BANDERA_REGALO_NIVEL_2)
-	if EstadoJuego.agregar_dino(id):
-		await Dialogo.decir(TEXTO_SE_UNE % Catalogo.obtener_especie(id).nombre.to_upper())
-	pantalla.queue_free()
-
-
-func _caminar(npc: Npc, direccion: Vector2i, casillas: int) -> void:
-	for i: int in casillas:
-		await npc.caminar(direccion)
 
 
 # --- Rosendo y sus hombres ---

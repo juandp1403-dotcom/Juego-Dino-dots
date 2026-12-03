@@ -5,6 +5,7 @@ extends PruebaNivel
 
 const ESCENA: String = "res://scenes/niveles/nivel_2_tesos.tscn"
 const ESCENA_NIVEL_1: String = "res://scenes/niveles/nivel_1_guanaco.tscn"
+const ESCENA_NIVEL_3: String = "res://scenes/niveles/nivel_3_ladera.tscn"
 const RUTA_PRUEBA: String = "user://prueba_nivel_2.json"
 const ROSENDO: Vector2i = Vector2i(7, 2)
 const ALBEIRO: Vector2i = Vector2i(11, 4)
@@ -161,11 +162,9 @@ func _prueba_rosendo() -> void:
 func _prueba_salidas_y_guardado() -> void:
 	jugador.colocar(Vector2i(5, 2), Vector2i.UP)
 	await _fisica(2)
-	_tecla(&"mover_arriba", true)
-	await _esperar(func() -> bool: return dialogo.activo)
-	_tecla(&"mover_arriba", false)
-	comprobar(jugador.casilla == Vector2i(5, 0) and "Próximamente" in _texto_dialogo(), "la salida norte queda abierta en todo el hueco (%s)" % jugador.casilla)
-	await _cerrar_dialogo()
+	await _salir_hacia(&"mover_arriba")
+	comprobar(current_scene.scene_file_path == ESCENA_NIVEL_3, "todo el hueco del norte lleva al Nivel 3 (%s)" % current_scene.scene_file_path)
+	await _cargar_nivel(ESCENA)
 	jugador.colocar(Vector2i(7, 4), Vector2i.UP)
 	nivel._guardar_posicion()
 	comprobar(estado.guardar() == OK, "se guarda la partida")
@@ -182,13 +181,3 @@ func _prueba_salidas_y_guardado() -> void:
 	comprobar(current_scene.scene_file_path == ESCENA_NIVEL_1 and jugador.casilla == Vector2i(7, 1), "la salida sur vuelve al norte del Nivel 1 (%s)" % jugador.casilla)
 	await _salir_hacia(&"mover_arriba")
 	comprobar(current_scene.scene_file_path == ESCENA and jugador.casilla == Vector2i(7, 8), "y se puede volver a subir (%s)" % jugador.casilla)
-
-
-## Equipo invencible o a punto de caer (las reglas del combate se prueban en prueba_combate).
-func _fuerza(gana: bool) -> void:
-	for dino: RefCounted in estado.equipo:
-		for stat: String in dino.stats:
-			dino.stats[stat] = 400 if gana else 5
-		dino.curar_todo()
-		if not gana:
-			dino.ps_actual = 1

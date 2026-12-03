@@ -5,6 +5,7 @@ extends Nivel
 ## de la contraparte (GDD 7.3). Necesita `Entidades/Josefina` y el punto `JuntoJosefina`.
 
 const ESCENA_COMBATE: PackedScene = preload("res://scenes/combate/pantalla_combate.tscn")
+const ESCENA_REGALO: PackedScene = preload("res://scenes/ui/elegir_inicial.tscn")
 const PUNTO_JUNTO_JOSEFINA: StringName = &"JuntoJosefina"
 
 ## La historia dice que Josefina saluda, pero no escribe el saludo: textos del juego (GDD 15.1).
@@ -19,6 +20,12 @@ const TEXTO_JOSEFINA_ADIOS: String = "¡Cuídate mucho!"
 const TEXTO_JOSEFINA_SIN_DINOS: String = "No tienes dinos que curar."
 const TEXTO_JOSEFINA_DERROTA: String = "Tus dinos estaban agotados. Ya los curé, ¡ten más cuidado!"
 
+## La contraparte usa el sprite del personaje que el jugador no eligió.
+const TEXTURAS_CONTRAPARTE: Dictionary[String, Texture2D] = {
+	"hombre": preload("res://assets/sprites/personajes/mujer.png"),
+	"mujer": preload("res://assets/sprites/personajes/hombre.png"),
+}
+const TEXTO_SE_UNE: String = "¡%s se une a tu equipo!"
 const TIPOS_REGALO: Array[String] = [Movimiento.TIPO_FUEGO, Movimiento.TIPO_AGUA, Movimiento.TIPO_PLANTA]
 
 @onready var josefina: Npc = $Entidades/Josefina
@@ -66,6 +73,26 @@ func _reaparecer_junto_a_josefina() -> void:
 	await get_tree().create_timer(0.3).timeout
 	await Transicion.desde_negro()
 	await Dialogo.decir(TEXTO_JOSEFINA_DERROTA)
+
+
+## La contraparte regala un dino: 3 cartas, sin las especies `excluidas` (GDD 7.3).
+func _regalar_dino(excluidas: Array[StringName], bandera: StringName) -> void:
+	var pantalla: ElegirInicial = ESCENA_REGALO.instantiate()
+	add_child(pantalla)
+	var id: StringName = await pantalla.elegir(sortear_regalo(excluidas))
+	EstadoJuego.poner_bandera(bandera)
+	if EstadoJuego.agregar_dino(id):
+		await Dialogo.decir(TEXTO_SE_UNE % Catalogo.obtener_especie(id).nombre.to_upper())
+	pantalla.queue_free()
+
+
+func _vestir_contraparte(npc: Npc) -> void:
+	npc.sprite.texture = TEXTURAS_CONTRAPARTE.get(EstadoJuego.personaje, TEXTURAS_CONTRAPARTE["hombre"])
+
+
+func _caminar(npc: Npc, direccion: Vector2i, casillas: int) -> void:
+	for i: int in casillas:
+		await npc.caminar(direccion)
 
 
 ## Una especie al azar de Fuego, otra de Agua y otra de Planta, sin las `excluidas` ni las

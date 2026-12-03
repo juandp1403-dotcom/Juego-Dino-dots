@@ -788,7 +788,7 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 - [x] ~~¿Qué pasa con la partida guardada después de un final?~~ Queda en el desenlace: "Continuar" repite la cinemática de ese final (7.8).
 - [x] ~~Nombre de la tribu del Jefe Rosendo~~ Los **Tesos**.
 - [x] ~~Aviso antes de la cima para poder curarse con Josefina~~ Aprobado (7.6).
-- [ ] Reparto de las primeras líneas de Lucía y Alfi (la historia dice que gritan juntos).
+- [x] ~~Reparto de las primeras líneas de Lucía y Alfi~~ "¡DETENTE!" lo gritan los dos y las demás se alternan (15.1, Hito 12).
 
 ### 15.1 Decisiones tomadas durante la implementación
 | Hito | Decisión |
@@ -880,6 +880,11 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 11 | Lo que dice un entrenador cuando el jugador pierde se ve en la pantalla de combate, con su retrato, antes de perder las monedas. |
 | 11 | Las partidas guardadas antes de este hito sortean el equipo de Rosendo al retarlo. |
 | 11 | La historia corrige una frase de Sekita: es "Que lejos llegaste y sin **ser** científico, como yo…" (la sección 7.7 dice "sen"). Se usará la corregida en el Hito 13. |
+| 12 | **Mapa del Nivel 3** (15×10): una ladera en tres escalones con muros de roca. La contraparte cierra el primer paso, (7,5), y Lucía y Alfi el segundo, (6..7, 3). Arriba, Kelvin y su Dracobeast miran el fuego, que tapa la boca de la cueva. Se armó con los píxeles de las referencias (rocas, árboles, tienda, llamas de la fogata); el Dracobeast es el del autor a la mitad de tamaño. |
+| 12 | **Lucía y Alfi** detienen al jugador al llegar frente a ellos. "¡DETENTE!" lo gritan los dos; después se alternan (Lucía, Alfi, Lucía, Alfi) con un saltito de quien habla. La piedra es una roca con una cara en un lado y una cruz en el otro. Al vencer a uno, Alfi se aparta; si se les vuelve a hablar, repiten su última frase de derrota. |
+| 12 | Vencer a Lucía o a Alfi da las 25 monedas normales. Sus dinos se sortean en cada combate; los de Kelvin, al empezar la partida (o al retarlo, en partidas anteriores a este hito). |
+| 12 | Kelvin, su Dracobeast, Lucía y Alfi se van con un **fundido a negro** (el jugador les tapa el paso). Después se apagan las llamas y quedan los árboles quemados. |
+| 12 | En el segundo regalo no sale ninguna especie que el jugador ya tenga (la inicial y la del Nivel 2). |
 
 ---
 
@@ -895,3 +900,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Hito 10: decisiones del título, la cinemática, la elección de personaje y el nombre anotadas en la sección 15.1. |
 | 2026-12-03 | Segunda mejora visual (píxeles originales de las referencias), Hombre con barba y nombre del jugador confirmado por el autor: anotados en la sección 15. |
 | 2026-12-03 | Hito 11: decisiones del Nivel 2 (Tribu de los Tesos) anotadas en la sección 15.1. |
+| 2026-12-03 | Hito 12: decisiones del Nivel 3 (Ladera del volcán) anotadas en la sección 15.1. |

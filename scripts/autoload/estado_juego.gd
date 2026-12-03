@@ -19,12 +19,16 @@ const BANDERA_STELLER_VENCIDO: StringName = &"steller_vencido"
 const BANDERA_REGALO_NIVEL_2: StringName = &"regalo_nivel_2"
 const BANDERA_SUBORDINADO_VENCIDO: StringName = &"subordinado_vencido"
 const BANDERA_ROSENDO_VENCIDO: StringName = &"rosendo_vencido"
+const BANDERA_REGALO_NIVEL_3: StringName = &"regalo_nivel_3"
+const BANDERA_AMIGOS_VENCIDOS: StringName = &"amigos_vencidos"
+const BANDERA_KELVIN_VENCIDO: StringName = &"kelvin_vencido"
 
 ## Candidatos al equipo de Steller (GDD 7.2): 2 de tipo Planta, sin repetir.
 const CANDIDATOS_STELLER: Array[StringName] = [&"trice", &"parasiphon", &"brontopress", &"estegostrius"]
 const TAMANO_EQUIPO_STELLER: int = 2
 ## Rosendo: 2 de tipo Agua, sin repetir. Su subordinado: 1 de estos tipos (GDD 7.4).
 const TAMANO_EQUIPO_ROSENDO: int = 2
+const ESPECIE_KELVIN: StringName = &"dracobeast"
 const TIPOS_SUBORDINADO: Array[String] = [Movimiento.TIPO_FUEGO, Movimiento.TIPO_AGUA, Movimiento.TIPO_PLANTA]
 
 ## Se puede cambiar en las pruebas para no tocar la partida real.
@@ -39,6 +43,7 @@ var equipo: Array[DinoInstancia] = []
 var stats_especies: Dictionary = {}
 var equipo_steller: Array[StringName] = []
 var equipo_rosendo: Array[StringName] = []
+var equipo_kelvin: Array[StringName] = []
 var banderas: Dictionary[StringName, bool] = {}
 var escena_actual: String = ""
 var posicion_jugador: Vector2i = Vector2i.ZERO
@@ -64,6 +69,7 @@ func nueva_partida(p_personaje: String, p_nombre: String, rng: RandomNumberGener
 	stats_especies = GeneradorStats.generar_todas(especies, rng)
 	equipo_steller = _sortear(CANDIDATOS_STELLER, TAMANO_EQUIPO_STELLER, rng)
 	equipo_rosendo = _sortear(_ids_de_tipo(Movimiento.TIPO_AGUA), TAMANO_EQUIPO_ROSENDO, rng)
+	equipo_kelvin = _sortear_kelvin(rng)
 	partida_iniciada = true
 	monedas_cambiadas.emit(monedas)
 	mochila_cambiada.emit()
@@ -79,6 +85,7 @@ func reiniciar() -> void:
 	stats_especies = {}
 	equipo_steller = []
 	equipo_rosendo = []
+	equipo_kelvin = []
 	banderas = {}
 	escena_actual = ""
 	posicion_jugador = Vector2i.ZERO
@@ -167,6 +174,29 @@ func crear_equipo_subordinado() -> Array[DinoInstancia]:
 	return _crear_dinos(_sortear(candidatos, 1, _rng_nuevo()))
 
 
+## Planta, Fuego y por último Dracobeast, en ese orden (GDD 7.5).
+func crear_equipo_kelvin() -> Array[DinoInstancia]:
+	if equipo_kelvin.is_empty():  # partidas guardadas antes del Nivel 3
+		equipo_kelvin = _sortear_kelvin(_rng_nuevo())
+	return _crear_dinos(equipo_kelvin)
+
+
+func _sortear_kelvin(rng: RandomNumberGenerator) -> Array[StringName]:
+	var ids: Array[StringName] = _sortear(_ids_de_tipo(Movimiento.TIPO_PLANTA), 1, rng)
+	ids.append_array(_sortear(_ids_de_tipo(Movimiento.TIPO_FUEGO, [ESPECIE_KELVIN]), 1, rng))
+	ids.append(ESPECIE_KELVIN)
+	return ids
+
+
+## Alfi y Lucía: un dino de cada tipo, sin las especies `excluidas` y en orden al azar.
+func crear_equipo_de_tipos(tipos: Array[String], excluidas: Array[StringName]) -> Array[DinoInstancia]:
+	var rng: RandomNumberGenerator = _rng_nuevo()
+	var ids: Array[StringName] = []
+	for tipo: String in tipos:
+		ids.append_array(_sortear(_ids_de_tipo(tipo, excluidas), 1, rng))
+	return _crear_dinos(_sortear(ids, ids.size(), rng))
+
+
 func _crear_dinos(ids: Array[StringName]) -> Array[DinoInstancia]:
 	var lista: Array[DinoInstancia] = []
 	for id: StringName in ids:
@@ -174,10 +204,11 @@ func _crear_dinos(ids: Array[StringName]) -> Array[DinoInstancia]:
 	return lista
 
 
-func _ids_de_tipo(tipo: String) -> Array[StringName]:
+func _ids_de_tipo(tipo: String, excluidas: Array[StringName] = []) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for especie: DinoEspecie in Catalogo.especies_de_tipo(tipo):
-		ids.append(especie.id)
+		if especie.id not in excluidas:
+			ids.append(especie.id)
 	return ids
 
 
@@ -281,6 +312,7 @@ func a_diccionario() -> Dictionary:
 		"stats_especies": stats_especies.duplicate(true),
 		"equipo_steller": equipo_steller.map(func(id: StringName) -> String: return String(id)),
 		"equipo_rosendo": equipo_rosendo.map(func(id: StringName) -> String: return String(id)),
+		"equipo_kelvin": equipo_kelvin.map(func(id: StringName) -> String: return String(id)),
 		"banderas": banderas_datos,
 		"escena_actual": escena_actual,
 		"posicion_jugador": [posicion_jugador.x, posicion_jugador.y],
@@ -348,6 +380,8 @@ func desde_diccionario(datos: Dictionary) -> bool:
 		equipo_steller.append(StringName(id))
 	for id: String in datos.get("equipo_rosendo", []):
 		equipo_rosendo.append(StringName(id))
+	for id: String in datos.get("equipo_kelvin", []):
+		equipo_kelvin.append(StringName(id))
 	for nombre: String in datos.get("banderas", {}):
 		banderas[StringName(nombre)] = bool(datos["banderas"][nombre])
 	escena_actual = datos.get("escena_actual", "")

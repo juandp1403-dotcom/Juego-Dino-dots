@@ -47,6 +47,7 @@ TINTAS = {
 	"w": (236, 236, 240), "g": (186, 188, 196),
 	"M": (74, 72, 42), "N": (108, 106, 60), "O": (150, 146, 88),
 	"R": (196, 58, 48), "T": (44, 128, 142), "f": (44, 40, 42), "F": (76, 70, 72), "o": (226, 150, 52), "n": (172, 100, 40),
+	"V": (156, 60, 46), "v": (112, 42, 36), "r": (236, 104, 84),
 }
 
 PERFILES = {   # cabezas de perfil, mirando a la derecha
@@ -69,6 +70,10 @@ PERFILES = {   # cabezas de perfil, mirando a la derecha
 	"albeiro": [
 		"..KRK.KRK.......", ".KTWWKTWWKKK....", "KRKWWKKWWWTWKK..", "KWWKWWjWWWWWWRK.", ".KWWjWWjWWKWWWK.", "KRWWWjWWjWWjWWK.",
 		"KTWKjnnonnonnnK.", ".KWWKhhhhhhhhhK.", "KRWKhhhsKssKKKK.", ".KTWKhsdsssKWsK.", "..KWKhhdsssssssK", "...KKhhhdsssssK.", ".....KhhdddssdK.", "......KKKKKKKK..",
+	],
+	"alfi": [
+		".....KKKKKK.....", "...KKhhphhhKK...", "..KhhphhhphhhK..", "..KhhhhhphhhhK..", "..KhphhhhhhssK..", "..KhhhhsssKKKK..", "..KhhdssssKWsK..",
+		"...KhdssrrssssK.", "...KKdssrrsssK..", "....KKdssssKeK..", ".....KKdhhhdK...", ".......KKKKK....",
 	],
 	"rosendo": [
 		"..KKK....K..K...", ".KWiWKK.KWKKWK..", "KWiiiiWKKiKKiK..", "KiijiiiiWiKiiKK.", "KijiijiiiiiiiiWK", "KjiiiiKKiiiiijWK",
@@ -96,6 +101,10 @@ ESPALDAS = {
 		"..KRK.KTK.KRK...", ".KTWKKRWRKKWTK..", "KRKWWKWWWKWWKRK.", "KWWKWWjWjWWKWWK.", ".KWWjWWjWWjWWK..", "KRWWWjWWWjWWWRK.",
 		"KTWjWWjWjWWjWTK.", ".KWWWjWWWjWWWK..", "..KnnonnnonnK...", "..KhhhhhhhhhK...", "..KhhphhhphhK...", "..KhhhhphhhhK...", "...KKhhhhhKK....",
 	],
+	"alfi": [
+		"....KKKKKKKK....", "...KhhphhphhK...", "..KhphhhhhhphK..", "..KhhhphhphhhK..", "..KhhhhhhhhhhK..", "..KhphhhhhhphK..", "..KshhphhphhsK..",
+		"..KdhhhhhhhhdK..", "...KhhhhhhhhK...", "...KKhhhhhhKK...", "....KdssssdK....", ".....KdssdK.....",
+	],
 	"rosendo": [
 		"...K..KKKK..K...", "..KWKKWiiWKKWK..", "..KiKWiiiiWKiK..", ".KKiiiiiiiiiiKK.", ".KWiijiiiijiiWK.", "KWiiiiiiiiiiiijK",
 		"KijiiijiijiiijjK", "KWiiiiiiiiiiiijK", ".KjijiiijiiijjK.", ".KKjjjjjjjjjjKK.", "..KKKddssddKKK..", "...KKdddsddKK...", "....KKKKKKKK....",
@@ -110,10 +119,21 @@ FRENTES = {
 		"...KRK.KK.KTK...", "..KTWKKRWKKWRK..", ".KRKWWKWWKWWKTK.", ".KWWKWWjjWWKWWK.", "KTWWjWWWWWWjWWRK", "KWWjWWjWWjWWjWWK",
 		".KWKnonnonnonKK.", ".KTKhhhhhhhhKTK.", ".KWKhKsssKKhKWK.", "..KhsWKssKWshK..", "..KhssssssssdK..", "...KhsssdssdK...", "....KdsssddK....", ".....KKKKKK.....",
 	],
+	"alfi": [
+		"....KKKKKKKK....", "...KhhphhphhK...", "..KhhphhhhphhK..", "..KhhhhhhhhhhK..", "..KhhKhhhhKhhK..", "..KhsssssssshK..", "..KsKKKssKKKsK..",
+		"..KssWKssKWssK..", "..KsrrssssrrsK..", "...KrsssdsrsK...", "...KdsKKKKsdK...", "....KddssddK....",
+	],
 	"rosendo": [
 		"..K..........K..", ".KWK..KKKK..KWK.", ".KiWKKWiiWKKWiK.", "..KiiiiiiiiiiK..", ".KWiijiiiijiiWK.", "KWiiiKKiiKKiiijK",
 		"KijiiKKiiKKiijjK", ".KjjiiijjiiijjK.", "..KKKKKjjKKKKK..", "..KdKKKssKKKdK..", "..KdsWKssKWsdK..", "..KfdsssdssdfK..", "..KffFKKKKFffK..", "...KfffFfFffK...", "....KffFfffK....",
 	],
+}
+
+# Cráneo de velociraptor que Kelvin lleva como gorra: frente, espalda y perfil (mirando a la derecha).
+GORRAS = {
+	"frente": ["....KKKKKKK....", "..KKWiiiiiWKK..", ".KWiiiiiiiiijK.", ".KiiKKiiiKKijK.", ".KjiKKijiKKjjK.", ".KKjijKiKjijKK.", "..KKWKWKWKWKK.."],
+	"espalda": ["....KKKKKKK....", "..KKWiiiiiWKK..", ".KWiiiijiiiijK.", ".KiiijiiiijijK.", ".KjiiiijiiijjK.", "..KKjjjjjjjKK..", "....KKKKKKK...."],
+	"perfil": ["...KKKKKK........", ".KKWiiiiWKKK.....", ".KWiiiiKKiiiKKK..", ".KiiijiKKiiiiiWK.", ".KjjiiiijjjijKiK.", "..KKjjjjKWKWKWKK.", "....KKKKKKKKKK..."],
 }
 
 
@@ -202,6 +222,27 @@ def tenir(img: Image.Image, oscuro: tuple, claro: tuple, piel: bool = False) -> 
 				t = min(1.0, max(0.0, (luz(c) - 0.2) / 0.5))
 				img.putpixel((x, y), (*(round(a + (b - a) * t) for a, b in zip(oscuro, claro)), 255))
 	return img
+
+
+def tenir_pelo(img: Image.Image, oscuro: tuple, claro: tuple, filas: int) -> Image.Image:
+	"""Cambia el color del pelo en las primeras `filas`."""
+	img = img.copy()
+	for y in range(min(filas, img.height)):
+		for x in range(img.width):
+			c = img.getpixel((x, y))
+			if c[3] and max(c[:3]) > 44 and not (es_piel(c) and max(c[:3]) > 150):
+				t = min(1.0, max(0.0, (luz(c) - 0.13) / 0.22))
+				img.putpixel((x, y), (*(round(a + (b - a) * t) for a, b in zip(oscuro, claro)), 255))
+	return img
+
+
+def con_gorra(img: Image.Image, gorra: list, dx: int) -> Image.Image:
+	"""Pone la gorra de hueso sobre el pelo, 2 filas más arriba."""
+	g = rejilla(gorra)
+	lienzo = Image.new("RGBA", (max(img.width, g.width) + 4, img.height + 1), CLARO)
+	lienzo.paste(img, (2, 1), img)
+	lienzo.alpha_composite(g, (2 + dx, 0))
+	return lienzo.crop(lienzo.getbbox())
 
 
 def sin_filas(img: Image.Image, filas: tuple) -> Image.Image:
@@ -334,6 +375,30 @@ def main(carpeta: Path) -> None:
 	oscuro = ((36, 34, 38), (104, 98, 102))
 	jefe = con_hombreras(ensanchar(tenir(c["steller"].crop((0, 13, c["steller"].width, c["steller"].height)), *oscuro), 2), 0)
 	npc("rosendo", pasos_frente(montar(FRENTES["rosendo"], jefe, 1, 3), patas=4), oscuro, (-1, -1), None, None, None, True)
+
+	# Alfi: chaleco rojizo abierto.
+	rojo = ((96, 36, 32), (178, 74, 56))
+	torso = tenir(frente, *rojo)
+	torso.alpha_composite(rejilla(["VVsasasVV", "VVassasVV", "KVsadasVK", "KVdsdsdVK", "KjjiijijK"]), (3, 0))
+	npc("alfi", pasos_frente(montar(FRENTES["alfi"], torso, -1, 1)), rojo)
+
+	# Kelvin: el Hombre de la referencia con la ropa gastada y el cráneo de velociraptor.
+	gastada = ((62, 50, 40), (142, 118, 88))
+	k = {v: tenir(c[f"h_{v}"], *gastada) for v in ("frente", "espalda", "perfil")}
+	for v in k:
+		k[v].paste(c[f"h_{v}"].crop((0, 0, c[f"h_{v}"].width, 12)), (0, 0))
+	pierna_k = k["perfil"].crop((4, 22, 10, 25))
+	perfil_k = con_gorra(k["perfil"], GORRAS["perfil"], 0)
+	x = next(i for i in range(perfil_k.width) if perfil_k.getpixel((i, perfil_k.height - 3))[3])
+	hoja("kelvin", pasos_frente(con_gorra(k["frente"], GORRAS["frente"], 0)), pasos_frente(con_gorra(k["espalda"], GORRAS["espalda"], 0), True),
+		pasos_perfil(perfil_k, pierna_k, x - 1))
+
+	# Lucía: la Mujer de la referencia con el pelo rubio opaco y quemaduras en el vestido.
+	rubio = ((112, 80, 44), (206, 166, 96))
+	m = {v: tenir_pelo(c[f"m_{v}"], *rubio, 13 if v == "frente" else 15) for v in ("frente", "espalda", "perfil")}
+	for x, y in ((6, 18), (9, 19), (8, 14)):
+		m["frente"].putpixel((x, y), (74, 44, 30, 255))
+	hoja("lucia", pasos_frente(m["frente"]), pasos_frente(m["espalda"], True), pasos_perfil(m["perfil"], pierna, 4))
 
 	# Arthur: túnica con mangas y bastón.
 	tunica = ((84, 54, 30), (190, 140, 84))
