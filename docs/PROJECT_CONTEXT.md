@@ -11,9 +11,9 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 
 ## Estado actual
-- Último hito completado: **10 · Título, cinemática y elegir personaje** ✅
+- Último hito completado: **11 · Nivel 2 — Tribu de los Tesos** ✅
 - Después del Hito 9 se hizo la **mejora visual** con 4 referencias del autor (GDD 15.1, "Arte"). Ese estilo es el estándar de todos los visuales del juego.
-- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 11 · Nivel 2 — Tribu de los Tesos**, cuando el autor lo diga.
+- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 12 · Nivel 3 — Ladera del volcán**, cuando el autor lo diga.
 
 | Hito | Estado |
 |---|---|
@@ -28,7 +28,8 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 | 8 · Nivel 1 completo | ✅ (`tests/prueba_nivel_1.gd`; manual: F5 → Nueva partida → tutorial → salida norte) |
 | 9 · Equipo y cambio de dino | ✅ (`tests/prueba_combate.gd`, `tests/prueba_pantalla_combate.gd`, `tests/prueba_menu_equipo.gd`; manual: F6 en `tests/escenas/prueba_pantalla_combate.tscn` → "Rival de 3 dinos" / "Dar dino (máx 5)") |
 | 10 · Título, cinemática y elegir personaje | ✅ (`tests/prueba_inicio.gd`; manual: F5 → Nueva partida) |
-| 11–14 · Niveles 2, 3, 4-5 y finales | pendientes |
+| 11 · Nivel 2 — Tribu de los Tesos | ✅ (`tests/prueba_nivel_2.gd`; manual: vencer a Steller y salir por el norte del Nivel 1) |
+| 12–14 · Niveles 3, 4-5 y finales | pendientes |
 | 15 · Arte y sonido | pendiente (antes hay que acordar el arte y el sonido con el autor) |
 | 16 · Exportar | pendiente |
 
@@ -39,7 +40,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 
 ## Autoloads
 - `Catalogo` (`scripts/autoload/catalogo.gd`): carga `data/especies` y `data/movimientos` con `ResourceLoader.list_directory`. API: `obtener_especie(id)`, `obtener_movimiento(id)`, `ids_especies()`, `especies_de_tipo(tipo)`, `movimiento_forcejeo()`.
-- `EstadoJuego` (`scripts/autoload/estado_juego.gd`): personaje, nombre, monedas, mochila, equipo (`Array[DinoInstancia]`), `stats_especies`, `equipo_steller`, banderas (`bolsa_abierta`, `tutorial_hecho`, `steller_vencido`), escena, posición y dirección. API: `nueva_partida()`, `dar_dino_inicial()`, `crear_dino()`, `crear_equipo_steller()`, `agregar_dino(id) -> bool` (máximo `Balance.MAX_EQUIPO` = 5), `equipo_lleno()`, `intercambiar_dinos(a, b)`, `equipo_puede_luchar()`, `curar_equipo()`, `sumar_monedas()`/`restar_monedas()` (mínimo 0), `comprar()`, `quitar_objeto()`, `bandera()`/`poner_bandera()`, `guardar()`/`cargar()`/`existe_partida()`. Señales: `monedas_cambiadas` y `mochila_cambiada`. `ruta_guardado` se puede cambiar en las pruebas.
+- `EstadoJuego` (`scripts/autoload/estado_juego.gd`): personaje, nombre, monedas, mochila, equipo (`Array[DinoInstancia]`), `stats_especies`, `equipo_steller`, `equipo_rosendo`, banderas (`bolsa_abierta`, `tutorial_hecho`, `steller_vencido`, `regalo_nivel_2`, `subordinado_vencido`, `rosendo_vencido`), escena, posición y dirección. API: `nueva_partida()`, `dar_dino_inicial()`, `crear_dino()`, `crear_equipo_steller()`, `crear_equipo_rosendo()`, `crear_equipo_subordinado()`, `agregar_dino(id) -> bool` (máximo `Balance.MAX_EQUIPO` = 5), `equipo_lleno()`, `intercambiar_dinos(a, b)`, `equipo_puede_luchar()`, `curar_equipo()`, `sumar_monedas()`/`restar_monedas()` (mínimo 0), `comprar()`, `quitar_objeto()`, `bandera()`/`poner_bandera()`, `guardar()`/`cargar()`/`existe_partida()`. Señales: `monedas_cambiadas` y `mochila_cambiada`. `ruta_guardado` se puede cambiar en las pruebas.
 - `Transicion` (`scripts/autoload/transicion.gd`, capa 100): `await cambiar_escena(ruta)` (fundido a negro de 0.3 s), `a_negro()`, `desde_negro()`. `ocupada` es true durante el cambio.
 - `Dialogo` (`scripts/autoload/dialogo.gd`, capa 20): `await decir(texto o [textos])`, `await preguntar(texto, opciones, permite_cancelar) -> int` (−1 = cancelado) y `await subtitulo(texto)` (texto centrado sobre la pantalla oscurecida). `activo` es true mientras está abierto.
 - Orden de los autoloads: Catalogo → EstadoJuego → Transicion → Dialogo.
@@ -75,7 +76,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `tienda.gd` (`Tienda`, CanvasLayer capa 12, `scenes/ui/tienda.tscn`): `await abrir([{"id": Objetos.POCION, "precio": 50}])`. Lista con precios, monedas, "Tienes: N", cantidad (arriba/abajo ±1 con vuelta, izquierda/derecha ±10, hasta lo que alcance) y confirmación SÍ/NO. La cantidad se lee en `_process`.
 - `barra_ps.gd` (`BarraPS`): `fijar()` y `await animar_a()`. Emite la señal `valor_mostrado`.
 - La entrada se lee con `Input.is_action_just_pressed` dentro de corrutinas y de `_process`.
-- `scenes/combate/pantalla_combate.tscn` (`PantallaCombate`, CanvasLayer): `await pantalla.combatir(equipo, rivales, opciones)` devuelve `MotorCombate.Resultado`. Acciones LUCHAR / DINOS / MOCHILA (el menú recuerda la última). Opciones extra: `mensajes_primer_turno`, `premios_victoria` (String, `{"monedas":n}` o `{"objeto":id}`), `monedas_derrota` y `retrato_entrenador` (Texture2D: entra cuando el entrenador habla entre dinos y al ganar). Descuenta los objetos de `EstadoJuego` al usarlos. Los eventos del motor se encolan y se reproducen después; por eso "enviado" lleva los PS del momento en que salió el dino.
+- `scenes/combate/pantalla_combate.tscn` (`PantallaCombate`, CanvasLayer): `await pantalla.combatir(equipo, rivales, opciones)` devuelve `MotorCombate.Resultado`. Acciones LUCHAR / DINOS / MOCHILA (el menú recuerda la última). Opciones extra: `mensajes_primer_turno`, `premios_victoria` (String, `{"monedas":n}` o `{"objeto":id}`), `monedas_derrota`, `textos_derrota` (lo que dice el entrenador si el jugador pierde) y `retrato_entrenador` (Texture2D: entra cuando el entrenador habla entre dinos y al ganar). Descuenta los objetos de `EstadoJuego` al usarlos. Los eventos del motor se encolan y se reproducen después; por eso "enviado" lleva los PS del momento en que salió el dino.
 - `scripts/combate/sprite_dino.gd` (`SpriteDino`): dibuja `sprite_frente` a tamaño real (52 a 92 px), apoyado abajo. Con `de_espaldas`, usa `sprite_espalda` o el frente reflejado. Sin imagen, dibuja la caja de color.
 
 ## Pruebas
@@ -91,9 +92,10 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `tests/prueba_tabla_tipos.gd`: tabla 9.1, estadísticas por tipo (9.2) y etapas.
 - `tests/prueba_combate.gd`: fórmula, golpe único, quemadura, retroceso, recarga, no consecutivo, robo de vida, multigolpe, Forcejeo, golpe propio de Cuello hoja, objetos sobre cualquier dino del equipo, cambio voluntario y obligado, textos entre dinos, etapas, cambio de rival, curación y 100 combates simulados con equipos de 1 a 3 dinos.
 - `tests/prueba_mapa.gd`: Nivel 0 con teclas simuladas: giro, choques, 220 pulsaciones al azar sin quedar entre casillas ni pisar obstáculos, esqueleto, salida norte (cerrada; luego ida y vuelta al Nivel 1), menú de pausa y posición guardada.
-- `tests/prueba_nivel_1.gd`: Nivel 1 con teclas simuladas: distribución (tiendas de pieles junto a Arthur y Josefina, no junto a Steller), tienda (cantidad, NO, cancelar, sin monedas), curar, perder contra Steller (−15, curado, junto a Josefina), ganar (+100, Superpoción, Steller se aparta), salida "Próximamente…", guardar y cargar.
+- `tests/prueba_nivel_1.gd`: Nivel 1 con teclas simuladas: distribución (tiendas de pieles junto a Arthur y Josefina, no junto a Steller), tienda (cantidad, NO, cancelar, sin monedas), curar, perder contra Steller (−15, curado, junto a Josefina), ganar (+100, Superpoción, Steller se aparta), salida al Nivel 2, guardar y cargar.
 - Ayudantes de las pruebas de interfaz: espera 2 cuadros tras activarse un menú antes de pulsar (ignoran su cuadro de activación) y, en una pregunta, pulsa `aceptar` solo cuando la página está completa; si no, la pulsación puede elegir la primera opción.
 - Capturas del mapa: `godot_console --path . -s res://tests/herramientas/captura_mapa.gd -- <carpeta>`. Del evento del Nivel 0: `captura_nivel_0.gd -- <carpeta>`. Del Nivel 1 (Arthur, tienda, Josefina, Steller): `captura_nivel_1.gd -- <carpeta>`.
+- `tests/base_prueba_nivel.gd` (`PruebaNivel`): teclas, diálogos y combates para las pruebas de los niveles con Josefina. La usan `prueba_nivel_1.gd` y `prueba_nivel_2.gd` (Nivel 2 de la entrada a la salida). Capturas: `captura_nivel_2.gd -- <carpeta>`.
 - `tests/prueba_nivel_0.gd`: el Nivel 0 de inicio a fin con los 3 iniciales (cartas, NO en la confirmación, tutorial hasta ganar, monedas, banderas, salida abierta). Variables de entorno: `SOLO_INICIAL=t_rey` y `DEPURAR_PRUEBA=1`.
 - `tests/prueba_pantalla_combate.gd`: combates completos en la interfaz con teclas al azar (tutorial, líder y 3 contra 3); cambio por teclado (avisos, cancelar, poción a un dino del banco), cambio obligado y entrenador que habla entre dinos; premios, castigos y objetos.
 - `tests/prueba_menu_equipo.gd`: menú de pausa → DINOS (DATOS, MOVER) y MOCHILA (elegir el dino).
@@ -106,7 +108,9 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `scenes/ui/elegir_personaje.tscn` (`scripts/ui/elegir_personaje.gd`): Hombre/Mujer y nombre con `TecladoNombre` (`scripts/ui/teclado_nombre.gd`, `await escribir(inicial, textura) -> String`, "" = volver). Llama a `EstadoJuego.nueva_partida()`.
 - Los niveles los genera `tests/herramientas/generar_niveles.gd` (TileSet y las dos escenas) a partir de mapas en texto de **15×10 casillas** (una pantalla fija). Volver a ejecutarlo sobrescribe las escenas.
 - `scenes/niveles/nivel_0_prado.tscn` (script `scripts/niveles/nivel_0_prado.gd`, extiende `Nivel`): inicio en (7,8), esqueleto en (8,5)-(9,5) y salida norte en (7,0), cerrada hasta ganar el tutorial; lleva al Nivel 1 (punto `Sur`). Evento: bolsa → `ElegirInicial` → combate tutorial (IA suave, sin huir, sin perder monedas, se repite al perder) → subtítulo. `resultados_tutorial` guarda los resultados para las pruebas.
-- `scenes/niveles/nivel_1_guanaco.tscn` (script `scripts/niveles/nivel_1_guanaco.gd`): entrada sur (7,8), salida sur (7,9) al Nivel 0 (punto `Norte`), Arthur (4,4) y Josefina (10,4) junto a sus tiendas de pieles, Steller (7,1) tapando la salida norte (7,0, "Próximamente…"), cartel (8,1) y fogata. Al ganar, Steller camina a (6,1), un hueco cerrado por el cráneo y el arbusto, y se guarda `steller_vencido`. Al perder: negro, −15 monedas (lo hace la pantalla de combate), equipo curado y el jugador en el punto `JuntoJosefina` (10,5). `resultados_steller` guarda los resultados para las pruebas.
+- `scenes/niveles/nivel_1_guanaco.tscn` (script `scripts/niveles/nivel_1_guanaco.gd`): entrada sur (7,8), salida sur (7,9) al Nivel 0 (punto `Norte`), Arthur (4,4) y Josefina (10,4) junto a sus tiendas de pieles, Steller (7,1) tapando la salida norte (7,0), que lleva al Nivel 2, cartel (8,1) y fogata. Al ganar, Steller camina a (6,1), un hueco cerrado por el cráneo y el arbusto, y se guarda `steller_vencido`. Al perder: negro, −15 monedas (lo hace la pantalla de combate), equipo curado y el jugador en el punto `JuntoJosefina` (10,5). `resultados_steller` guarda los resultados para las pruebas.
+- `scripts/niveles/nivel_tribu.gd` (`NivelTribu`, extiende `Nivel`): base de los niveles con Josefina. Curar, `await _combatir(rivales, opciones)`, `_reaparecer_junto_a_josefina()` al perder y `sortear_regalo(excluidas)` para los regalos de la contraparte. El Nivel 3 debe usarla.
+- `scenes/niveles/nivel_2_tesos.tscn` (script `scripts/niveles/nivel_2_tesos.gd`): entrada sur (7,8), salida sur al Nivel 1 (punto `Norte`), salida norte de 5 casillas (5..9,0) sin destino todavía. Contraparte al entrar (`en_escena`), Rosendo (7,2), `Subordinado1..5` en (5..9,1). `resultados_subordinado` y `resultados_rosendo` son para las pruebas.
 
 ## Mapa (scripts/niveles/ y scripts/entidades/)
 - `nivel.gd` (`Nivel`): estructura `Suelo` y `Obstaculos` (TileMapLayer), `Entidades` (y_sort, con `Jugador`), `Puntos` (Marker2D con meta `direccion`) y `Salidas`. Coloca al jugador, ajusta la cámara y atiende interacciones, salidas y el menú de pausa. Guarda la casilla en `EstadoJuego` tras cada paso.
@@ -120,7 +124,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
   - `importar_arte_gemini.py`: dinos de combate (52 a 92 px) y retratos de cuerpo entero (`assets/sprites/personajes/retratos/`, también los de los NPC de los Niveles 2 a 5).
   - `importar_personajes.py`: hojas del mapa (3 cuadros × 4 direcciones, celdas de 24×32; Arthur 32×32).
   - `importar_arte_mapas.py`: fondos de los Niveles 0 y 1, objetos del mapa y fondo del título.
-- `generar_sprites_mapa.py` solo crea el atlas de colisiones y `pintar_mapas.py` solo pinta los niveles sin imagen de referencia.
+- `generar_sprites_mapa.py` solo crea el atlas de colisiones y `pintar_mapas.py` compone los niveles sin imagen de referencia con los píxeles de las otras (Nivel 2: ambiente árido).
 
 ## Interfaz
 - Fuente pixel original `assets/fuentes/dino_pixel.fnt` (11 px de alto, línea de 13 px). Se regenera con `python tests/herramientas/generar_fuente_pixel.py`.

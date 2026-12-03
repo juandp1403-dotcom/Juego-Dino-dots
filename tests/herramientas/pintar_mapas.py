@@ -1,15 +1,15 @@
-"""Pinta el fondo de cada nivel (240x160) a partir de su mapa en texto.
+"""Compone el fondo (240x160) de los niveles que no tienen imagen de referencia propia.
 
 Uso (desde la raíz del proyecto):  python tests/herramientas/pintar_mapas.py
-Lee los mapas de generar_niveles.gd (constante NIVELES) y los objetos de
-assets/sprites/mapas/objetos/ (los crea importar_arte_mapas.py).
-Salida: assets/sprites/mapas/<escena>.png, una por cada nivel sin imagen de referencia. Las casillas de Godot solo ponen
-las colisiones. Después de cambiar un mapa: este script, `godot --headless --import` y generar_niveles.gd.
-La paleta sale de las imágenes de referencia del autor.
+Lee los mapas de generar_niveles.gd (constante NIVELES) y los arma con los píxeles de las
+referencias del autor: el césped, el camino, el seto y la charca de nivel_0_prado.png y los objetos de
+assets/sprites/mapas/objetos/ (los crea importar_arte_mapas.py). Cada ambiente cambia solo los colores.
+Salida: assets/sprites/mapas/<escena>.png. Las casillas de Godot solo ponen las colisiones.
+Después de cambiar un mapa: este script, `godot --headless --import` y generar_niveles.gd.
 """
-import math
 import random
 import re
+from collections import deque
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -18,47 +18,18 @@ RAIZ = Path(__file__).resolve().parents[2]
 CARPETA = RAIZ / "assets/sprites/mapas"
 T, ANCHO, ALTO = 16, 240, 160
 
-CONTORNO = (0x22, 0x1C, 0x10)
-# Césped por tono (claro, medio, sombra): base, mata oscura, mata clara.
-TONOS = [
-	((0x7C, 0xAC, 0x3F), (0x55, 0x86, 0x36), (0xA2, 0xC4, 0x50)),
-	((0x56, 0x8D, 0x3E), (0x3C, 0x6E, 0x38), (0x79, 0xA9, 0x42)),
-	((0x35, 0x66, 0x3A), (0x28, 0x50, 0x33), (0x4C, 0x80, 0x3E)),
-]
-MATAS = [(9, 0), (3, 2), (13, 6), (5, 8), (14, 11), (1, 12), (9, 12)]
-CAMINO, CAMINO_OSCURO, CAMINO_CLARO, CAMINO_BORDE = (0xD3, 0xA5, 0x62), (0xB4, 0x84, 0x4A), (0xE9, 0xC4, 0x80), (0x93, 0x70, 0x3E)
-AGUA, AGUA_HONDA, AGUA_BRILLO, AGUA_ESPUMA = (0x1F, 0x8F, 0x91), (0x16, 0x6A, 0x92), (0x3B, 0xAC, 0x93), (0x86, 0xE0, 0xCC)
-ORILLA, BARRO = (0x9C, 0x9A, 0x47), (0x5C, 0x46, 0x32)
-SETO = [(0x40, 0x4F, 0x25), (0x5A, 0x6B, 0x2D), (0x7B, 0x8F, 0x38), (0x96, 0xA8, 0x45)]
-FLOR, FLOR_CENTRO = (0xF2, 0xE6, 0xD0), (0xE0, 0x6A, 0x3A)
-
-# Letra del mapa -> objeto. Se apoya en la base de su casilla, centrado.
-OBJETOS = {"o": "roca", "O": "rocas", "b": "arbusto", "r": "costillas", "c": "craneo", "f": "fogata", "R": "roble"}
 # Estos fondos salen directamente de las imágenes del autor (importar_arte_mapas.py).
 CON_REFERENCIA = ["Nivel0Prado", "Nivel1Guanaco"]
-VEGETACION = "TA|RGgb"
-# Robles que asoman del bosque del borde (solo adorno): centro x, base y.
-ROBLES_BORDE = {
-	"Nivel1Guanaco": [(4, 90), (236, 92), (3, 136), (237, 140), (70, 188), (166, 187)],
-}
-HUEVO = [
-	"....K.K.K.....",
-	"...KHKHKHKK...",
-	"..KHHHHHHHHK..",
-	"..KHHHHHhHHK..",
-	"..KHhHHHHHhK..",
-	"K..KhhhhhhK.K.",
-	"HK..KKKKKK.KHK",
+CAMINO = "=NSU"
+# Césped por tono (claro, medio, sombra, tierra seca): base, mata oscura, mata clara.
+TONOS_ARIDO = [
+	((0xB9, 0xA4, 0x4C), (0x8E, 0x7E, 0x38), (0xD6, 0xC2, 0x68)),
+	((0xA2, 0x92, 0x44), (0x7C, 0x6E, 0x34), (0xBC, 0xAA, 0x54)),
+	((0x66, 0x66, 0x34), (0x4C, 0x4E, 0x2C), (0x80, 0x7C, 0x3C)),
+	((0xC8, 0xA0, 0x5C), (0xA8, 0x80, 0x46), (0xDE, 0xBC, 0x78)),
 ]
-JUNCOS = [
-	"....N....",
-	".G..N..N.",
-	".G..g..N.",
-	"..G.g.Gg.",
-	"g.G.gGG.g",
-	".gGgGgGg.",
-	"..GgGGg..",
-]
+# Letra del mapa -> objeto. Se apoya en la base de su casilla, centrado.
+OBJETOS = {"o": "roca", "O": "rocas", "b": "mata", "r": "costillas", "c": "craneo", "f": "fogata"}
 
 
 def leer_niveles() -> list:
@@ -112,118 +83,82 @@ def firmada(m: np.ndarray) -> np.ndarray:
 	return recortar(distancia(m) - distancia(~m))
 
 
-def pintar_cesped(px: np.ndarray, mapa: list, sombras: list, rng: random.Random) -> None:
-	bosque = recortar(distancia(mascara(mapa, "T", True)))
-	campo = recortar(distancia(mascara(mapa, VEGETACION, True)))
-	for _ in range(8):   # sin las esquinas cuadradas de las casillas
-		p = np.pad(campo, 2, mode="edge")
-		campo = (p[:-4, 2:-2] + p[4:, 2:-2] + p[2:-2, :-4] + p[2:-2, 4:] + p[2:-2, 2:-2]) / 5
-	campo = campo + ruido(rng, 40) * 24 + ruido(rng, 9) * 2.5
-	tono = np.where(campo < 12, 1, 0)
-	tono[(bosque + ruido(rng, 11) * 3) < 2.5] = 2
+def secar(a: np.ndarray, fuerza: float) -> np.ndarray:
+	"""Lleva los verdes hacia el ocre (0 = igual, 1 = seco). No toca los demás colores."""
+	a = a.copy()
+	r, g, b = (a[..., i].astype(float) for i in range(3))
+	verde = (g > r + 4) & (g > b + 10)
+	exceso = (g - r) * fuerza
+	a[..., 0] = np.where(verde, np.clip(r + exceso * 1.05, 0, 255), r)
+	a[..., 1] = np.where(verde, g - exceso * 0.25, g)
+	return a
+
+
+def pintar_cesped(px: np.ndarray, mapa: list, sombras: list, prado: np.ndarray, rng: random.Random) -> None:
+	"""El dibujo del pasto es el de la referencia (se repite cada 16 px) con los tonos del ambiente."""
+	muestra = prado[5 * T:6 * T, 5 * T:6 * T].astype(int)
+	luz = muestra.sum(axis=2)
+	base = np.bincount(luz.ravel()).argmax()
+	tinta = np.where(luz < base - 45, 1, np.where(luz > base + 45, 2, 0))
+	tinta = np.tile(tinta, (ALTO // T, ANCHO // T))
+	bosque = recortar(distancia(mascara(mapa, "TA|", True))) + ruido(rng, 12) * 3
+	manchas = ruido(rng, 44) + ruido(rng, 9) * 0.12
+	tono = np.zeros((ALTO, ANCHO), dtype=int)
+	tono[(manchas < -0.12) | (bosque < 9)] = 1
+	tono[manchas > 0.42] = 3
+	tono[bosque < 3] = 2
 	yy, xx = np.mgrid[0:ALTO, 0:ANCHO]
 	for (cx, cy, rx, ry) in sombras:
 		tono[((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1] = 2
-	for t, (base, _o, _c) in enumerate(TONOS):
-		px[tono == t] = base
-	for y0 in range(0, ALTO, T):
-		for x0 in range(0, ANCHO, T):
-			for (mx, my) in MATAS:
-				for dx, dy, tinta in ((0, 0, 2), (-1, 1, 1), (1, 1, 1), (0, 2, 1)):
-					x, y = x0 + mx + dx, y0 + my + dy
-					if 0 <= x < ANCHO and 0 <= y < ALTO:
-						px[y, x] = TONOS[tono[y, x]][tinta]
+	px[:] = np.array(TONOS_ARIDO, dtype=np.uint8)[tono, tinta]
 
 
-def pintar_camino(px: np.ndarray, mapa: list, rng: random.Random) -> None:
-	d = firmada(mascara(mapa, "=NSU", True))
-	# Orilla de pasto con dientes irregulares, como si la hierba creciera sobre la tierra.
+def pintar_camino(px: np.ndarray, mapa: list, prado: np.ndarray, rng: random.Random) -> None:
+	"""Tierra de la referencia; las franjas se desplazan para que no se note la repetición."""
+	franja = prado[8:128, 115:125]
+	tierra = np.concatenate([np.roll(franja, i * 47, axis=0) for i in range(24)], axis=1)
+	tierra = np.tile(tierra, (2, 1, 1))[:ALTO, :ANCHO]
+	d = firmada(mascara(mapa, CAMINO, True))
 	diente = np.array([[rng.choice([0, 0, 1]) for _ in range(ANCHO // 2)] for _ in range(ALTO // 2)]).repeat(2, 0).repeat(2, 1)
-	px[(d <= 0) & (d > -3)] = TONOS[0][1]
-	px[(d <= 0) & (d > -2) & (diente == 0)] = TONOS[0][0]
-	px[d <= -2 - diente] = CAMINO_BORDE
-	px[d <= -3 - diente] = CAMINO
-	firme = d <= -4
-	for _ in range(900):
-		x, y = rng.randrange(1, ANCHO - 4), rng.randrange(1, ALTO - 1)
-		if firme[y, x] and firme[y, x + 3]:
-			if rng.random() < 0.45:
-				px[y, x:x + rng.choice([2, 3])] = CAMINO_CLARO
-			else:
-				px[y, x] = CAMINO_OSCURO
+	px[(d <= 0) & (d > -3) & (diente == 1)] = TONOS_ARIDO[1][1]
+	px[d <= -2 - diente] = (0x93, 0x70, 0x3E)
+	dentro = d <= -3 - diente
+	px[dentro] = tierra[dentro]
 
 
-def pintar_agua(px: np.ndarray, mapa: list, rng: random.Random) -> None:
-	zona = mascara(mapa, "~", False)
-	if not zona.any():
-		return
-	# Suaviza las esquinas de las casillas y ondula la orilla.
-	d = firmada(zona) + 2.5
-	suave = d.copy()
-	for _ in range(16):
-		p = np.pad(suave, 1, mode="edge")
-		suave = (p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:] + p[1:-1, 1:-1]) / 5
-	d = suave + ruido(rng, 6) * 1.9
-	arriba = np.vstack([np.full((3, ANCHO), 9.0), d[:-3]])   # ¿hay orilla 3 px más arriba?
-	hierba = ~recortar(mascara(mapa, "T=NSU", True))
-	px[(d < 10 + ruido(rng, 14) * 5) & hierba] = ORILLA
-	px[(d < 3) & hierba] = BARRO
-	px[d < 0.8] = CONTORNO
-	px[d < 0] = AGUA
-	px[(d < 0) & (d > -4.5)] = AGUA_HONDA
-	px[(d < 0) & (arriba > 0)] = AGUA_HONDA
-	px[(d < 0) & (d > -1.3)] = AGUA_ESPUMA
-	# Ondas en arco alrededor del centro.
-	ys, xs = np.where(d < -5)
-	cx, cy = xs.mean(), ys.mean()
-	for radio, inicio, largo, color in [(5, 20, 100, AGUA_BRILLO), (9, 200, 80, AGUA_ESPUMA), (9, 30, 60, AGUA_BRILLO),
-			(13, 290, 60, AGUA_ESPUMA), (13, 100, 50, AGUA_ESPUMA), (17, 170, 40, AGUA_BRILLO)]:
-		for g in range(inicio, inicio + largo, 2):
-			x, y = round(cx + radio * math.cos(math.radians(g))), round(cy + radio * 0.8 * math.sin(math.radians(g)))
-			if 0 <= x < ANCHO and 0 <= y < ALTO and d[y, x] < -4:
-				px[y, x] = color
+def cortar_charca(prado: np.ndarray) -> Image.Image:
+	"""La charca del Nivel 0 con su orilla de barro, sin el pasto de alrededor."""
+	trozo = prado[78:128, 16:66]
+	alto, ancho = trozo.shape[:2]
 
+	def es_orilla(y: int, x: int) -> bool:
+		r, g, b = (int(v) for v in trozo[y, x])
+		return g > 60 and g >= r - 10 and b < g - 25 and b < 100
 
-def pintar_seto(px: np.ndarray, mapa: list) -> None:
-	"""Bosque del borde: matas redondas en filas alternas."""
-	zona = recortar(mascara(mapa, "T", True))
-	px[zona] = CONTORNO
-	for fila, cy in enumerate(range(3, ALTO + 8, 8)):
-		for cx in range(4 if fila % 2 else 0, ANCHO + 8, 8):
-			for dy in range(-4, 4):
-				for dx in range(-4, 4):
-					x, y = cx + dx, cy + dy
-					if not (0 <= x < ANCHO and 0 <= y < ALTO and zona[y, x]):
-						continue
-					if (dx + 0.5) ** 2 + (dy + 0.5) ** 2 > 13.5:
-						continue
-					luz = (dx + 1.5) ** 2 + (dy + 2) ** 2
-					px[y, x] = SETO[3 if luz < 2.5 else 2 if luz < 9 else 1 if luz < 20 else 0]
-
-
-def rejilla(filas: list, paleta: dict) -> Image.Image:
-	img = Image.new("RGBA", (len(filas[0]), len(filas)), (0, 0, 0, 0))
-	for y, fila in enumerate(filas):
-		for x, c in enumerate(fila):
-			if c in paleta:
-				img.putpixel((x, y), (*paleta[c], 255))
-	return img
-
-
-def resplandor(px: np.ndarray, cx: int, cy: int) -> None:
-	yy, xx = np.mgrid[0:ALTO, 0:ANCHO]
-	r = np.hypot(xx - cx, (yy - cy) * 1.15)
-	for radio, fuerza in [(31, 0.06), (28, 0.06), (25, 0.07), (21, 0.07), (17, 0.08), (12, 0.1)]:
-		m = r < radio
-		px[m] = (px[m] * (1 - fuerza) + np.array([236, 140, 30]) * fuerza).astype(np.uint8)
+	cola = deque((y, x) for y in range(alto) for x in range(ancho) if y in (0, alto - 1) or x in (0, ancho - 1))
+	fuera = set()
+	while cola:
+		y, x = cola.popleft()
+		if (y, x) in fuera or not (0 <= y < alto and 0 <= x < ancho) or not es_orilla(y, x):
+			continue
+		fuera.add((y, x))
+		cola.extend([(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)])
+	img = np.dstack([trozo, np.full((alto, ancho), 255, dtype=np.uint8)])
+	for (y, x) in fuera:
+		img[y, x] = 0
+	lleno = np.pad(img[..., 3] > 0, 2).astype(int)   # sin los puntos sueltos de alrededor
+	vecinos = sum(np.roll(lleno, (dy, dx), (0, 1)) for dy in range(-2, 3) for dx in range(-2, 3))[2:-2, 2:-2]
+	img[vecinos < 8] = 0
+	return Image.fromarray(img)
 
 
 def pintar(nombre: str, mapa: list) -> Image.Image:
 	rng = random.Random(nombre)
-	objetos = {p.stem: Image.open(p).convert("RGBA") for p in (CARPETA / "objetos").glob("*.png")}
-	huevo = rejilla(HUEVO, {"K": CONTORNO, "H": (0xF0, 0xE4, 0xC4), "h": (0xC8, 0xB4, 0x8C)})
-	juncos = rejilla(JUNCOS, {"G": (0x2C, 0x5A, 0x34), "g": (0x8C, 0xB8, 0x44), "N": (0xE0, 0x84, 0x3A)})
-	piezas, sombras, fuegos = [], [], []   # piezas: (base y, x izquierda, imagen)
+	prado = np.array(Image.open(CARPETA / "nivel_0_prado.png").convert("RGB"))
+	objetos = {}
+	for ruta in (CARPETA / "objetos").glob("*.png"):
+		objetos[ruta.stem] = Image.fromarray(secar(np.array(Image.open(ruta).convert("RGBA")), 0.75))
+	piezas, sombras = [], []   # piezas: (base y, x izquierda, imagen)
 
 	def poner(img: Image.Image, centro_x: float, base: int) -> None:
 		piezas.append((base, round(centro_x - img.width / 2), img))
@@ -233,46 +168,26 @@ def pintar(nombre: str, mapa: list) -> Image.Image:
 			cx, base = x * T + T // 2, (y + 1) * T
 			if c == "A":
 				poner(objetos["arbol"], cx, base + T)
-				sombras.append((cx, base + T - 4, 13, 8))
-			elif c == "G":                        # roble de 2 casillas de ancho; G = abajo a la izquierda
-				poner(objetos["roble"], cx + T // 2, base)
-				sombras.append((cx + T // 2, base - 5, 20, 8))
+				sombras.append((cx, base + T - 2, 11, 6))
 			elif c == "P":
 				poner(objetos["tienda"], cx + T // 2, base + T)
 				sombras.append((cx + T // 2, base + T - 2, 18, 4))
-			elif c == "e":
-				poner(huevo, cx, base - 4)
 			elif c in OBJETOS:
 				img = objetos[OBJETOS[c]]
 				poner(img, cx, base - (1 if img.height < T else 0))
-				if c == "R":
-					sombras.append((cx, base - 2, 18, 8))
-				elif c == "f":
-					fuegos.append((cx, base - 6))
-				elif c != "r":
+				if c != "r":
 					sombras.append((cx, base - 2, img.width / 2 + 1, 3))
-	for (cx, base) in ROBLES_BORDE.get(nombre, []):
-		poner(objetos["roble"], cx, base)
-
 	px = np.zeros((ALTO, ANCHO, 3), dtype=np.uint8)
-	pintar_cesped(px, mapa, sombras, rng)
-	pintar_agua(px, mapa, rng)
-	pintar_camino(px, mapa, rng)
-	for (cx, cy) in fuegos:
-		resplandor(px, cx, cy)
-	pintar_seto(px, mapa)
-	for y, fila in enumerate(mapa):
-		for x, c in enumerate(fila):
-			if c == ",":
-				for (fx, fy) in [(4, 5), (11, 3), (7, 11), (13, 13)]:
-					px[y * T + fy:y * T + fy + 2, x * T + fx:x * T + fx + 2] = FLOR
-					px[y * T + fy + 1, x * T + fx + 1] = FLOR_CENTRO
+	pintar_cesped(px, mapa, sombras, prado, rng)
+	pintar_camino(px, mapa, prado, rng)
+	seto = secar(np.tile(prado[4 * T:5 * T, :T], (ALTO // T, ANCHO // T, 1)), 1.0)
+	bosque = recortar(mascara(mapa, "T", True))
+	px[bosque] = seto[bosque]
 	img = Image.fromarray(px).convert("RGBA")
 	agua = [(x, y) for y, fila in enumerate(mapa) for x, c in enumerate(fila) if c == "~"]
 	if agua:
-		izq, der = min(agua), max(agua)
-		poner(juncos, izq[0] * T + 6, (izq[1] + 1) * T + 6)
-		poner(juncos, der[0] * T + 5, (der[1] + 1) * T - 3)
+		charca = cortar_charca(prado)
+		img.paste(charca, (min(x for x, _y in agua) * T, min(y for _x, y in agua) * T - 2), charca)
 	for (base, x, pieza) in sorted(piezas, key=lambda p: (p[0], -p[2].width)):
 		img.paste(pieza, (x, base - pieza.height), pieza)
 	return img.convert("RGB")

@@ -16,10 +16,16 @@ const LARGO_MAX_NOMBRE: int = 8
 const BANDERA_BOLSA_ABIERTA: StringName = &"bolsa_abierta"
 const BANDERA_TUTORIAL_HECHO: StringName = &"tutorial_hecho"
 const BANDERA_STELLER_VENCIDO: StringName = &"steller_vencido"
+const BANDERA_REGALO_NIVEL_2: StringName = &"regalo_nivel_2"
+const BANDERA_SUBORDINADO_VENCIDO: StringName = &"subordinado_vencido"
+const BANDERA_ROSENDO_VENCIDO: StringName = &"rosendo_vencido"
 
 ## Candidatos al equipo de Steller (GDD 7.2): 2 de tipo Planta, sin repetir.
 const CANDIDATOS_STELLER: Array[StringName] = [&"trice", &"parasiphon", &"brontopress", &"estegostrius"]
 const TAMANO_EQUIPO_STELLER: int = 2
+## Rosendo: 2 de tipo Agua, sin repetir. Su subordinado: 1 de estos tipos (GDD 7.4).
+const TAMANO_EQUIPO_ROSENDO: int = 2
+const TIPOS_SUBORDINADO: Array[String] = [Movimiento.TIPO_FUEGO, Movimiento.TIPO_AGUA, Movimiento.TIPO_PLANTA]
 
 ## Se puede cambiar en las pruebas para no tocar la partida real.
 var ruta_guardado: String = RUTA_GUARDADO_POR_DEFECTO
@@ -32,6 +38,7 @@ var equipo: Array[DinoInstancia] = []
 ## {id_especie (String): {stat: valor}}, generado al empezar la partida.
 var stats_especies: Dictionary = {}
 var equipo_steller: Array[StringName] = []
+var equipo_rosendo: Array[StringName] = []
 var banderas: Dictionary[StringName, bool] = {}
 var escena_actual: String = ""
 var posicion_jugador: Vector2i = Vector2i.ZERO
@@ -42,11 +49,10 @@ var partida_iniciada: bool = false
 var punto_entrada: StringName = &""
 
 
-## Empieza una partida nueva: genera las stats de todas las especies y el equipo de Steller.
+## Empieza una partida nueva: genera las stats de todas las especies y los equipos de los líderes.
 func nueva_partida(p_personaje: String, p_nombre: String, rng: RandomNumberGenerator = null) -> void:
 	if rng == null:
-		rng = RandomNumberGenerator.new()
-		rng.randomize()
+		rng = _rng_nuevo()
 	reiniciar()
 	personaje = p_personaje
 	nombre_jugador = limpiar_nombre(p_nombre, p_personaje)
@@ -56,9 +62,8 @@ func nueva_partida(p_personaje: String, p_nombre: String, rng: RandomNumberGener
 	for id: StringName in Catalogo.ids_especies():
 		especies.append(Catalogo.obtener_especie(id))
 	stats_especies = GeneradorStats.generar_todas(especies, rng)
-	var candidatos: Array[StringName] = CANDIDATOS_STELLER.duplicate()
-	for i: int in TAMANO_EQUIPO_STELLER:
-		equipo_steller.append(candidatos.pop_at(rng.randi_range(0, candidatos.size() - 1)))
+	equipo_steller = _sortear(CANDIDATOS_STELLER, TAMANO_EQUIPO_STELLER, rng)
+	equipo_rosendo = _sortear(_ids_de_tipo(Movimiento.TIPO_AGUA), TAMANO_EQUIPO_ROSENDO, rng)
 	partida_iniciada = true
 	monedas_cambiadas.emit(monedas)
 	mochila_cambiada.emit()
@@ -73,6 +78,7 @@ func reiniciar() -> void:
 	equipo = []
 	stats_especies = {}
 	equipo_steller = []
+	equipo_rosendo = []
 	banderas = {}
 	escena_actual = ""
 	posicion_jugador = Vector2i.ZERO
@@ -144,10 +150,50 @@ func equipo_puede_luchar() -> bool:
 
 
 func crear_equipo_steller() -> Array[DinoInstancia]:
+	return _crear_dinos(equipo_steller)
+
+
+func crear_equipo_rosendo() -> Array[DinoInstancia]:
+	if equipo_rosendo.is_empty():  # partidas guardadas antes del Nivel 2
+		equipo_rosendo = _sortear(_ids_de_tipo(Movimiento.TIPO_AGUA), TAMANO_EQUIPO_ROSENDO, _rng_nuevo())
+	return _crear_dinos(equipo_rosendo)
+
+
+## El subordinado saca un dino distinto en cada combate.
+func crear_equipo_subordinado() -> Array[DinoInstancia]:
+	var candidatos: Array[StringName] = []
+	for tipo: String in TIPOS_SUBORDINADO:
+		candidatos.append_array(_ids_de_tipo(tipo))
+	return _crear_dinos(_sortear(candidatos, 1, _rng_nuevo()))
+
+
+func _crear_dinos(ids: Array[StringName]) -> Array[DinoInstancia]:
 	var lista: Array[DinoInstancia] = []
-	for id: StringName in equipo_steller:
+	for id: StringName in ids:
 		lista.append(crear_dino(id))
 	return lista
+
+
+func _ids_de_tipo(tipo: String) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for especie: DinoEspecie in Catalogo.especies_de_tipo(tipo):
+		ids.append(especie.id)
+	return ids
+
+
+## `cantidad` ids al azar, sin repetir.
+func _sortear(ids: Array[StringName], cantidad: int, rng: RandomNumberGenerator) -> Array[StringName]:
+	var candidatos: Array[StringName] = ids.duplicate()
+	var elegidos: Array[StringName] = []
+	for i: int in cantidad:
+		elegidos.append(candidatos.pop_at(rng.randi_range(0, candidatos.size() - 1)))
+	return elegidos
+
+
+func _rng_nuevo() -> RandomNumberGenerator:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.randomize()
+	return rng
 
 
 ## Restaura PS, PA y estados de todo el equipo (Josefina y derrota).
@@ -234,6 +280,7 @@ func a_diccionario() -> Dictionary:
 		"equipo": equipo_datos,
 		"stats_especies": stats_especies.duplicate(true),
 		"equipo_steller": equipo_steller.map(func(id: StringName) -> String: return String(id)),
+		"equipo_rosendo": equipo_rosendo.map(func(id: StringName) -> String: return String(id)),
 		"banderas": banderas_datos,
 		"escena_actual": escena_actual,
 		"posicion_jugador": [posicion_jugador.x, posicion_jugador.y],
@@ -299,6 +346,8 @@ func desde_diccionario(datos: Dictionary) -> bool:
 	stats_especies = stats_leidas
 	for id: String in datos.get("equipo_steller", []):
 		equipo_steller.append(StringName(id))
+	for id: String in datos.get("equipo_rosendo", []):
+		equipo_rosendo.append(StringName(id))
 	for nombre: String in datos.get("banderas", {}):
 		banderas[StringName(nombre)] = bool(datos["banderas"][nombre])
 	escena_actual = datos.get("escena_actual", "")

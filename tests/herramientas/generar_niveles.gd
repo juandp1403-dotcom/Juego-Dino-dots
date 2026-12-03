@@ -1,6 +1,6 @@
 extends SceneTree
 ## Herramienta: genera el TileSet del prado y las escenas de los niveles a partir de sus
-## mapas en texto (Nivel 0 — Prado inicial y Nivel 1 — Tribu Guanaco).
+## mapas en texto.
 ## Uso (desde la raíz):  godot --headless --path . -s res://tests/herramientas/generar_niveles.gd
 ## OJO: sobrescribe assets/sprites/tiles/prado.tres y las escenas de scenes/niveles/
 ## (los cambios hechos a mano en el editor se pierden). Ejecutar antes:
@@ -12,6 +12,7 @@ const RUTA_ATLAS: String = "res://assets/sprites/tiles/prado.png"
 const RUTA_TILESET: String = "res://assets/sprites/tiles/prado.tres"
 const RUTA_NIVEL_0: String = "res://scenes/niveles/nivel_0_prado.tscn"
 const RUTA_NIVEL_1: String = "res://scenes/niveles/nivel_1_guanaco.tscn"
+const RUTA_NIVEL_2: String = "res://scenes/niveles/nivel_2_tesos.tscn"
 const ESCENA_JUGADOR: String = "res://scenes/entidades/jugador.tscn"
 const ESCENA_NPC: String = "res://scenes/entidades/npc.tscn"
 const SCRIPT_INTERACTUABLE: String = "res://scripts/entidades/interactuable.gd"
@@ -101,11 +102,42 @@ const NIVELES: Array[Dictionary] = [
 		"puntos": {
 			"Inicio": [Vector2i(7, 8), Vector2i.UP],
 			"Sur": [Vector2i(7, 8), Vector2i.UP],
+			"Norte": [Vector2i(7, 1), Vector2i.DOWN],
 			"JuntoJosefina": [Vector2i(10, 5), Vector2i.UP],
 		},
 		"salidas": {
-			"SalidaNorte": [Vector2i(7, 0), "", ""],
+			"SalidaNorte": [Vector2i(7, 0), RUTA_NIVEL_2, "Sur"],
 			"SalidaSur": [Vector2i(7, 9), RUTA_NIVEL_0, "Norte"],
+		},
+	},
+	{
+		"nombre": "Nivel2Tesos",
+		"escena": RUTA_NIVEL_2,
+		"script": "res://scripts/niveles/nivel_2_tesos.gd",
+		# Los 5 subordinados tapan el hueco entre los árboles, (5..9, 1); Rosendo está en (7,2).
+		# Por el camino de la izquierda llega y se va la contraparte.
+		"mapa": [
+			"TAAAANNNNNAAAAT",
+			"T||||=====||||T",
+			"T....o.=...c.bT",
+			"T.Pp...=......T",
+			"T.Qq...=......T",
+			"========.....rT",
+			"T.b....=..~~~.T",
+			"T...f..=..~~~.T",
+			"To.....=..~~~.T",
+			"TTTTTTTUTTTTTTT",
+		],
+		"puntos": {
+			"Inicio": [Vector2i(7, 8), Vector2i.UP],
+			"Sur": [Vector2i(7, 8), Vector2i.UP],
+			"JuntoJosefina": [Vector2i(4, 5), Vector2i.UP],
+		},
+		# Cuarto valor: ancho en casillas (centrada).
+		"salidas": {
+			"SalidaNorte": [Vector2i(7, 0), "", "", 5],
+			"SalidaSur": [Vector2i(7, 9), RUTA_NIVEL_1, "Norte"],
+			"SalidaOeste": [Vector2i(0, 5), "", ""],
 		},
 	},
 ]
@@ -238,13 +270,16 @@ func _crear_nivel(datos: Dictionary, tileset: TileSet) -> Node2D:
 		salida.position = _centro(datos_salida[0])
 		salida.set(&"destino", datos_salida[1])
 		salida.set(&"punto_destino", StringName(datos_salida[2]))
-		_forma(salida, Vector2(T - 2, T - 2), raiz)
+		var ancho: int = datos_salida[3] if datos_salida.size() > 3 else 1
+		_forma(salida, Vector2(T * ancho - 2, T - 2), raiz)
 
 	match datos["nombre"]:
 		"Nivel0Prado":
 			_entidades_nivel_0(entidades, raiz)
 		"Nivel1Guanaco":
 			_entidades_nivel_1(entidades, raiz)
+		"Nivel2Tesos":
+			_entidades_nivel_2(entidades, raiz)
 	return raiz
 
 
@@ -265,6 +300,17 @@ func _entidades_nivel_1(entidades: Node2D, raiz: Node) -> void:
 	var cartel: StaticBody2D = _interactuable(entidades, "Cartel", Vector2i(8, 1), raiz)
 	_forma(cartel, Vector2(T - 2, T - 2), raiz)
 	_sprite(cartel, "res://assets/sprites/mapas/objetos/cartel.png", Vector2(0, -0.5), raiz)
+
+
+## Nivel 2: Josefina junto a su tienda, Albeiro junto a la charca, el Jefe Rosendo delante de
+## sus 5 subordinados y la contraparte (escondida: su sprite depende del personaje elegido).
+func _entidades_nivel_2(entidades: Node2D, raiz: Node) -> void:
+	_npc(entidades, "Josefina", Vector2i(4, 4), "res://assets/sprites/personajes/josefina.png", raiz)
+	_npc(entidades, "Albeiro", Vector2i(11, 4), "res://assets/sprites/personajes/albeiro.png", raiz)
+	_npc(entidades, "Rosendo", Vector2i(7, 2), "res://assets/sprites/personajes/rosendo.png", raiz)
+	for i: int in 5:
+		_npc(entidades, "Subordinado%d" % (i + 1), Vector2i(5 + i, 1), "res://assets/sprites/personajes/subordinado.png", raiz)
+	_npc(entidades, "Contraparte", Vector2i(-2, 5), "res://assets/sprites/personajes/mujer.png", raiz)
 
 
 func _npc(entidades: Node2D, nombre: String, celda: Vector2i, textura: String, raiz: Node) -> void:

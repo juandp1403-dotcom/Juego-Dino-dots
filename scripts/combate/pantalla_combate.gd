@@ -16,6 +16,7 @@ extends CanvasLayer
 ## Opciones además de las del motor (modo_ia, nombre_entrenador, textos_entre_dinos):
 ##   "mensajes_primer_turno": Array[String]  textos antes de la primera elección (tutorial)
 ##   "premios_victoria": Array  pasos tras "¡Ganaste!": String (texto), {"monedas": n}, {"objeto": id}
+##   "textos_derrota": Array    lo que dice el entrenador si el jugador pierde
 ##   "monedas_derrota": int     monedas que se pierden al perder (GDD 11.3)
 ##   "retrato_entrenador": Texture2D  el entrenador aparece con él cuando habla entre dinos
 ##                                    y al perder (como en Rojo Fuego)
@@ -503,6 +504,11 @@ func _mostrar_final() -> void:
 					EstadoJuego.agregar_objeto(id)
 					await caja_texto.mostrar("¡Recibiste una %s!" % Objetos.nombre(id).to_upper())
 		MotorCombate.Resultado.DERROTA:
+			var textos: Array = _opciones.get("textos_derrota", [])
+			if not textos.is_empty():
+				if sprite_rival.visible:
+					await _retirar(sprite_rival)
+				await _hablar_entrenador(textos)
 			var perdidas: int = mini(int(_opciones.get("monedas_derrota", Balance.MONEDAS_DERROTA)), EstadoJuego.monedas)
 			if perdidas > 0:
 				EstadoJuego.restar_monedas(perdidas)

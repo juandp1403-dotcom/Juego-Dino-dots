@@ -874,6 +874,12 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Arte | Los dinos de combate pasan de 64×64 a su tamaño nativo (de 52 a 92 px). Por eso se movieron las plataformas, la caja de PS del jugador y los puntos del equipo. El dino del jugador sigue siendo el frente reflejado: no hay arte de espaldas. |
 | Arte | El **Hombre lleva barba**, por decisión del autor. Reemplaza el "sin barba" de la sección 4.1 y del Hito 10. |
 | Arte | Los obstáculos del Nivel 1 se ajustaron a la imagen de referencia (arbusto, rocas y costillas en otras casillas). |
+| 11 | **Mapa del Nivel 2** (15×10): hilera de árboles arriba con un hueco de 5 casillas, Josefina en (4,4) junto a su tienda, Albeiro en (11,4), Rosendo en (7,2) y sus hombres en (5..9,1). No hay imagen de referencia de este nivel: se armó con los píxeles de las del prado y la aldea, con los verdes llevados al ocre. Tiene una charca, por el tipo Agua de la tribu. |
+| 11 | **Contraparte:** llama desde la izquierda, el jugador avanza hasta el cruce y después ella se va por el camino del oeste. Ese camino no lleva a ningún nivel: avisa "Este camino se aleja de tu aventura. Hay que seguir hacia arriba." y devuelve al jugador. En las cartas del regalo tampoco salen especies que el jugador ya tenga. |
+| 11 | El **subordinado** que pelea no es siempre el del centro (Rosendo le tapa el paso): sale el que queda más cerca del jugador y se pone a su lado. Vencerlo da las 25 monedas normales, y el dino de Rosendo puede ser Spirokraken ("2 dinos de tipo Agua al azar"). |
+| 11 | Lo que dice un entrenador cuando el jugador pierde se ve en la pantalla de combate, con su retrato, antes de perder las monedas. |
+| 11 | Las partidas guardadas antes de este hito sortean el equipo de Rosendo al retarlo. |
+| 11 | La historia corrige una frase de Sekita: es "Que lejos llegaste y sin **ser** científico, como yo…" (la sección 7.7 dice "sen"). Se usará la corregida en el Hito 13. |
 
 ---
 
@@ -888,3 +894,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Mejora visual con las referencias del autor (mapas, personajes, interfaz, título y combate) anotada en la sección 15.1 ("Arte"). |
 | 2026-12-03 | Hito 10: decisiones del título, la cinemática, la elección de personaje y el nombre anotadas en la sección 15.1. |
 | 2026-12-03 | Segunda mejora visual (píxeles originales de las referencias), Hombre con barba y nombre del jugador confirmado por el autor: anotados en la sección 15. |
+| 2026-12-03 | Hito 11: decisiones del Nivel 2 (Tribu de los Tesos) anotadas en la sección 15.1. |
