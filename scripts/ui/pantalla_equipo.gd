@@ -127,6 +127,7 @@ func _process(_delta: float) -> void:
 
 func _crear_fila(dino: DinoInstancia, i: int) -> Panel:
 	var fila: Panel = Panel.new()
+	fila.theme_type_variation = &"Fila"
 	fila.position = Vector2(4, MARGEN_SUPERIOR + i * ALTO_FILA)
 	fila.size = Vector2(232, ALTO_FILA - 1.0)
 	add_child(fila)

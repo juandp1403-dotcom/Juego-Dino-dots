@@ -37,7 +37,8 @@ var pantalla_equipo: PantallaEquipo = null
 
 func _ready() -> void:
 	layer = 15
-	_panel = _crear_panel(self, Rect2(160, 2, 78, OPCIONES.size() * 13 + 10))
+	_panel = _crear_panel(self, Rect2(157, 4, 78, OPCIONES.size() * 13 + 10))
+	_panel.theme_type_variation = &"Marco"
 	_menu = MenuOpciones.new()
 	_menu.position = Vector2(6, 5)
 	_menu.ancho_columna = 66.0

@@ -22,10 +22,8 @@ extends CanvasLayer
 
 signal combate_finalizado(resultado: int)
 
-const COLOR_CIELO: Color = Color("#E6C88A")
-const COLOR_SUELO: Color = Color("#D9B26F")
-const COLOR_PLATAFORMA: Color = Color("#8C8A3E")
-const COLOR_PLATAFORMA_BORDE: Color = Color("#4A5226")
+const FONDO_COMBATE: Texture2D = preload("res://assets/sprites/ui/combate_fondo.png")
+## Las plataformas ya van pintadas en el fondo: generar_ui.py lee estas medidas.
 const CENTRO_PLATAFORMA_RIVAL: Vector2 = Vector2(184, 62)
 const RADIOS_PLATAFORMA_RIVAL: Vector2 = Vector2(38, 8)
 const CENTRO_PLATAFORMA_JUGADOR: Vector2 = Vector2(60, 110)
@@ -517,18 +515,4 @@ func _fundir(opacidad: float) -> void:
 
 
 func _dibujar_fondo() -> void:
-	fondo.draw_rect(Rect2(0, 0, 240, 80), COLOR_CIELO)
-	fondo.draw_rect(Rect2(0, 80, 240, 80), COLOR_SUELO)
-	_elipse(CENTRO_PLATAFORMA_RIVAL, RADIOS_PLATAFORMA_RIVAL)
-	_elipse(CENTRO_PLATAFORMA_JUGADOR, RADIOS_PLATAFORMA_JUGADOR)
-
-
-func _elipse(centro: Vector2, radios: Vector2) -> void:
-	var borde: PackedVector2Array = []
-	var interior: PackedVector2Array = []
-	for i: int in 32:
-		var angulo: float = TAU * i / 32.0
-		borde.append(centro + Vector2(cos(angulo) * radios.x, sin(angulo) * radios.y))
-		interior.append(centro + Vector2(cos(angulo) * (radios.x - 2.0), sin(angulo) * (radios.y - 2.0)))
-	fondo.draw_colored_polygon(borde, COLOR_PLATAFORMA_BORDE)
-	fondo.draw_colored_polygon(interior, COLOR_PLATAFORMA)
+	fondo.draw_texture(FONDO_COMBATE, Vector2.ZERO)

@@ -1,23 +1,16 @@
-"""Genera los sprites del mapa (pixel art original, paleta ocre del GDD 6).
+"""Genera los personajes del mapa (pixel art original) y las casillas de colisión.
 
 Uso (desde la raíz del proyecto):  python tests/herramientas/generar_sprites_mapa.py
 Salida:
-  assets/sprites/tiles/prado.png            atlas de casillas 16x16 (8 columnas x 6 filas)
-                                            filas 0-1: casillas sueltas (ver CASILLAS)
-                                            filas 2-3: camino con bordes (16 variantes)
-                                            filas 4-5: agua con orilla (16 variantes)
-  assets/sprites/tiles/esqueleto_bolsa.png  esqueleto humano con la bolsa (32x24)
-  assets/sprites/tiles/cartel.png           cartel de madera (16x16)
+  assets/sprites/tiles/prado.png            atlas de casillas 16x16 de colores planos (colisiones)
   assets/sprites/personajes/hombre.png      jugador: 3 cuadros x 4 direcciones de 16x32
   assets/sprites/personajes/mujer.png       (filas: abajo, arriba, izquierda, derecha;
                                              columnas: quieto, paso A, paso B)
   assets/sprites/personajes/{arthur,josefina,steller}.png   NPC del Nivel 1, misma
                                              distribución (Arthur: cuadros de 22x32 por el bastón)
-Variantes con bordes: índice = máscara de vecinos del mismo tipo (N=1, E=2, S=4, O=8).
 Los personajes siguen la guía de diseño del autor (imágenes de Gemini) con proporciones
 de RPG de GBA: cabeza grande, cuerpo corto (unos 22 px de alto en una celda de 16x32).
 """
-import random
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -65,310 +58,17 @@ def comprobar(filas: list[str], ancho: int, nombre: str) -> None:
 
 # ---------------------------------------------------------------- casillas
 
-MATAS = [(2, 3), (9, 1), (12, 7), (5, 9), (1, 13), (10, 13), (14, 11)]
-
-
-def pintar_pasto(img: Image.Image, rng: random.Random, x0: int = 0, y0: int = 0, w: int = T, h: int = T) -> None:
-	"""Pasto con matitas en forma de "v" (como los prados de los RPG de GBA)."""
-	d = ImageDraw.Draw(img)
-	d.rectangle([x0, y0, x0 + w - 1, y0 + h - 1], fill=PASTO)
-	for (mx, my) in MATAS:
-		x, y = mx + rng.randint(-1, 0), my
-		for px, py, color in [(x, y, PASTO_OSCURO), (x + 1, y + 1, PASTO_OSCURO), (x + 2, y, PASTO_OSCURO),
-				(x + 1, y - 1, PASTO_CLARO)]:
-			if 0 <= px - 0 < w and 0 <= py < h:
-				img.putpixel((x0 + px, y0 + py), color)
-
-
-def casilla_pasto(rng: random.Random, flores: bool = False) -> Image.Image:
-	img = Image.new("RGBA", (T, T))
-	pintar_pasto(img, rng)
-	if flores:
-		for (x, y) in [(4, 5), (11, 3), (7, 11), (13, 13)]:
-			img.putpixel((x, y), HUESO)
-			img.putpixel((x + 1, y), HUESO)
-			img.putpixel((x, y + 1), HUESO)
-			img.putpixel((x + 1, y + 1), (0xD8, 0x64, 0x2A, 255))
-	return img
-
-
-def casilla_con_bordes(mascara: int, rng: random.Random, base, oscuro, claro, borde_externo, linea) -> Image.Image:
-	"""Casilla de camino/agua: donde el vecino no es del mismo tipo, dibuja el borde
-	(una franja de pasto con orilla irregular y una línea interior)."""
-	img = Image.new("RGBA", (T, T), base)
-	for _ in range(10):
-		img.putpixel((rng.randrange(T), rng.randrange(T)), oscuro)
-	for _ in range(4):
-		x, y = rng.randrange(1, T - 3), rng.randrange(1, T - 1)
-		for i in range(2):
-			img.putpixel((x + i, y), claro)
-	d = ImageDraw.Draw(img)
-	lados = {
-		N: lambda k: [(i, k) for i in range(T)],
-		S: lambda k: [(i, T - 1 - k) for i in range(T)],
-		O: lambda k: [(k, i) for i in range(T)],
-		E: lambda k: [(T - 1 - k, i) for i in range(T)],
-	}
-	for lado, puntos in lados.items():
-		if mascara & lado:
-			continue
-		# Franja exterior de 2 px con dientes, y línea interior.
-		for j, (x, y) in enumerate(puntos(0)):
-			img.putpixel((x, y), borde_externo)
-		for j, (x, y) in enumerate(puntos(1)):
-			img.putpixel((x, y), borde_externo if j % 4 in (1, 2) else linea)
-		for j, (x, y) in enumerate(puntos(2)):
-			if j % 4 in (1, 2):
-				img.putpixel((x, y), linea)
-	return img
-
-
-def copa(img: Image.Image, densa: bool = False) -> None:
-	d = ImageDraw.Draw(img)
-	if densa:
-		d.rectangle([0, 0, T - 1, T - 1], fill=SOMBRA_VEG)
-		for cx, cy in [(4, 4), (12, 4), (8, 11), (0, 11), (16, 11)]:
-			d.ellipse([cx - 5, cy - 5, cx + 4, cy + 4], fill=VEG_MEDIA, outline=CONTORNO)
-			d.ellipse([cx - 3, cy - 4, cx, cy - 1], fill=VEG_CLARA)
-		return
-	d.ellipse([0, 1, T - 1, T + 4], fill=VEG_MEDIA, outline=CONTORNO)
-	d.ellipse([2, 3, 8, 8], fill=VEG_CLARA)
-	d.ellipse([9, 7, 13, 11], fill=SOMBRA_VEG)
-
-
-def casilla_arbol_copa() -> Image.Image:
-	img = Image.new("RGBA", (T, T), TRANSPARENTE)
-	copa(img)
-	return img
-
-
-def casilla_arbol_tronco() -> Image.Image:
-	img = Image.new("RGBA", (T, T), TRANSPARENTE)
-	d = ImageDraw.Draw(img)
-	d.ellipse([-1, -12, T, 6], fill=VEG_MEDIA, outline=CONTORNO)
-	d.ellipse([8, -6, 13, 3], fill=SOMBRA_VEG)
-	d.rectangle([5, 5, 10, 14], fill=TIERRA, outline=CONTORNO)
-	d.line([7, 7, 7, 13], fill=TIERRA_OSCURA)
-	d.line([3, 15, 12, 15], fill=SOMBRA_VEG)
-	return img
-
-
-def casilla_copa_densa() -> Image.Image:
-	img = Image.new("RGBA", (T, T), TRANSPARENTE)
-	copa(img, densa=True)
-	return img
-
-
-def casilla_roca() -> Image.Image:
-	img = Image.new("RGBA", (T, T), TRANSPARENTE)
-	d = ImageDraw.Draw(img)
-	d.ellipse([1, 4, 14, 15], fill=ROCA_OSCURA)
-	d.ellipse([1, 2, 14, 13], fill=ROCA, outline=CONTORNO)
-	d.line([4, 5, 7, 5], fill=HUESO)
-	d.line([9, 9, 11, 11], fill=ROCA_OSCURA)
-	return img
-
-
-def casilla_arbusto() -> Image.Image:
-	img = Image.new("RGBA", (T, T), TRANSPARENTE)
-	d = ImageDraw.Draw(img)
-	for x0 in (0, 6):
-		d.ellipse([x0, 4, x0 + 9, 15], fill=VEG_MEDIA, outline=CONTORNO)
-	d.ellipse([3, 1, 12, 11], fill=VEG_MEDIA, outline=CONTORNO)
-	d.ellipse([5, 3, 8, 6], fill=VEG_CLARA)
-	return img
-
-
-COSTILLAS = [
-	"................",
-	"...KK......KK...",
-	"..KBBK....KBBK..",
-	"..KBK......KBK..",
-	".KBK........KBK.",
-	".KBK........KBK.",
-	".KBK..KKKK..KBK.",
-	"KBK..KBBBBK..KBK",
-	"KBK..KBbbBK..KBK",
-	"KBK...KBBK...KBK",
-	"KBK...KBBK...KBK",
-	"KBbK..KBBK..KbBK",
-	".KBK..KBBK..KBK.",
-	".KbK.KBBBBK.KbK.",
-	"..K..KKKKKK..K..",
-	"................",
-]
-
-CRANEO = [
-	"................",
-	"................",
-	".....KKKKKK.....",
-	"...KKBBBBBBKK...",
-	"..KBBBBBBBBBBK..",
-	".KBBKKBBBBBBBBK.",
-	".KBKKKBBBBBBBBK.",
-	".KBBKKBBBBBbBBK.",
-	"KBBBBBBBBBbbBBK.",
-	"KBBKBKBKBBBBBK..",
-	"KBK.K.K.KBBBK...",
-	".K.......KBK....",
-	"..KBKBKBKBBK....",
-	"...KKKKKKKK.....",
-	"................",
-	"................",
-]
-
-HUEVO_ROTO = [
-	"................",
-	"................",
-	"................",
-	"................",
-	"................",
-	"................",
-	"......K.K.......",
-	".....KBKBK.K....",
-	"....KBBBBBKBK...",
-	"....KBbBBBBBK...",
-	"....KBBBBbBBK...",
-	".....KBBBBBK....",
-	"..KK..KKKKK..K..",
-	".KBbK.......KbK.",
-	"..KK.........K..",
-	"................",
-]
-
-
-def casilla_rejilla(filas: list[str], nombre: str) -> Image.Image:
-	comprobar(filas, T, nombre)
-	img = Image.new("RGBA", (T, T), TRANSPARENTE)
-	rejilla(img, filas, {"K": CONTORNO, "B": HUESO, "b": HUESO_SOMBRA})
-	return img
-
-
-# Tienda de pieles de los neandertales (2x2 casillas): palos cruzados arriba, pieles
-# cosidas y la entrada oscura abajo. Se corta en 4 casillas del atlas (11-14).
-PIEL_TIENDA = (0xC8, 0x9A, 0x60, 255)
-PIEL_TIENDA_SOMBRA = (0xA0, 0x74, 0x44, 255)
-PIEL_TIENDA_CLARA = (0xDC, 0xB4, 0x7C, 255)
-ENTRADA = (0x3A, 0x24, 0x16, 255)
-
-
-def imagen_tienda() -> Image.Image:
-	img = Image.new("RGBA", (2 * T, 2 * T), TRANSPARENTE)
-	d = ImageDraw.Draw(img)
-	# Sombra en el suelo.
-	d.ellipse([1, 26, 30, 31], fill=(0x4A, 0x52, 0x26, 140))
-	# Palos que sobresalen por arriba.
-	d.line([11, 0, 17, 8], fill=CONTORNO, width=3)
-	d.line([20, 0, 14, 8], fill=CONTORNO, width=3)
-	d.line([12, 1, 16, 7], fill=TIERRA)
-	d.line([19, 1, 15, 7], fill=TIERRA)
-	# Cuerpo de la tienda: mitad izquierda iluminada y mitad derecha en sombra.
-	d.polygon([(15, 4), (16, 4), (31, 29), (0, 29)], fill=PIEL_TIENDA, outline=CONTORNO)
-	d.polygon([(16, 5), (30, 28), (17, 28)], fill=PIEL_TIENDA_SOMBRA)
-	# Costuras entre pieles.
-	for (x0, y0, x1, y1) in [(9, 16, 5, 27), (23, 16, 26, 27), (13, 10, 11, 16), (19, 10, 21, 16)]:
-		d.line([x0, y0, x1, y1], fill=PIEL_TIENDA_SOMBRA if x0 < 16 else ENTRADA)
-	for (x, y) in [(6, 20), (8, 24), (4, 26), (11, 14)]:
-		img.putpixel((x, y), PIEL_TIENDA_CLARA)
-	# Manchas del pelaje.
-	for (x, y) in [(10, 21), (7, 25), (22, 22), (25, 25), (13, 12)]:
-		img.putpixel((x, y), TIERRA)
-		img.putpixel((x + 1, y), TIERRA)
-	# Entrada con la solapa recogida.
-	d.polygon([(16, 13), (21, 28), (11, 28)], fill=ENTRADA, outline=CONTORNO)
-	d.line([16, 13, 20, 28], fill=PIEL_TIENDA_CLARA)
-	d.line([0, 29, 31, 29], fill=CONTORNO)
-	return img
-
-
-def casilla_fogata() -> Image.Image:
-	img = Image.new("RGBA", (T, T), TRANSPARENTE)
-	d = ImageDraw.Draw(img)
-	d.ellipse([1, 8, 14, 15], fill=(0x4A, 0x52, 0x26, 140))
-	# Anillo de piedras.
-	for (x, y) in [(1, 11), (4, 13), (8, 14), (12, 13), (14, 10), (3, 9), (12, 8)]:
-		d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=ROCA, outline=CONTORNO)
-	# Leños cruzados.
-	d.line([4, 12, 11, 9], fill=CONTORNO, width=3)
-	d.line([4, 9, 11, 12], fill=CONTORNO, width=3)
-	d.line([5, 12, 10, 10], fill=TIERRA)
-	d.line([5, 9, 10, 11], fill=TIERRA)
-	# Llama.
-	d.polygon([(8, 1), (11, 7), (10, 10), (6, 10), (5, 7)], fill=(0xD8, 0x64, 0x2A, 255), outline=CONTORNO)
-	d.polygon([(8, 4), (9, 8), (7, 9), (6, 8)], fill=(0xF0, 0xC0, 0x40, 255))
-	return img
-
-
 def generar_atlas() -> None:
-	rng = random.Random(7)
-	sueltas = [
-		casilla_pasto(rng),                       # 0 pasto
-		casilla_pasto(rng, flores=True),          # 1 pasto con flores
-		casilla_pasto(random.Random(11)),         # 2 pasto (variante)
-		casilla_arbol_copa(),                     # 3 copa de árbol (bloquea)
-		casilla_arbol_tronco(),                   # 4 tronco (bloquea)
-		casilla_copa_densa(),                     # 5 bosque denso (bloquea)
-		casilla_roca(),                           # 6 roca (bloquea)
-		casilla_arbusto(),                        # 7 arbusto (bloquea)
-		casilla_rejilla(COSTILLAS, "costillas"),  # 8 costillas de dino (bloquea)
-		casilla_rejilla(CRANEO, "craneo"),        # 9 cráneo de dino (bloquea)
-		casilla_rejilla(HUEVO_ROTO, "huevo"),     # 10 huevo roto (decorado)
-	]
-	tienda = imagen_tienda()
-	for (cx, cy) in [(0, 0), (1, 0), (0, 1), (1, 1)]:   # 11-14 tienda (bloquea)
-		sueltas.append(tienda.crop((cx * T, cy * T, cx * T + T, cy * T + T)))
-	sueltas.append(casilla_fogata())             # 15 fogata (bloquea)
+	"""Casillas de colores planos: en el juego están ocultas y solo ponen las colisiones
+	(lo que se ve lo pinta pintar_mapas.py). En el editor sirven de guía."""
+	sueltas = ["#7CAC3F", "#A2C450", "#7CAC3F", "#3C6E38", "#5A3A1E", "#28402A", "#8A8078", "#4C803E",
+		"#E8D9B5", "#F0E4C4", "#D8C8A0", "#A0744C", "#A0744C", "#8A5A2B", "#8A5A2B", "#E0843A"]
 	atlas = Image.new("RGBA", (T * COLUMNAS_ATLAS, T * 6), TRANSPARENTE)
-	for i, casilla in enumerate(sueltas):
-		atlas.paste(casilla, ((i % COLUMNAS_ATLAS) * T, (i // COLUMNAS_ATLAS) * T))
-	for mascara in range(16):
-		camino = casilla_con_bordes(mascara, random.Random(100 + mascara), ARENA, ARENA_OSCURA, ARENA_CLARA, PASTO, PASTO_OSCURO)
-		agua = casilla_con_bordes(mascara, random.Random(200 + mascara), AGUA, AGUA_OSCURA, AGUA_CLARA, ARENA_CLARA, ARENA_OSCURA)
-		atlas.paste(camino, ((mascara % COLUMNAS_ATLAS) * T, (2 + mascara // COLUMNAS_ATLAS) * T))
-		atlas.paste(agua, ((mascara % COLUMNAS_ATLAS) * T, (4 + mascara // COLUMNAS_ATLAS) * T))
+	d = ImageDraw.Draw(atlas)
+	for i, color in enumerate(sueltas + ["#D3A562"] * 16 + ["#1F8F91"] * 16):
+		x, y = (i % COLUMNAS_ATLAS) * T, (i // COLUMNAS_ATLAS) * T
+		d.rectangle([x, y, x + T - 1, y + T - 1], fill=color)
 	guardar(atlas, "assets/sprites/tiles/prado.png")
-
-
-# ---------------------------------------------------------------- esqueleto
-
-# Esqueleto tendido con la bolsa de piel, dibujado a mano siguiendo la imagen del autor:
-# cráneo arriba, costillas en diagonal, un brazo estirado, la mano sobre la bolsa
-# (con solapa y hebillas) y las piernas hacia abajo a la derecha.
-ESQUELETO = [
-	"..........KKKKK.................",
-	"........KKBBBBBKK...............",
-	".......KBBBBBBBBBK..............",
-	".......KBBBBBBBBbK..............",
-	"......KBKKKBBKKKBK..............",
-	"......KBKKKBBKKKbK..............",
-	"......KBBBBKKBBBbK..............",
-	".......KBKBKBKBbK..KKKK.........",
-	"........KKKKKKKKKKBBBBKKKK......",
-	".......KBK..KBBKBKBKBBBBBBKK....",
-	"......KBK..KBKBKBKBK.KKKBBBBK...",
-	".....KBK...KBKBKBKBK....KKKBBK..",
-	"..KKKKBKK..KBKBKBKBKK......KBBK.",
-	".KTTTTBTKK..KKBKBKBBBKK....KKK..",
-	"KTTTTTKKTTK...KKKKBBBBBK........",
-	"KtttttttttK.....KBBKKBBBKK......",
-	"KTThTTTThTK.....KBK..KKBBBKK....",
-	"KTThTTTThTTK....KBBK...KKBBBKK..",
-	"KtTTTTTTTTtK.....KBBK....KKBBBK.",
-	"KTTTTTTTTTTK......KBBK.....KBBK.",
-	".KtttttttttK.......KBBKK...KKBK.",
-	"..KKKKKKKKK.........KKBBK...KK..",
-	"......sssssssssssssssssKKs......",
-	"................................",
-]
-
-
-def generar_esqueleto() -> None:
-	"""Esqueleto con la bolsa: 32x24, ocupa 2 casillas y sobresale 8 px hacia arriba."""
-	comprobar(ESQUELETO, 32, "esqueleto")
-	img = Image.new("RGBA", (32, len(ESQUELETO)), TRANSPARENTE)
-	rejilla(img, ESQUELETO, {"K": CONTORNO, "B": HUESO, "b": HUESO_SOMBRA, "T": TIERRA,
-			"t": TIERRA_OSCURA, "h": (0xD8, 0xB0, 0x60, 255), "s": (0x4A, 0x52, 0x26, 110)})
-	guardar(img, "assets/sprites/tiles/esqueleto_bolsa.png")
 
 
 # ---------------------------------------------------------------- personajes
@@ -789,36 +489,7 @@ CUERPO_STELLER = {
 }
 PALETA_STELLER = {**PIEL, "S": (0xC8, 0x8C, 0x5E, 255), "s": (0x98, 0x62, 0x3C, 255),
 		"B": HUESO, "b": HUESO_SOMBRA, "H": (0x3A, 0x24, 0x16, 255), "h": (0x5E, 0x3E, 0x26, 255),
-		"F": (0x7A, 0x5A, 0x3A, 255), "f": (0x4E, 0x38, 0x22, 255), "T": (0x5A, 0x34, 0x18, 255)}
-
-
-# ---------------------------------------------------------------- cartel
-
-CARTEL = [
-	"................",
-	"................",
-	".KKKKKKKKKKKKKK.",
-	"KMMMMMMMMMMMMMMK",
-	"KMmKKmMKKKMmKmMK",
-	"KMMMMMMMMMMMMMMK",
-	"KMmKKKmMKKmKKMMK",
-	"KMMMMMMMMMMMMMMK",
-	"KmmmmmmmmmmmmmmK",
-	".KKKKKKKKKKKKKK.",
-	"......KMmK......",
-	"......KMmK......",
-	"......KMmK......",
-	"......KMmK......",
-	".....sKMmKs.....",
-	"......KKKK......",
-]
-
-
-def generar_cartel() -> None:
-	comprobar(CARTEL, T, "cartel")
-	img = Image.new("RGBA", (T, T), TRANSPARENTE)
-	rejilla(img, CARTEL, {"K": CONTORNO, "M": TIERRA, "m": TIERRA_OSCURA, "s": (0x4A, 0x52, 0x26, 140)})
-	guardar(img, "assets/sprites/tiles/cartel.png")
+		"F": (0x78, 0x6E, 0x60, 255), "f": (0x4A, 0x42, 0x38, 255), "T": (0x5A, 0x34, 0x18, 255)}
 
 
 def espejo(filas: list[str]) -> list[str]:
@@ -856,10 +527,55 @@ def generar_personaje(nombre: str, cabezas: dict, cuerpos: dict, paleta: dict, p
 			filas = ["." * margen + f + "." * margen for f in cuadro(cabeza, cuerpo, pierna)]
 			if direccion in extras:
 				filas = [encima(a, b) for a, b in zip(filas, extras[direccion])]
-			rejilla(img, filas, paleta, col * ancho, fila * 32)
-			if fila == 2:  # derecha = izquierda en espejo
-				rejilla(img, espejo(filas), paleta, col * ancho, 3 * 32)
+			for destino, dibujo in [(fila, filas)] + ([(3, espejo(filas))] if fila == 2 else []):  # derecha = izquierda en espejo
+				celda = Image.new("RGBA", (ancho, 32), TRANSPARENTE)
+				rejilla(celda, dibujo, paleta)
+				img.paste(con_sombra(dar_volumen(celda, paleta.get("H", CONTORNO)), ancho / 2), (col * ancho, destino * 32))
 	guardar(img, f"assets/sprites/personajes/{nombre}.png")
+
+
+def tono(c: tuple, factor: float) -> tuple:
+	"""Más claro y cálido, o más oscuro y frío."""
+	r, g, b = (min(255, int(v * factor)) for v in c[:3])
+	return (r, g, b if factor > 1 else min(255, b + 6), 255)
+
+
+def dar_volumen(img: Image.Image, pelo: tuple) -> Image.Image:
+	"""Sombreado común de los personajes: luz arriba a la izquierda, sombra abajo a la derecha,
+	sombra del pelo sobre la cara, mechones y sombra en el suelo."""
+	w, h = img.size
+	px = lambda x, y: img.getpixel((x, y)) if 0 <= x < w and 0 <= y < h else TRANSPARENTE
+	borde = {(x, y) for x in range(w) for y in range(h) if px(x, y) == CONTORNO
+		and any(px(x + i, y + j)[3] == 0 for i in (-1, 0, 1) for j in (-1, 0, 1))}
+	salida = Image.new("RGBA", img.size, TRANSPARENTE)
+	for y in range(h):
+		for x in range(w):
+			c = px(x, y)
+			if c[3] == 0 or c == CONTORNO:
+				if c[3]:
+					salida.putpixel((x, y), c)
+				continue
+			factor = 1.0
+			if (x + 1, y) in borde or (x, y + 1) in borde:
+				factor = 0.76
+			elif (x - 1, y) in borde or (x, y - 1) in borde:
+				factor = 1.16
+			elif px(x, y - 1) == pelo != c:
+				factor = 0.84
+			elif c == pelo:
+				factor = 1.32 if (x * 3 + y * 5) % 8 < 2 and y < 18 and x < w * 0.6 else 1.0
+			salida.putpixel((x, y), tono(c, factor))
+	return salida
+
+
+def con_sombra(img: Image.Image, centro: float) -> Image.Image:
+	base = Image.new("RGBA", img.size, TRANSPARENTE)
+	for y, medio in ((h, m) for h, m in ((29, 6), (30, 7), (31, 6))):
+		for x in range(img.width):
+			if abs(x + 0.5 - centro) <= medio:
+				base.putpixel((x, y), (0x18, 0x24, 0x14, 90))
+	base.alpha_composite(img)
+	return base
 
 
 def encima(fondo: str, frente: str) -> str:
@@ -875,11 +591,9 @@ def guardar(img: Image.Image, ruta: str) -> None:
 
 if __name__ == "__main__":
 	generar_atlas()
-	generar_esqueleto()
 	generar_personaje("hombre", CABEZA_H, CUERPO_H, PALETA_H)
 	generar_personaje("mujer", CABEZA_M, CUERPO_M, PALETA_M)
 	generar_personaje("arthur", CABEZA_ARTHUR, CUERPO_ARTHUR, PALETA_ARTHUR, PIERNAS_TUNICA, ANCHO_ARTHUR,
 			{"abajo": BASTON, "izquierda": BASTON})
 	generar_personaje("josefina", CABEZA_JOSEFINA, CUERPO_JOSEFINA, PALETA_JOSEFINA)
 	generar_personaje("steller", CABEZA_STELLER, CUERPO_STELLER, PALETA_STELLER)
-	generar_cartel()

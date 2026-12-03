@@ -1,8 +1,9 @@
 class_name Nivel
 extends Node2D
 ## Base de los niveles del mapa. Estructura esperada de la escena:
-##   Suelo (TileMapLayer)        pasto, camino y agua
-##   Obstaculos (TileMapLayer)   árboles, rocas, huesos… (capa 1, Muros)
+##   Fondo (Sprite2D)            el nivel pintado (tests/herramientas/pintar_mapas.py)
+##   Suelo (TileMapLayer)        pasto, camino y agua; oculta, solo colisiones
+##   Obstaculos (TileMapLayer)   árboles, rocas, huesos… (capa 1, Muros); oculta, solo colisiones
 ##   Entidades (Node2D, y_sort)  Jugador y objetos/NPC
 ##   Puntos (Node2D)             Marker2D de aparición (meta "direccion": Vector2i)
 ## Coloca al jugador, ajusta la cámara y atiende interacciones, salidas y el menú de pausa.
@@ -21,7 +22,7 @@ var menu_abierto: bool = false
 func _ready() -> void:
 	var punto: StringName = EstadoJuego.punto_entrada
 	EstadoJuego.punto_entrada = &""
-	if punto == &"" and EstadoJuego.escena_actual == scene_file_path:
+	if punto == &"" and EstadoJuego.escena_actual == scene_file_path and not _bloqueada(EstadoJuego.posicion_jugador):
 		jugador.colocar(EstadoJuego.posicion_jugador, EstadoJuego.direccion_jugador)
 	else:
 		var marcador: Marker2D = puntos.get_node_or_null(String(punto)) as Marker2D
@@ -38,6 +39,12 @@ func _ready() -> void:
 	jugador.interaccion_pedida.connect(_al_pedir_interaccion)
 	jugador.salida_pisada.connect(_al_pisar_salida)
 	jugador.menu_pedido.connect(abrir_menu_pausa)
+
+
+## Una partida guardada antes de un cambio del mapa puede quedar sobre un obstáculo nuevo.
+func _bloqueada(casilla: Vector2i) -> bool:
+	var datos: TileData = ($Obstaculos as TileMapLayer).get_cell_tile_data(casilla)
+	return datos != null and datos.get_collision_polygons_count(0) > 0
 
 
 func _guardar_posicion() -> void:

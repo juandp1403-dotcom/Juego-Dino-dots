@@ -12,6 +12,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 
 ## Estado actual
 - Último hito completado: **9 · Equipo y cambio de dino** ✅
+- Después del Hito 9 se hizo la **mejora visual** con 4 referencias del autor (GDD 15.1, "Arte"). El Hito 10 empieza cuando el autor lo diga.
 - **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 10 · Título, cinemática y elegir personaje**, cuando el autor lo pida.
 
 | Hito | Estado |
@@ -111,13 +112,15 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `npc.gd` (`Npc`, extiende `Interactuable` en la capa 3, `scenes/entidades/npc.tscn`): `textura` (hoja de 3×4 cuadros como la del jugador), `direccion`, `colocar()`, `mirar()` y `await caminar(dir)`. Al hablarle se gira hacia el jugador.
 - El jugador ignora `aceptar` y `menu` en el primer cuadro de física tras un texto, un menú o una transición: si la pantalla va más rápido que la física (144 Hz), la tecla que cerró el texto volvía a hablar con el NPC.
 - `salida.gd` (`Salida`, Area2D capa 5): `destino`, `punto_destino`, `activa` y `mensaje_bloqueada`. Si no está activa, muestra el mensaje y el jugador retrocede.
-- TileSet `assets/sprites/tiles/prado.tres`: atlas de 8×6 casillas. Filas 0-1: casillas sueltas. Filas 2-3: camino con bordes. Filas 4-5: agua con orilla. Las variantes se eligen con la máscara de vecinos N=1, E=2, S=4, O=8. Las que bloquean tienen polígono de colisión en la capa 1. Sprites del mapa: `python tests/herramientas/generar_sprites_mapa.py`.
+- **Cómo se ve un nivel:** nodo `Fondo` con `assets/sprites/mapas/<escena>.png` (240×160). Las capas `Suelo` y `Obstaculos` están ocultas y solo ponen las colisiones (TileSet `assets/sprites/tiles/prado.tres`, colores planos). Para cambiar un mapa o crear un nivel: editar `NIVELES` en `generar_niveles.gd` → `python tests/herramientas/pintar_mapas.py` → `godot --headless --path . --import` → ejecutar `generar_niveles.gd`.
+- Objetos del mapa: `assets/sprites/mapas/objetos/*.png`, recortados de las referencias con `python tests/herramientas/importar_arte_mapas.py "<carpeta>"` (también crea `assets/sprites/ui/titulo_fondo.png`).
+- Personajes: `python tests/herramientas/generar_sprites_mapa.py` (rejillas de texto; `dar_volumen()` pone el sombreado común).
 - Arte de referencia del autor (Gemini, en `C:\Users\ASUS\Pictures\Imagenes Dino-dots`, fuera del repositorio): `python tests/herramientas/importar_arte_gemini.py "<carpeta>"` crea `assets/sprites/dinos/<id>.png` y `assets/sprites/personajes/retratos/*.png` (64×64). Los retratos de Arthur, Josefina, Steller, Hombre y Mujer quedan listos (el Hito 10 usará los de Hombre y Mujer).
-- Sprites del mapa del Hito 8 (en `generar_sprites_mapa.py`): tienda de pieles 2×2 (atlas 11-14), fogata (15), `cartel.png` y las hojas de NPC `arthur.png` (cuadros de 22×32 por el bastón), `josefina.png` y `steller.png`.
+- Hojas de NPC: `arthur.png` (cuadros de 22×32 por el bastón), `josefina.png` y `steller.png`.
 
 ## Interfaz
 - Fuente pixel original `assets/fuentes/dino_pixel.fnt` (11 px de alto, línea de 13 px). Se regenera con `python tests/herramientas/generar_fuente_pixel.py`.
-- Tema global `assets/tema_dino.tres` (`gui/theme/custom`): fuente DinoPixel de 11 px y texto color `#2B1D12`.
+- Tema global `assets/tema_dino.tres` (`gui/theme/custom`): fuente DinoPixel de 11 px y texto color `#2B1D12`. Los `Panel` usan el marco de piedra; variaciones (`theme_type_variation`): `Marco` (madera con esquinas, sobresale 3 px), `Tecla` y `Fila` (borde fino). Marcos, logo y fondo de combate: `python tests/herramientas/generar_ui.py`.
 
 ## Decisiones
 Ver GDD sección 15 (subsección "Decisiones tomadas durante la implementación").

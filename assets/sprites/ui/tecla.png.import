@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csd5tf25ynpc8"
-path="res://.godot/imported/cartel.png-32c5b163069384080af122681ae48c75.ctex"
+uid="uid://d2cwp2akfhkp4"
+path="res://.godot/imported/tecla.png-2bc232aca624bb7a79f8bd493f6267db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/tiles/cartel.png"
-dest_files=["res://.godot/imported/cartel.png-32c5b163069384080af122681ae48c75.ctex"]
+source_file="res://assets/sprites/ui/tecla.png"
+dest_files=["res://.godot/imported/tecla.png-2bc232aca624bb7a79f8bd493f6267db.ctex"]
 
 [params]
 

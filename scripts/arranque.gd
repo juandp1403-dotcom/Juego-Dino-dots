@@ -1,25 +1,17 @@
 extends Control
-## Pantalla de arranque provisional (hasta la pantalla de título del Hito 9).
+## Pantalla de arranque provisional (hasta la pantalla de título del Hito 10).
 ## Paisaje prehistórico, menú para entrar a lo que ya se puede jugar y guía de teclas
 ## dibujada como teclas (cada una se ilumina al pulsarla).
 
 const ESCENA_NIVEL_0: String = "res://scenes/niveles/nivel_0_prado.tscn"
 const ESCENA_PRUEBA_COMBATE: String = "res://tests/escenas/prueba_pantalla_combate.tscn"
-const TEXTURA_JUGADOR: Texture2D = preload("res://assets/sprites/personajes/hombre.png")
 
-const CIELO_ARRIBA: Color = Color("#E6C88A")
-const CIELO_ABAJO: Color = Color("#F0D9A4")
-const MONTE_LEJANO: Color = Color("#B8956A")
-const VOLCAN: Color = Color("#8A5A2B")
-const LAVA: Color = Color("#D8642A")
-const HUMO: Color = Color(0.36, 0.3, 0.26, 0.55)
-const COLINA: Color = Color("#8C8A3E")
-const COLINA_OSCURA: Color = Color("#4A5226")
-const ARENA: Color = Color("#D9B26F")
+const FONDO: Texture2D = preload("res://assets/sprites/ui/titulo_fondo.png")
+const LOGO: Texture2D = preload("res://assets/sprites/ui/logo.png")
+const HUMO: Color = Color("#9C8C7A")
+const CRATER: Vector2 = Vector2(54, 52)
 const CONTORNO: Color = Color("#2B1D12")
-const HUESO: Color = Color("#E8D9B5")
 const TECLA_ACTIVA: Color = Color("#C83C28")
-const COLOR_TITULO: Color = Color("#C8402A")
 
 enum Opcion { NUEVA, CONTINUAR, COMBATE, SALIR }
 const OPCIONES: PackedStringArray = ["Nueva partida", "Continuar", "Probar combate", "Salir"]
@@ -54,21 +46,13 @@ func _ready() -> void:
 
 
 func _crear_titulo() -> void:
-	var sombra: Label = _etiqueta("DINO-DOTS", Vector2(2, 6))
-	sombra.add_theme_color_override(&"font_color", CONTORNO)
-	var titulo: Label = _etiqueta("DINO-DOTS", Vector2(0, 4))
-	titulo.add_theme_color_override(&"font_color", COLOR_TITULO)
-	for etiqueta: Label in [sombra, titulo]:
-		etiqueta.size = Vector2(120, 13)
-		etiqueta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		etiqueta.scale = Vector2(2, 2)
 	var subtitulo: Label = _etiqueta("Un mundo de dinos y neandertales", Vector2(0, 32))
 	subtitulo.size = Vector2(240, 13)
 	subtitulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _crear_menu() -> void:
-	var panel: Panel = _panel(Rect2(128, 50, 106, OPCIONES.size() * 13 + 10))
+	var panel: Panel = _panel(Rect2(128, 47, 106, OPCIONES.size() * 13 + 10), &"Marco")
 	_menu = MenuOpciones.new()
 	_menu.position = Vector2(6, 5)
 	_menu.ancho_columna = 94.0
@@ -93,7 +77,7 @@ func _crear_guia_teclas() -> void:
 		var tecla: String = TECLAS[i][0]
 		var x: float = RECT_TECLAS.position.x + i * ancho
 		var ancho_tecla: float = 12.0 + tecla.length() * 5.0
-		var caja: Panel = _panel(Rect2(x + (ancho - ancho_tecla) / 2.0, RECT_TECLAS.position.y, ancho_tecla, 14))
+		var caja: Panel = _panel(Rect2(x + (ancho - ancho_tecla) / 2.0, RECT_TECLAS.position.y, ancho_tecla, 14), &"Tecla")
 		var letra: Label = _etiqueta(tecla, Vector2(0, 0), caja)
 		letra.size = caja.size
 		letra.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -133,38 +117,27 @@ func _process(delta: float) -> void:
 		var activa: bool = false
 		for accion: StringName in TECLAS[i][2]:
 			activa = activa or Input.is_action_pressed(accion)
-		_teclas[i].self_modulate = Color(2.2, 0.9, 0.7) if activa else Color.WHITE
+		_teclas[i].self_modulate = Color(1.0, 0.78, 0.6) if activa else Color.WHITE
 		_teclas[i].get_child(0).add_theme_color_override(&"font_color", TECLA_ACTIVA if activa else CONTORNO)
 	queue_redraw()
 
 
 func _draw() -> void:
-	# Cielo en franjas (degradado pixelado).
-	for i: int in 8:
-		draw_rect(Rect2(0, i * 10, 240, 10), CIELO_ARRIBA.lerp(CIELO_ABAJO, i / 7.0))
-	# Montes lejanos y volcán con humo.
-	draw_colored_polygon([Vector2(0, 92), Vector2(30, 70), Vector2(60, 84), Vector2(95, 66), Vector2(140, 88),
-			Vector2(240, 80), Vector2(240, 100), Vector2(0, 100)], MONTE_LEJANO)
-	draw_colored_polygon([Vector2(10, 100), Vector2(48, 54), Vector2(60, 54), Vector2(100, 100)], VOLCAN)
-	draw_colored_polygon([Vector2(48, 54), Vector2(60, 54), Vector2(57, 62), Vector2(51, 60)], LAVA)
-	for j: int in 4:
-		var t: float = fmod(_tiempo * 0.35 + j * 0.25, 1.0)
-		draw_circle(Vector2(54 + sin(t * 6.0 + j) * 4.0 + t * 10.0, 50 - t * 36.0), 3.0 + t * 5.0, Color(HUMO, HUMO.a * (1.0 - t)))
-	# Colinas y suelo.
-	draw_colored_polygon([Vector2(0, 104), Vector2(50, 92), Vector2(120, 100), Vector2(180, 90), Vector2(240, 98),
-			Vector2(240, 160), Vector2(0, 160)], COLINA_OSCURA)
-	draw_rect(Rect2(0, 108, 240, 52), COLINA)
-	draw_colored_polygon([Vector2(36, 160), Vector2(56, 108), Vector2(70, 108), Vector2(64, 160)], ARENA)
-	# Huesos en el suelo y el neandertal mirando al volcán.
-	draw_line(Vector2(92, 120), Vector2(106, 117), CONTORNO, 3.0)
-	draw_line(Vector2(92, 120), Vector2(106, 117), HUESO, 1.0)
-	draw_circle(Vector2(90, 120), 2.5, HUESO)
-	var cuadro: int = 1 * 3  # fila "arriba": de espaldas
-	draw_texture_rect_region(TEXTURA_JUGADOR, Rect2(54, 80, 16, 32), Rect2((cuadro % 3) * 16, (cuadro / 3) * 32, 16, 32))
+	draw_texture(FONDO, Vector2.ZERO)
+	# Humo del volcán en bloques de píxeles, detrás del logo.
+	for j: int in 12:
+		var t: float = fmod(_tiempo * 0.12 + j / 12.0, 1.0)
+		var lado: float = 5.0 + roundf(t * 13.0)
+		var centro: Vector2 = (CRATER + Vector2(sin(t * 7.0) * 4.0 + t * 12.0, -t * 56.0)).round()
+		var color: Color = Color(HUMO.lightened(t * 0.3), 0.9 * (1.0 - t))
+		draw_rect(Rect2(centro - Vector2(lado, lado - 2.0) / 2.0, Vector2(lado, lado - 2.0)), color)
+		draw_rect(Rect2(centro - Vector2(lado - 2.0, lado) / 2.0, Vector2(lado - 2.0, lado)), color)
+	draw_texture(LOGO, Vector2(floorf((240.0 - LOGO.get_width()) / 2.0), 4))
 
 
-func _panel(rect: Rect2) -> Panel:
+func _panel(rect: Rect2, variacion: StringName = &"") -> Panel:
 	var panel: Panel = Panel.new()
+	panel.theme_type_variation = variacion
 	panel.position = rect.position
 	panel.size = rect.size
 	add_child(panel)

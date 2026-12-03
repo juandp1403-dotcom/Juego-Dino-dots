@@ -177,7 +177,7 @@ permite_cancelar = false
 
 [node name="PanelMovimientos" type="Panel" parent="."]
 visible = false
-offset_top = 112.0
+offset_top = 109.0
 offset_right = 164.0
 offset_bottom = 160.0
 mouse_filter = 2
@@ -185,9 +185,9 @@ mouse_filter = 2
 [node name="Menu" type="Control" parent="PanelMovimientos"]
 anchors_preset = 0
 offset_left = 6.0
-offset_top = 2.0
+offset_top = 3.0
 offset_right = 158.0
-offset_bottom = 46.0
+offset_bottom = 47.0
 mouse_filter = 2
 script = ExtResource("5_menu")
 ancho_columna = 150.0
@@ -196,7 +196,7 @@ alto_fila = 11.0
 [node name="PanelInfoMovimiento" type="Panel" parent="."]
 visible = false
 offset_left = 164.0
-offset_top = 112.0
+offset_top = 109.0
 offset_right = 240.0
 offset_bottom = 160.0
 mouse_filter = 2

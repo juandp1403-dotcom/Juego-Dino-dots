@@ -1,0 +1,188 @@
+"""Recorta los objetos del mapa de las imágenes de referencia del autor (2026-12-02).
+
+Uso (desde la raíz del proyecto):
+    python tests/herramientas/importar_arte_mapas.py "C:/Users/ASUS/Pictures/Imagenes Dino-dots"
+
+Las referencias son pantallas de 240x160 ampliadas unas 5.24 veces. Se reducen a su tamaño
+nativo, se recorta cada objeto y se le quita el césped: un relleno desde los bordes del recorte
+que solo avanza por verdes y se detiene en el contorno oscuro del objeto.
+Los originales NO se copian al repositorio. Salida: assets/sprites/mapas/objetos/<nombre>.png
+        assets/sprites/ui/titulo_fondo.png (paisaje de la pantalla de título, sin la interfaz)
+"""
+import random
+import sys
+from collections import deque
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+RAIZ = Path(__file__).resolve().parents[2]
+SALIDA = RAIZ / "assets/sprites/mapas/objetos"
+ANCHO, ALTO = 240, 160
+COLORES = 40
+IMAGENES = {
+	"prado": "Gemini_Generated_Image_qulgimqulgimqulg.jpg",
+	"aldea": "Gemini_Generated_Image_ndyc9tndyc9tndyc.jpg",
+}
+TITULO = "Gemini_Generated_Image_unto05unto05unto.jpg"
+# nombre: (imagen, recorte en píxeles nativos, opciones)
+#   "islas": True conserva las piezas sueltas (huesos separados).
+#   "silueta": polígono (píxeles nativos) que nunca se borra, para las copas verdes.
+OBJETOS = {
+	"arbol": ("prado", (174, 18, 194, 48), {"silueta": [
+		(181, 18), (186, 18), (189, 20), (191, 23), (191, 34), (187, 37), (180, 37), (176, 34), (176, 23), (178, 20)]}),
+	"roble": ("prado", (190, 99, 224, 144), {"silueta": [
+		(202, 102), (207, 101), (215, 102), (219, 104), (221, 108), (223, 116), (223, 122), (221, 126), (216, 129),
+		(203, 130), (198, 130), (196, 127), (192, 122), (191, 119), (192, 112), (195, 108), (197, 105)]}),
+	"roca": ("prado", (158, 110, 178, 128), {}),
+	"rocas": ("prado", (190, 45, 209, 60), {}),
+	"craneo": ("prado", (30, 46, 50, 66), {}),
+	"costillas": ("prado", (207, 64, 224, 80), {"islas": True}),
+	"arbusto": ("prado", (207, 48, 224, 64), {}),
+	"esqueleto_bolsa": ("prado", (128, 70, 162, 98), {}),
+	"tienda": ("aldea", (31, 47, 63, 82), {}),
+	"fogata": ("aldea", (62, 110, 82, 130), {}),
+	"cartel": ("aldea", (128, 16, 146, 33), {}),
+	"roca_grande": ("aldea", (152, 110, 176, 129), {}),
+	"mata": ("aldea", (30, 96, 49, 114), {"silueta": [
+		(37, 98), (41, 98), (44, 101), (46, 105), (46, 108), (44, 112), (33, 112), (31, 108), (32, 104), (34, 100)]}),
+}
+
+
+def reducir(ruta: Path) -> Image.Image:
+	"""Un píxel nativo = la mediana de los 9 píxeles centrales de su celda (sin ruido de JPG)."""
+	img = Image.open(ruta).convert("RGB")
+	ex, ey = img.width / ANCHO, img.height / ALTO
+	salida = Image.new("RGB", (ANCHO, ALTO))
+	for y in range(ALTO):
+		for x in range(ANCHO):
+			cx, cy = int((x + 0.5) * ex), int((y + 0.5) * ey)
+			muestra = [img.getpixel((min(img.width - 1, cx + i), min(img.height - 1, cy + j)))
+				for i in (-1, 0, 1) for j in (-1, 0, 1)]
+			muestra.sort(key=lambda c: c[0] * 3 + c[1] * 6 + c[2])
+			salida.putpixel((x, y), muestra[4])
+	return salida
+
+
+def es_cesped(c: tuple) -> bool:
+	r, g, b = c[:3]
+	brillo = (r * 3 + g * 6 + b) / 10
+	return (brillo > 50 and g > r + 6 and g > b + 12) or (brillo > 34 and g > r + 14)
+
+
+def es_resplandor(c: tuple) -> bool:
+	"""Césped iluminado por la fogata (ocre verdoso)."""
+	r, g, b = c[:3]
+	return g > 95 and r < 190 and b < 70 and g > r * 0.75
+
+
+def quitar_cesped(img: Image.Image, fondo=es_cesped, protegidos: Image.Image = None) -> Image.Image:
+	img = img.convert("RGBA")
+	w, h = img.size
+	cola = deque((x, y) for x in range(w) for y in range(h) if x in (0, w - 1) or y in (0, h - 1))
+	vistos = set()
+	while cola:
+		x, y = cola.popleft()
+		if (x, y) in vistos or not (0 <= x < w and 0 <= y < h) or not fondo(img.getpixel((x, y))) 				or (protegidos and protegidos.getpixel((x, y))):
+			continue
+		vistos.add((x, y))
+		cola.extend([(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+	for p in vistos:
+		img.putpixel(p, (0, 0, 0, 0))
+	return img
+
+
+def pieza_principal(img: Image.Image) -> Image.Image:
+	"""Deja solo la pieza conectada más grande (quita flores, matas y bordes vecinos)."""
+	w, h = img.size
+	vistos, mejor = set(), []
+	for inicio in ((x, y) for y in range(h) for x in range(w)):
+		if inicio in vistos or img.getpixel(inicio)[3] == 0:
+			continue
+		pieza, cola = [], deque([inicio])
+		vistos.add(inicio)
+		while cola:
+			x, y = cola.popleft()
+			pieza.append((x, y))
+			for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+				q = (x + dx, y + dy)
+				if 0 <= q[0] < w and 0 <= q[1] < h and q not in vistos and img.getpixel(q)[3]:
+					vistos.add(q)
+					cola.append(q)
+		if len(pieza) > len(mejor):
+			mejor = pieza
+	salida = Image.new("RGBA", img.size, (0, 0, 0, 0))
+	for p in mejor:
+		salida.putpixel(p, img.getpixel(p))
+	return salida
+
+
+def pocos_colores(img: Image.Image) -> Image.Image:
+	alfa = img.getchannel("A")
+	plana = img.convert("RGB").quantize(COLORES, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE).convert("RGBA")
+	plana.putalpha(alfa)
+	limpia = Image.new("RGBA", img.size, (0, 0, 0, 0))
+	limpia.paste(plana, (0, 0), alfa)
+	return limpia
+
+
+def fondo_titulo(ref: Image.Image) -> Image.Image:
+	"""El paisaje del título sin textos, paneles ni teclas: cielo y prado se rehacen y el
+	volcán, los montes, las nubes y los dos neandertales salen de la referencia."""
+	img = Image.new("RGB", (ANCHO, ALTO))
+	d = ImageDraw.Draw(img)
+	for y in range(ALTO):   # cielo: el color de cada fila en zonas sin dibujo
+		columnas = (22, 24, 26, 28, 30, 32) if y > 42 else (36, 38, 40, 42, 44, 46)
+		franja = min(y // 10 * 10 + 5, 66)   # el cielo va en franjas de 10 px
+		fila = sorted(ref.getpixel((x, franja)) for x in columnas)
+		d.line([0, y, ANCHO, y], fill=fila[3])
+	for caja in [(0, 12, 36, 30), (197, 9, 240, 29)]:   # nubes
+		img.paste(ref.crop(caja), caja[:2])
+	paisaje = ref.crop((0, 46, 126, 112))
+	for x in range(126, ANCHO, 26):   # detrás del menú: los montes de la izquierda, en espejo
+		trozo = ref.crop((100, 60, 126, 112))
+		img.paste(trozo if (x - 126) // 26 % 2 else trozo.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (x, 60))
+	img.paste(paisaje, (0, 46))
+	for y in range(44, 53):   # sin el humo pintado: se anima en el juego
+		d.line([46, y, 64, y], fill=img.getpixel((70, y)))
+	img.paste(ref.crop((44, 53, 64, 56)), (44, 53))
+	prado = ref.getpixel((110, 134))
+	d.rectangle([0, 111, ANCHO, ALTO], fill=prado)
+	rng = random.Random(3)
+	for y in range(111, ALTO):
+		t = (y - 108) / 52
+		izq, der = round(55 - 21 * t), round(71 - 8 * t)
+		d.line([izq, y, der, y], fill=ref.getpixel((56, 135)))
+		img.putpixel((izq - (y % 3 == 0), y), (0x93, 0x8A, 0x40))
+		img.putpixel((der + (y % 4 < 2), y), (0xA8, 0xB0, 0x48))
+	for i in range(90):
+		x, y = rng.randrange(2, 238), rng.randrange(113, 158)
+		if img.getpixel((x, y)) == prado and img.getpixel((x + 1, y)) == prado:
+			img.putpixel((x, y), (0xA4, 0xA6, 0x4A))
+			img.putpixel((x - 1, y + 1), (0x6C, 0x72, 0x2E))
+			img.putpixel((x + 1, y + 1), (0x6C, 0x72, 0x2E))
+	return img.quantize(160, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE).convert("RGB")
+
+
+def main(carpeta: Path) -> None:
+	titulo = fondo_titulo(reducir(carpeta / TITULO))
+	titulo.save(RAIZ / "assets/sprites/ui/titulo_fondo.png")
+
+	SALIDA.mkdir(parents=True, exist_ok=True)
+	nativas = {clave: reducir(carpeta / archivo) for clave, archivo in IMAGENES.items()}
+	for nombre, (imagen, caja, opciones) in OBJETOS.items():
+		fondo = (lambda c: es_cesped(c) or es_resplandor(c)) if nombre == "fogata" else es_cesped
+		protegidos = None
+		if "silueta" in opciones:
+			protegidos = Image.new("1", (caja[2] - caja[0], caja[3] - caja[1]))
+			ImageDraw.Draw(protegidos).polygon([(x - caja[0], y - caja[1]) for x, y in opciones["silueta"]], fill=1)
+		objeto = quitar_cesped(nativas[imagen].crop(caja), fondo, protegidos)
+		if not opciones.get("islas"):
+			objeto = pieza_principal(objeto)
+		objeto = pocos_colores(objeto)
+		objeto = objeto.crop(objeto.getbbox())
+		objeto.save(SALIDA / (nombre + ".png"))
+		print("%-16s %dx%d" % (nombre, *objeto.size))
+
+
+if __name__ == "__main__":
+	main(Path(sys.argv[1]))

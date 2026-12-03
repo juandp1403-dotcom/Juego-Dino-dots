@@ -3,7 +3,10 @@ extends SceneTree
 ## mapas en texto (Nivel 0 — Prado inicial y Nivel 1 — Tribu Guanaco).
 ## Uso (desde la raíz):  godot --headless --path . -s res://tests/herramientas/generar_niveles.gd
 ## OJO: sobrescribe assets/sprites/tiles/prado.tres y las escenas de scenes/niveles/
-## (los cambios hechos a mano en el editor se pierden). Ejecutar antes:  godot --headless --import
+## (los cambios hechos a mano en el editor se pierden). Ejecutar antes:
+##   python tests/herramientas/pintar_mapas.py   (pinta el fondo de cada nivel desde estos mapas)
+##   godot --headless --import
+## Las casillas solo ponen las colisiones: en el juego se ve el fondo pintado.
 
 const RUTA_ATLAS: String = "res://assets/sprites/tiles/prado.png"
 const RUTA_TILESET: String = "res://assets/sprites/tiles/prado.tres"
@@ -13,6 +16,7 @@ const ESCENA_JUGADOR: String = "res://scenes/entidades/jugador.tscn"
 const ESCENA_NPC: String = "res://scenes/entidades/npc.tscn"
 const SCRIPT_INTERACTUABLE: String = "res://scripts/entidades/interactuable.gd"
 const SCRIPT_SALIDA: String = "res://scripts/entidades/salida.gd"
+const RUTA_FONDOS: String = "res://assets/sprites/mapas/%s.png"
 const T: int = 16
 const COLUMNAS_ATLAS: int = 8
 const CAPA_INTERACTUABLES: int = 1 << 3
@@ -38,6 +42,8 @@ const VECINOS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Ve
 ##   . pasto   , flores   = camino   ~ agua   o roca   b arbusto
 ##   r costillas de dino   c cráneo de dino   e huevo roto (decorado, no bloquea)
 ##   P p / Q q  tienda de pieles de 2x2 (arriba izq./der., abajo izq./der.)   f fogata
+##   R roble (tronco; la copa va sobre el bosque)   G roble grande (abajo a la izquierda) con sus casillas g
+##   O montón de rocas
 ##   N U S  camino con salida o inicio (las salidas y los puntos se definen en NIVELES)
 const CAMINO: String = "=NSU"
 const SUELO: Dictionary = {",": Casilla.FLORES}
@@ -45,7 +51,7 @@ const OBSTACULOS: Dictionary = {
 	"T": Casilla.BOSQUE, "A": Casilla.COPA, "|": Casilla.TRONCO, "o": Casilla.ROCA, "b": Casilla.ARBUSTO,
 	"r": Casilla.COSTILLAS, "c": Casilla.CRANEO, "e": Casilla.HUEVO,
 	"P": Casilla.TIENDA_AI, "p": Casilla.TIENDA_AD, "Q": Casilla.TIENDA_BI, "q": Casilla.TIENDA_BD,
-	"f": Casilla.FOGATA,
+	"f": Casilla.FOGATA, "R": Casilla.TRONCO, "G": Casilla.TRONCO, "g": Casilla.COPA, "O": Casilla.ROCA,
 }
 
 ## Puntos: nombre → [casilla, dirección]. Salidas: nombre → [casilla, destino, punto de destino].
@@ -56,14 +62,14 @@ const NIVELES: Array[Dictionary] = [
 		"script": "res://scripts/niveles/nivel_0_prado.gd",
 		"mapa": [
 			"TTTTTTANATTTTTT",
-			"TA.A.,|=|.,A.AT",
+			"TARAR,|=|R,ARAT",
 			"T|.|.e.=...|.|T",
-			"T.c....=.....bT",
+			"T.c....=....ObT",
 			"T..,...=.....rT",
 			"T.~~...=......T",
-			"T~~~...=...e..T",
-			"T.~~..,=..o...T",
-			"T.....,S......T",
+			"T~~~...=...eggT",
+			"T.~~..,=..o.ggT",
+			"T.....,S....GgT",
 			"TTTTTTTTTTTTTTT",
 		],
 		"puntos": {
@@ -79,11 +85,11 @@ const NIVELES: Array[Dictionary] = [
 		"escena": RUTA_NIVEL_1,
 		"script": "res://scripts/niveles/nivel_1_guanaco.gd",
 		# Steller tapa la salida en (7,1) y al perder se aparta al hueco (6,1), cerrado por el
-		# cráneo y el arbusto para que el jugador no pueda ocuparlo antes.
+		# cráneo y la roca para que el jugador no pueda ocuparlo antes.
 		"mapa": [
 			"TTTTTTTNTTTTTTT",
-			"TA...c.=...r.AT",
-			"T|...,b=.....|T",
+			"TA.R.c.=..Rr.AT",
+			"T|...,o=.....|T",
 			"T.Pp...=...Pp.T",
 			"T.Qq...=...Qq.T",
 			"T..,=======.,.T",
@@ -192,6 +198,10 @@ func _crear_nivel(datos: Dictionary, tileset: TileSet) -> Node2D:
 	raiz.name = datos["nombre"]
 	raiz.set_script(load(datos["script"]))
 
+	var fondo: Sprite2D = Sprite2D.new()
+	fondo.texture = load(RUTA_FONDOS % String(datos["escena"]).get_file().get_basename())
+	fondo.centered = false
+	_hijo(raiz, fondo, "Fondo", raiz)
 	var suelo: TileMapLayer = _capa(raiz, "Suelo", tileset)
 	var obstaculos: TileMapLayer = _capa(raiz, "Obstaculos", tileset)
 	var entidades: Node2D = _hijo(raiz, Node2D.new(), "Entidades", raiz)
@@ -244,7 +254,7 @@ func _entidades_nivel_0(entidades: Node2D, raiz: Node) -> void:
 	esqueleto.position += Vector2(T / 2.0, 0)  # entre sus dos casillas
 	_forma(esqueleto, Vector2(T * 2 - 2, T - 2), raiz)
 	# 32x24: la base del dibujo queda en el borde inferior de la casilla.
-	_sprite(esqueleto, "res://assets/sprites/tiles/esqueleto_bolsa.png", Vector2(0, -4), raiz)
+	_sprite(esqueleto, "res://assets/sprites/mapas/objetos/esqueleto_bolsa.png", Vector2(0, -4), raiz)
 
 
 ## Nivel 1: Arthur y Josefina junto a sus tiendas, Steller en la salida norte y un cartel.
@@ -254,7 +264,7 @@ func _entidades_nivel_1(entidades: Node2D, raiz: Node) -> void:
 	_npc(entidades, "Steller", Vector2i(7, 1), "res://assets/sprites/personajes/steller.png", raiz)
 	var cartel: StaticBody2D = _interactuable(entidades, "Cartel", Vector2i(8, 1), raiz)
 	_forma(cartel, Vector2(T - 2, T - 2), raiz)
-	_sprite(cartel, "res://assets/sprites/tiles/cartel.png", Vector2.ZERO, raiz)
+	_sprite(cartel, "res://assets/sprites/mapas/objetos/cartel.png", Vector2(0, -0.5), raiz)
 
 
 func _npc(entidades: Node2D, nombre: String, celda: Vector2i, textura: String, raiz: Node) -> void:
@@ -310,6 +320,7 @@ func _mascara(mapa: PackedStringArray, celda: Vector2i, tipos: String, fuera: bo
 func _capa(raiz: Node, nombre: String, tileset: TileSet) -> TileMapLayer:
 	var capa: TileMapLayer = TileMapLayer.new()
 	capa.tile_set = tileset
+	capa.visible = false
 	return _hijo(raiz, capa, nombre, raiz)
 
 

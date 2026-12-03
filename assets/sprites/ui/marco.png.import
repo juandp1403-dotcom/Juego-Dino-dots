@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hblbcfb2ue1w"
-path="res://.godot/imported/esqueleto_bolsa.png-765b80f8843f38c510dd4eea6027ec97.ctex"
+uid="uid://bnx85rohccr37"
+path="res://.godot/imported/marco.png-6d5c6c9ccdc1ef9607f6c083f80bd398.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/tiles/esqueleto_bolsa.png"
-dest_files=["res://.godot/imported/esqueleto_bolsa.png-765b80f8843f38c510dd4eea6027ec97.ctex"]
+source_file="res://assets/sprites/ui/marco.png"
+dest_files=["res://.godot/imported/marco.png-6d5c6c9ccdc1ef9607f6c083f80bd398.ctex"]
 
 [params]
 
