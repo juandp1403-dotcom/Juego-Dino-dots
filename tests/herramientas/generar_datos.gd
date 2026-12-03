@@ -42,14 +42,14 @@ const MOVIMIENTOS: Array = [
 		{"efecto": "etapa", "objetivo": "usuario", "stat": "vel", "cambio": 1, "prob": 100},
 		{"efecto": "etapa", "objetivo": "usuario", "stat": "def", "cambio": 1, "prob": 100},
 		{"efecto": "no_consecutivo"}]],
-	["embestida", "Embestida", "Normal", "Dano", 25, 15, 100, []],
-	["fotosintesis", "Fotosíntesis", "Planta", "Curacion", 0, 10, 85, [{"efecto": "curar", "cantidad": 40}]],
+	["embestida", "Embestida", "Normal", "Dano", 35, 15, 100, []],
+	["fotosintesis", "Fotosíntesis", "Planta", "Curacion", 0, 10, 85, [{"efecto": "curar", "cantidad": 50}]],
 	["golpe_otonal", "Golpe otoñal", "Planta", "Dano", 40, 15, 100, []],
 	["hojas_vibrantes", "Hojas vibrantes", "Planta", "Dano", 40, 15, 100, []],
-	["llamado_aurora", "Llamado aurora", "Planta", "Dano", 45, 10, 100,
+	["llamado_aurora", "Llamado aurora", "Planta", "Dano", 55, 10, 100,
 		[{"efecto": "etapa", "objetivo": "usuario", "stat": "atq", "cambio": 1, "prob": 20}]],
 	["cuello_hoja", "Cuello hoja", "Planta", "Dano", 60, 10, 80, [{"efecto": "retroceso_al_fallar", "potencia": 30}]],
-	["placas_vitales", "Placas vitales", "Planta", "Dano", 30, 10, 100, [{"efecto": "robo_vida", "porcentaje": 40}]],
+	["placas_vitales", "Placas vitales", "Planta", "Dano", 50, 10, 100, [{"efecto": "robo_vida", "porcentaje": 40}]],
 	["sables_de_historia", "Sables de historia", "Tierra", "Dano", 30, 20, 100, [{"efecto": "robo_vida", "porcentaje": 20}]],
 	["mordida_certera", "Mordida certera", "Tierra", "Dano", 90, 5, 75, [
 		{"efecto": "robo_vida", "porcentaje": 30},
@@ -58,7 +58,7 @@ const MOVIMIENTOS: Array = [
 	["plancha_terrestre", "Plancha terrestre", "Tierra", "Dano", 45, 10, 100,
 		[{"efecto": "etapa", "objetivo": "rival", "stat": "vel", "cambio": -1, "prob": 100}]],
 	["carga_pesada", "Carga pesada", "Tierra", "Dano", 100, 3, 75,
-		[{"efecto": "etapa", "objetivo": "usuario", "stat": "def", "cambio": 2, "prob": 100}]],
+		[{"efecto": "etapa", "objetivo": "usuario", "stat": "def", "cambio": 1, "prob": 100}]],
 	["forcejeo", "Forcejeo", "Normal", "Dano", 20, 0, 100, [{"efecto": "autodano", "fraccion": 0.25}]],
 ]
 

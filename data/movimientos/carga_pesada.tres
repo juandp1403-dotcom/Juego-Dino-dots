@@ -12,7 +12,7 @@ potencia = 100
 pa_max = 3
 precision = 75
 efectos = Array[Dictionary]([{
-"cambio": 2,
+"cambio": 1,
 "efecto": "etapa",
 "objetivo": "usuario",
 "prob": 100,

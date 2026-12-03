@@ -8,5 +8,5 @@ id = &"embestida"
 nombre = "Embestida"
 tipo = "Normal"
 categoria = "Dano"
-potencia = 25
+potencia = 35
 pa_max = 15

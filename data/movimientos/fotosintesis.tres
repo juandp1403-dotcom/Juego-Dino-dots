@@ -10,6 +10,6 @@ tipo = "Planta"
 categoria = "Curacion"
 precision = 85
 efectos = Array[Dictionary]([{
-"cantidad": 40,
+"cantidad": 50,
 "efecto": "curar"
 }])

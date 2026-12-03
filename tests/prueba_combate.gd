@@ -485,7 +485,7 @@ func _prueba_curacion() -> void:
 	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
 	j.ps_actual = 30
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
-	comprobar(j.ps_actual == 70, "Fotosíntesis cura 40 PS")
+	comprobar(j.ps_actual == 80, "Fotosíntesis cura 50 PS")
 	j.ps_actual = j.ps_max() - 10
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
 	comprobar(j.ps_actual == j.ps_max(), "Fotosíntesis no pasa del máximo")
