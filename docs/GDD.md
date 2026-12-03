@@ -885,6 +885,9 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 12 | Vencer a Lucía o a Alfi da las 25 monedas normales. Sus dinos se sortean en cada combate; los de Kelvin, al empezar la partida (o al retarlo, en partidas anteriores a este hito). |
 | 12 | Kelvin, su Dracobeast, Lucía y Alfi se van con un **fundido a negro** (el jugador les tapa el paso). Después se apagan las llamas y quedan los árboles quemados. |
 | 12 | En el segundo regalo no sale ninguna especie que el jugador ya tenga (la inicial y la del Nivel 2). |
+| Texto | **Quién habla** (a pedido del autor): la caja de texto empieza con el nombre en color ("Alfi: …"), en el mapa y en combate. La primera vez que un personaje habla, se presenta. Los nombres completos salen de la historia (Lucía "La Tatacoa" Márquez, Alfi "El Rojo" González y Kelvin "La Pared" Zuleta); los demás no tienen apellido y se presentan con su nombre y oficio. El subordinado no tiene nombre. Las presentaciones se redactaron para el juego; el resto de los textos no cambia. |
+| Arte | **Colores más fáciles de distinguir** (a pedido del autor, con su imagen del Nivel 3 como guía). Nivel 2: arena clara con manchas verdes, camino rojizo y árboles verdes. Nivel 3: muros de roca fríos y oscuros, suelo cálido, camino claro y, con los píxeles de la guía, charca azul, pasto, arbusto quemado, hoguera y tronco ardiendo. |
+| Arte | **Un fondo de combate por escenario:** aldea Guanaco de día, sabana de los Tesos al atardecer, ladera en llamas y cima con lava. Los combates sin fondo propio usan el del prado. |
 
 ---
 
@@ -901,3 +904,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Segunda mejora visual (píxeles originales de las referencias), Hombre con barba y nombre del jugador confirmado por el autor: anotados en la sección 15. |
 | 2026-12-03 | Hito 11: decisiones del Nivel 2 (Tribu de los Tesos) anotadas en la sección 15.1. |
 | 2026-12-03 | Hito 12: decisiones del Nivel 3 (Ladera del volcán) anotadas en la sección 15.1. |
+| 2026-12-03 | Nombres y presentaciones en los diálogos, colores de los Niveles 2 y 3 y fondos de combate por escenario, a pedido del autor: anotados en la sección 15.1. |

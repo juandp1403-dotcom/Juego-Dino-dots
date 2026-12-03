@@ -3,6 +3,7 @@ extends Interactuable
 ## Personaje del mapa con quien se habla (capa 3, NPC). Usa una hoja de 3 cuadros x 4
 ## direcciones como la del jugador (filas: abajo, arriba, izquierda, derecha).
 ## Al hablarle se gira hacia el jugador; luego hace su `accion` o dice sus `textos`.
+## Con `decir`, la caja muestra su nombre y, la primera vez que habla, antes se presenta.
 ## `caminar` lo mueve una casilla (por ejemplo, Steller al apartarse de la salida).
 
 const TAM_CASILLA: int = 16
@@ -15,6 +16,10 @@ const FILA_DIRECCION: Dictionary[Vector2i, int] = {
 @export var direccion: Vector2i = Vector2i.DOWN
 ## Si es false, no se gira al hablarle.
 @export var mirar_al_jugador: bool = true
+## Quién habla en la caja de texto.
+@export var nombre: String = ""
+## Lo primero que dice en toda la partida (vacío = no se presenta).
+@export var presentacion: String = ""
 
 var casilla: Vector2i = Vector2i.ZERO
 var caminando: bool = false
@@ -67,7 +72,31 @@ func saltar() -> void:
 func interactuar(jugador: Node) -> void:
 	if mirar_al_jugador and jugador != null and "direccion" in jugador:
 		mirar(-(jugador.direccion as Vector2i))
-	await super(jugador)
+	revisado.emit(jugador)
+	if accion.is_valid():
+		await accion.call(jugador)
+	elif not textos.is_empty():
+		await decir(Array(textos))
+
+
+func decir(lineas: Variant) -> void:
+	await presentarse()
+	await Dialogo.decir(lineas, nombre)
+
+
+func preguntar(texto: String, opciones: PackedStringArray) -> int:
+	await presentarse()
+	return await Dialogo.preguntar(texto, opciones, true, nombre)
+
+
+## Dice su presentación si todavía no lo ha hecho en esta partida. True si la dijo ahora.
+func presentarse() -> bool:
+	var bandera: StringName = StringName("presentado_" + nombre.to_lower())
+	if presentacion.is_empty() or EstadoJuego.bandera(bandera):
+		return false
+	EstadoJuego.poner_bandera(bandera)
+	await Dialogo.decir(presentacion, nombre)
+	return true
 
 
 func _a_posicion(c: Vector2i) -> Vector2:

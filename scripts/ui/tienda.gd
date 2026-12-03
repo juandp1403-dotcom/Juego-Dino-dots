@@ -18,6 +18,8 @@ const TEXTO_SALIR: String = "Termina de comprar."
 const ANCHO_LISTA: float = 134.0
 const ALTO_FILA: float = 13.0
 
+## Quién atiende (su nombre sale en la caja de texto).
+var vendedor: String = ""
 ## Para las pruebas: true mientras se elige la cantidad.
 var eligiendo_cantidad: bool = false
 var cantidad: int = 1
@@ -112,7 +114,7 @@ func _comprar(articulo: Dictionary) -> void:
 	if n <= 0:
 		return
 	_panel_descripcion.visible = false
-	var respuesta: int = await Dialogo.preguntar(TEXTO_CONFIRMAR % [Objetos.nombre(id), n, n * precio], SI_NO)
+	var respuesta: int = await Dialogo.preguntar(TEXTO_CONFIRMAR % [Objetos.nombre(id), n, n * precio], SI_NO, true, vendedor)
 	_panel_descripcion.visible = true
 	if respuesta != 0:
 		return
@@ -169,7 +171,7 @@ func _mostrar_cantidad() -> void:
 
 func _decir(texto: String) -> void:
 	_panel_descripcion.visible = false
-	await Dialogo.decir(texto)
+	await Dialogo.decir(texto, vendedor)
 	_panel_descripcion.visible = true
 
 

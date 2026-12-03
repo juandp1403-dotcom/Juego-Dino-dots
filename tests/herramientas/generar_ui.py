@@ -7,6 +7,7 @@ Salida en assets/sprites/ui/ (los marcos se usan como StyleBoxTexture en assets/
   tecla.png          tecla con relieve (variación "Tecla")
   logo.png           título DINO-DOTS
   combate_fondo.png  cielo, montes, prado y plataformas del combate
+  combate_<escena>.png  el fondo de combate propio de cada escenario (tabla FONDOS)
 """
 import math
 import random
@@ -122,11 +123,59 @@ def logo() -> Image.Image:
 	return img
 
 
-def combate() -> Image.Image:
+# Fondo de combate de cada escenario: `cielo` (arriba, abajo), `montes` (luz, sombra), `seto` (dos tonos y
+# luz; None = pared de rocas), `suelo` (4 franjas, del fondo al frente), `motas` (clara, oscura), `sombra` y
+# `tierra` de las plataformas y `objetos` del fondo: (nombre, centro x, base y), en los huecos que dejan los
+# dinos y las cajas.
+FONDOS = {
+	"combate_fondo": {
+		"cielo": ((0xD6, 0xA8, 0x66), (0xF2, 0xDC, 0xA2)), "montes": ((0xC2, 0x9C, 0x70), (0xAC, 0x86, 0x62)),
+		"seto": ((0x3C, 0x6E, 0x38), (0x35, 0x60, 0x34), (0x4C, 0x80, 0x3E)),
+		"suelo": ((0x56, 0x8D, 0x3E), (0x62, 0x98, 0x3E), (0x70, 0xA2, 0x3E), (0x7C, 0xAC, 0x3F)),
+		"motas": ((0xA2, 0xC4, 0x50), (0x55, 0x86, 0x36)), "sombra": (0x3C, 0x5E, 0x30),
+		"tierra": ((0x93, 0x70, 0x3E), (0xD3, 0xA5, 0x62), (0xDF, 0xB6, 0x74), (0xB4, 0x84, 0x4A)), "objetos": [],
+	},
+	"combate_nivel_1_guanaco": {
+		"cielo": ((0x7C, 0xB8, 0xCC), (0xD6, 0xEA, 0xD8)), "montes": ((0x8C, 0xB0, 0x9C), (0x74, 0x9A, 0x8C)),
+		"seto": ((0x2E, 0x62, 0x34), (0x28, 0x54, 0x30), (0x46, 0x80, 0x3C)),
+		"suelo": ((0x56, 0x8D, 0x3E), (0x62, 0x98, 0x3E), (0x70, 0xA2, 0x3E), (0x7C, 0xAC, 0x3F)),
+		"motas": ((0xA2, 0xC4, 0x50), (0x55, 0x86, 0x36)), "sombra": (0x3C, 0x5E, 0x30),
+		"tierra": ((0x93, 0x70, 0x3E), (0xD3, 0xA5, 0x62), (0xDF, 0xB6, 0x74), (0xB4, 0x84, 0x4A)),
+		"objetos": [("tienda", 116, 70), ("arbol", 140, 64), ("tienda", 226, 64)],
+	},
+	"combate_nivel_2_tesos": {
+		"cielo": ((0xE2, 0x9A, 0x4E), (0xFA, 0xDC, 0x92)), "montes": ((0xC8, 0x80, 0x50), (0xA6, 0x64, 0x46)),
+		"seto": ((0x5E, 0x78, 0x2C), (0x4C, 0x66, 0x2A), (0x7C, 0x94, 0x36)),
+		"suelo": ((0xB0, 0x8C, 0x46), (0xC2, 0x9E, 0x52), (0xD0, 0xAE, 0x60), (0xDC, 0xBC, 0x6E)),
+		"motas": ((0xF0, 0xD8, 0x92), (0xA4, 0x80, 0x40)), "sombra": (0x8A, 0x66, 0x34),
+		"tierra": ((0x6C, 0x62, 0x2C), (0x96, 0x90, 0x3E), (0xA8, 0xA2, 0x4A), (0x78, 0x72, 0x32)),
+		"objetos": [("arbol", 112, 64), ("craneo", 130, 73), ("arbol", 144, 62), ("arbol", 230, 62)],
+	},
+	"combate_nivel_3_ladera": {
+		"cielo": ((0x4A, 0x32, 0x46), (0xD8, 0x6E, 0x3E)), "montes": ((0x5C, 0x3E, 0x4C), (0x44, 0x2E, 0x3E)),
+		"seto": None,
+		"suelo": ((0x8C, 0x64, 0x44), (0x9E, 0x72, 0x4A), (0xAE, 0x80, 0x50), (0xBC, 0x8E, 0x58)),
+		"motas": ((0xD6, 0xAC, 0x74), (0x86, 0x5E, 0x42)), "sombra": (0x5E, 0x42, 0x38),
+		"tierra": ((0x3C, 0x30, 0x3A), (0x6A, 0x58, 0x62), (0x7A, 0x66, 0x70), (0x52, 0x44, 0x50)),
+		"objetos": [("tronco_ardiendo", 112, 72), ("hoguera", 136, 72), ("tronco_ardiendo", 229, 64)],
+	},
+	"combate_nivel_5_cima": {
+		"cielo": ((0x1E, 0x16, 0x2A), (0x8E, 0x2A, 0x2C)), "montes": ((0x3E, 0x28, 0x38), (0x2C, 0x1E, 0x2E)),
+		"seto": None, "lava": True,
+		"suelo": ((0x3E, 0x36, 0x46), (0x4A, 0x40, 0x50), (0x56, 0x4C, 0x5C), (0x62, 0x58, 0x68)),
+		"motas": ((0x84, 0x78, 0x88), (0x38, 0x30, 0x40)), "sombra": (0x2A, 0x22, 0x30),
+		"tierra": ((0x74, 0x34, 0x24), (0xB0, 0x78, 0x50), (0xC2, 0x8A, 0x5E), (0x8E, 0x58, 0x3E)),
+		"objetos": [],
+	},
+}
+LAVA = ((0x9C, 0x24, 0x1A), (0xE0, 0x50, 0x1E), (0xF8, 0x94, 0x28), (0xFF, 0xD4, 0x5A))
+
+
+def combate(ambiente: dict) -> Image.Image:
 	rng = random.Random(5)
 	img = Image.new("RGB", (240, 160))
 	d = ImageDraw.Draw(img)
-	arriba, abajo = (0xD6, 0xA8, 0x66), (0xF2, 0xDC, 0xA2)
+	arriba, abajo = ambiente["cielo"]
 	for i in range(7):
 		t = i / 6
 		d.rectangle([0, i * 8, 239, i * 8 + 7], fill=tuple(round(a + (b - a) * t) for a, b in zip(arriba, abajo)))
@@ -142,37 +191,64 @@ def combate() -> Image.Image:
 				d.line([x, y, x, 70], fill=color)
 			elif v > 0.55:
 				d.line([x, y, x, min(70, y + round(4 * math.sin(x) + 5 * v))], fill=color if u < 0.12 else sombra)
-	cordillera(54, 26, 46, 0.3, (0xC2, 0x9C, 0x70), (0xAC, 0x86, 0x62))
-	# Línea de arbustos y prado en franjas, más claro hacia el frente.
-	d.rectangle([0, 56, 239, 160], fill=(0x56, 0x8D, 0x3E))
-	for x in range(0, 240, 5):
-		r = rng.choice([4, 5, 6])
-		d.ellipse([x - r, 55 - r, x + r, 55 + r], fill=rng.choice([(0x3C, 0x6E, 0x38), (0x35, 0x60, 0x34)]))
-		d.ellipse([x - r + 1, 55 - r + 1, x, 55 - 1], fill=(0x4C, 0x80, 0x3E))
-	for y, color in [(62, (0x62, 0x98, 0x3E)), (72, (0x70, 0xA2, 0x3E)), (86, (0x7C, 0xAC, 0x3F))]:
+	cordillera(54, 26, 46, 0.3, *ambiente["montes"])
+	# Línea de arbustos o de rocas y suelo en franjas, más claro hacia el frente.
+	suelo = ambiente["suelo"]
+	d.rectangle([0, 56, 239, 160], fill=suelo[0])
+	if ambiente["seto"]:
+		for x in range(0, 240, 5):
+			r = rng.choice([4, 5, 6])
+			d.ellipse([x - r, 55 - r, x + r, 55 + r], fill=rng.choice(ambiente["seto"][:2]))
+			d.ellipse([x - r + 1, 55 - r + 1, x, 55 - 1], fill=ambiente["seto"][2])
+	else:
+		if ambiente.get("lava"):   # la boca del volcán, detrás de las rocas
+			for i, color in enumerate(LAVA):
+				for x in range(240):
+					d.line([x, 44 + i * 2 + round(1.5 * math.sin(x * 0.21 + i * 1.7)), x, 60], fill=color)
+		for fila in range(2):
+			x = -6 + fila * 5
+			while x < 240:
+				pieza = objeto(rng.choice(["roca", "rocas", "roca_grande"]), (0.66, 0.56, 0.66))
+				img.paste(pieza, (x, 62 - pieza.height + fila * 4), pieza)
+				x += pieza.width - 3
+	for y, color in zip((62 if ambiente["seto"] else 66, 72, 86), suelo[1:]):
 		d.rectangle([0, y, 239, 160], fill=color)
 		for x in range(0, 240, 4):
 			if rng.random() < 0.5:
 				d.rectangle([x, y - 1, x + 2, y - 1], fill=color)
+	clara, oscura = ambiente["motas"]
 	for _ in range(150):
-		x, y = rng.randrange(1, 238), rng.randrange(64, 112)
-		for dx, dy, c in [(0, 0, (0xA2, 0xC4, 0x50)), (-1, 1, (0x55, 0x86, 0x36)), (1, 1, (0x55, 0x86, 0x36))]:
+		x, y = rng.randrange(1, 238), rng.randrange(67, 112)
+		for dx, dy, c in [(0, 0, clara), (-1, 1, oscura), (1, 1, oscura)]:
 			img.putpixel((x + dx, y + dy), c)
+	for nombre, cx, base in ambiente["objetos"]:
+		pieza = objeto(nombre)
+		d.ellipse([cx - pieza.width // 2, base - 3, cx + pieza.width // 2, base + 1], fill=ambiente["sombra"])
+		img.paste(pieza, (cx - pieza.width // 2, base - pieza.height), pieza)
 	texto = (RAIZ / "scripts/combate/pantalla_combate.gd").read_text(encoding="utf-8")
+	borde, medio, centro, grano = ambiente["tierra"]
 	for lado in ("RIVAL", "JUGADOR"):
 		cx, cy = (float(n) for n in re.search(r"CENTRO_PLATAFORMA_%s: Vector2 = Vector2\((.*?)\)" % lado, texto)[1].split(","))
 		rx, ry = (float(n) for n in re.search(r"RADIOS_PLATAFORMA_%s: Vector2 = Vector2\((.*?)\)" % lado, texto)[1].split(","))
-		for extra, dy, color in [(1, 2, (0x3C, 0x5E, 0x30)), (0, 0, (0x93, 0x70, 0x3E)), (-2, 0, (0xD3, 0xA5, 0x62)), (-8, -1, (0xDF, 0xB6, 0x74))]:
+		for extra, dy, color in [(1, 2, ambiente["sombra"]), (0, 0, borde), (-2, 0, medio), (-8, -1, centro)]:
 			d.ellipse([cx - rx - extra, cy - ry - extra * 0.5 + dy, cx + rx + extra, cy + ry + extra * 0.5 + dy], fill=color)
 		for _ in range(26):
 			a, r = rng.random() * math.tau, rng.random() ** 0.5 * 0.85
-			img.putpixel((int(cx + math.cos(a) * rx * r), int(cy + math.sin(a) * ry * r)), (0xB4, 0x84, 0x4A))
+			img.putpixel((int(cx + math.cos(a) * rx * r), int(cy + math.sin(a) * ry * r)), grano)
 	return img
+
+
+def objeto(nombre: str, tinte: tuple = (1, 1, 1)) -> Image.Image:
+	"""Objeto del mapa (píxeles de las referencias del autor), con un tinte opcional."""
+	img = Image.open(RAIZ / "assets/sprites/mapas/objetos" / (nombre + ".png")).convert("RGBA")
+	r, g, b, a = img.split()
+	return Image.merge("RGBA", [c.point(lambda v, f=f: int(v * f)) for c, f in zip((r, g, b), tinte)] + [a])
 
 
 if __name__ == "__main__":
 	UI.mkdir(parents=True, exist_ok=True)
 	for dibujo in (panel, marco, tecla, logo):
 		dibujo().save(UI / (dibujo.__name__ + ".png"))
-	combate().save(UI / "combate_fondo.png")
+	for nombre, ambiente in FONDOS.items():
+		combate(ambiente).save(UI / (nombre + ".png"))
 	print("Interfaz generada en", UI)

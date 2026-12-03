@@ -71,6 +71,9 @@ const TEXTOS_KELVIN_PIERDE: Array[String] = [
 	"Me voy, aun quedan platos por quemar",
 ]
 ## Textos redactados para el juego (GDD 15.1).
+const TEXTO_LUCIA_PRESENTACION: String = "Yo soy Lucía \"La Tatacoa\" Márquez."
+const TEXTO_ALFI_PRESENTACION: String = "Y yo, Alfi \"El Rojo\" González."
+const TEXTO_KELVIN_PRESENTACION: String = "¡Yo, Kelvin \"La Pared\" Zuleta, haré que todo esto arda!"
 const TEXTOS_PIEDRA: Array[String] = ["¡Cara!", "¡Cruz!"]
 
 ## Cara o cruz. Las pruebas pueden fijar la semilla.
@@ -93,8 +96,11 @@ func _ready() -> void:
 	rng.randomize()
 	_vestir_contraparte(contraparte)
 	contraparte.accion = _hablar_con_contraparte
-	lucia.accion = _hablar_con_amigo.bind(TEXTOS_LUCIA_PIERDE[1])
-	alfi.accion = _hablar_con_amigo.bind(TEXTOS_ALFI_PIERDE[1])
+	lucia.presentacion = TEXTO_LUCIA_PRESENTACION
+	alfi.presentacion = TEXTO_ALFI_PRESENTACION
+	kelvin.presentacion = TEXTO_KELVIN_PRESENTACION
+	lucia.accion = _hablar_con_amigo.bind(lucia, TEXTOS_LUCIA_PIERDE[1])
+	alfi.accion = _hablar_con_amigo.bind(alfi, TEXTOS_ALFI_PIERDE[1])
 	kelvin.accion = _hablar_con_kelvin
 	kelvin.mirar_al_jugador = false
 	kelvin.mirar(Vector2i.UP)
@@ -119,13 +125,13 @@ func _quitar_tribu() -> void:
 
 func _hablar_con_contraparte(_jugador: Node) -> void:
 	if EstadoJuego.bandera(EstadoJuego.BANDERA_REGALO_NIVEL_3):
-		await Dialogo.decir(TEXTO_CONTRAPARTE_CALMA)
+		await contraparte.decir(TEXTO_CONTRAPARTE_CALMA)
 		return
-	await Dialogo.decir(TEXTO_CONTRAPARTE_SOLA)
+	await contraparte.decir(TEXTO_CONTRAPARTE_SOLA)
 	contraparte.mirar(Vector2i.DOWN)
-	await Dialogo.decir(TEXTOS_CONTRAPARTE)
+	await contraparte.decir(TEXTOS_CONTRAPARTE)
 	await _regalar_dino([], EstadoJuego.BANDERA_REGALO_NIVEL_3)
-	await Dialogo.decir(TEXTOS_CONTRAPARTE_ADIOS)
+	await contraparte.decir(TEXTOS_CONTRAPARTE_ADIOS)
 	await _caminar(contraparte, Vector2i.LEFT, contraparte.casilla.x - CASILLA_CONTRAPARTE_DESPUES.x)
 	await _caminar(contraparte, Vector2i.UP, contraparte.casilla.y - CASILLA_CONTRAPARTE_DESPUES.y)
 	contraparte.mirar(Vector2i.DOWN)
@@ -143,9 +149,9 @@ func _al_terminar_paso(casilla: Vector2i) -> void:
 		jugador.bloqueado = false
 
 
-func _hablar_con_amigo(_jugador: Node, texto: String) -> void:
+func _hablar_con_amigo(_jugador: Node, amigo: Npc, texto: String) -> void:
 	if EstadoJuego.bandera(EstadoJuego.BANDERA_AMIGOS_VENCIDOS):
-		await Dialogo.decir(texto)
+		await amigo.decir(texto)
 	else:
 		await _luchar_con_amigos()
 
@@ -154,10 +160,14 @@ func _luchar_con_amigos() -> void:
 	jugador.colocar(jugador.casilla, Vector2i.UP)
 	lucia.saltar()
 	alfi.saltar()
-	await Dialogo.decir(TEXTO_DETENTE)
+	await Dialogo.decir(TEXTO_DETENTE, "Lucía y Alfi")
+	for amigo: Npc in [lucia, alfi]:
+		amigo.saltar()
+		await amigo.presentarse()
 	for linea: Array in [[lucia, TEXTO_LUCIA_1], [alfi, TEXTO_ALFI_1], [lucia, TEXTO_LUCIA_2], [alfi, TEXTO_ALFI_2]]:
-		(linea[0] as Npc).saltar()
-		await Dialogo.decir(linea[1])
+		var amigo: Npc = linea[0]
+		amigo.saltar()
+		await amigo.decir(linea[1])
 	var piedra: Sprite2D = Sprite2D.new()
 	add_child(piedra)
 	ultima_piedra = await _lanzar(piedra)
@@ -165,10 +175,10 @@ func _luchar_con_amigos() -> void:
 	piedra.queue_free()
 	var gana: bool = false
 	if ultima_piedra == CARA:
-		gana = await _luchar_con_amigo(alfi, "Alfi", RETRATO_ALFI, [Movimiento.TIPO_PLANTA, Movimiento.TIPO_FUEGO], [&"dracobeast"],
+		gana = await _luchar_con_amigo(alfi, RETRATO_ALFI, [Movimiento.TIPO_PLANTA, Movimiento.TIPO_FUEGO], [&"dracobeast"],
 				TEXTOS_ALFI_RETO, TEXTOS_ALFI_PIERDE, TEXTOS_ALFI_GANA)
 	else:
-		gana = await _luchar_con_amigo(lucia, "Lucía", RETRATO_LUCIA, [Movimiento.TIPO_AGUA, Movimiento.TIPO_PLANTA], [&"spirokraken", &"brontopress"],
+		gana = await _luchar_con_amigo(lucia, RETRATO_LUCIA, [Movimiento.TIPO_AGUA, Movimiento.TIPO_PLANTA], [&"spirokraken", &"brontopress"],
 				TEXTOS_LUCIA_RETO, TEXTOS_LUCIA_PIERDE, TEXTOS_LUCIA_GANA)
 	if not gana:
 		await _reaparecer_junto_a_josefina()
@@ -178,13 +188,14 @@ func _luchar_con_amigos() -> void:
 	alfi.mirar(Vector2i.DOWN)
 
 
-func _luchar_con_amigo(amigo: Npc, nombre: String, retrato: Texture2D, tipos: Array[String], excluidas: Array[StringName],
+func _luchar_con_amigo(amigo: Npc, retrato: Texture2D, tipos: Array[String], excluidas: Array[StringName],
 		reto: Array[String], pierde: Array[String], gana: Array[String]) -> bool:
 	amigo.saltar()
-	await Dialogo.decir(reto)
+	await amigo.decir(reto)
 	var resultado: int = await _combatir(EstadoJuego.crear_equipo_de_tipos(tipos, excluidas), {
 		"modo_ia": IaRival.MODO_ENTRENADOR,
-		"nombre_entrenador": nombre,
+		"nombre_entrenador": amigo.nombre,
+		"quien": amigo.nombre,
 		"retrato_entrenador": retrato,
 		"premios_victoria": [pierde[0], pierde[1], {"monedas": Balance.MONEDAS_VICTORIA}],
 		"textos_derrota": gana,
@@ -218,15 +229,16 @@ func _hablar_con_kelvin(_jugador: Node) -> void:
 	if EstadoJuego.equipo.is_empty():
 		return
 	kelvin.saltar()
-	await Dialogo.decir(TEXTOS_KELVIN_SOLO)
+	await kelvin.decir(TEXTOS_KELVIN_SOLO)
 	kelvin.mirar(jugador.casilla - kelvin.casilla)
-	await Dialogo.decir(TEXTOS_KELVIN_RETO)
+	await kelvin.decir(TEXTOS_KELVIN_RETO)
 	var premios: Array = []
 	premios.append_array(TEXTOS_KELVIN_PIERDE)
 	premios.append({"monedas": Balance.MONEDAS_LIDER})
 	var resultado: int = await _combatir(EstadoJuego.crear_equipo_kelvin(), {
 		"modo_ia": IaRival.MODO_LIDER,
 		"nombre_entrenador": "Kelvin",
+		"quien": kelvin.nombre,
 		"retrato_entrenador": RETRATO_KELVIN,
 		"textos_entre_dinos": {2: TEXTOS_KELVIN_ULTIMO_DINO},
 		"premios_victoria": premios,

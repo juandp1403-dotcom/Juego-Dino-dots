@@ -12,7 +12,8 @@ const CASILLA_STELLER: Vector2i = Vector2i(7, 1)
 const CASILLA_STELLER_APARTADO: Vector2i = Vector2i(6, 1)
 
 ## La historia dice que Arthur saluda, pero no escribe el saludo: textos del juego (GDD 15.1).
-const TEXTO_ARTHUR_SALUDO: String = "¡Hola, joven! Soy Arthur, el alquimista de la tribu Guanaco."
+const TEXTO_ARTHUR_PRESENTACION: String = "¡Hola, joven! Soy Arthur, el alquimista de la tribu Guanaco."
+const TEXTO_ARTHUR_SALUDO: String = "¡Hola otra vez, joven!"
 const TEXTO_ARTHUR_PREGUNTA: String = "¿Qué quieres?"
 const OPCIONES_ARTHUR: PackedStringArray = ["COMPRAR", "SALIR"]
 const TEXTO_ARTHUR_ADIOS: String = "¡Vuelve cuando quieras!"
@@ -38,6 +39,7 @@ var resultados_steller: Array[int] = []
 
 func _ready() -> void:
 	super()
+	arthur.presentacion = TEXTO_ARTHUR_PRESENTACION
 	arthur.accion = _hablar_con_arthur
 	steller.accion = _hablar_con_steller
 	cartel.textos = PackedStringArray(TEXTOS_CARTEL)
@@ -46,26 +48,29 @@ func _ready() -> void:
 
 
 func _hablar_con_arthur(_jugador: Node) -> void:
-	await Dialogo.decir(TEXTO_ARTHUR_SALUDO)
-	var eleccion: int = await Dialogo.preguntar(TEXTO_ARTHUR_PREGUNTA, OPCIONES_ARTHUR)
+	if not await arthur.presentarse():
+		await arthur.decir(TEXTO_ARTHUR_SALUDO)
+	var eleccion: int = await arthur.preguntar(TEXTO_ARTHUR_PREGUNTA, OPCIONES_ARTHUR)
 	if eleccion == 0:
 		var tienda: Tienda = ESCENA_TIENDA.instantiate()
+		tienda.vendedor = arthur.nombre
 		add_child(tienda)
 		await tienda.abrir([{"id": Objetos.POCION, "precio": Balance.PRECIO_POCION}] as Array[Dictionary])
 		tienda.queue_free()
-	await Dialogo.decir(TEXTO_ARTHUR_ADIOS)
+	await arthur.decir(TEXTO_ARTHUR_ADIOS)
 
 
 func _hablar_con_steller(_jugador: Node) -> void:
 	if EstadoJuego.bandera(EstadoJuego.BANDERA_STELLER_VENCIDO):
-		await Dialogo.decir(TEXTO_STELLER_SUERTE)
+		await steller.decir(TEXTO_STELLER_SUERTE)
 		return
 	if EstadoJuego.equipo.is_empty():
 		return
-	await Dialogo.decir(TEXTOS_STELLER_RETO)
+	await steller.decir(TEXTOS_STELLER_RETO)
 	var opciones: Dictionary = {
 		"modo_ia": IaRival.MODO_LIDER,
 		"nombre_entrenador": "Steller",
+		"quien": steller.nombre,
 		"retrato_entrenador": RETRATO_STELLER,
 		"premios_victoria": [
 			TEXTO_STELLER_VICTORIA_1,

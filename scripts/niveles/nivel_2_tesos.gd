@@ -58,6 +58,8 @@ const TEXTOS_ROSENDO_ENTRE_DINOS: Array[String] = ["Con que ya venciste a uno eh
 const TEXTOS_ROSENDO_GANA: Array[String] = ["Jajajaja aun te falta", "Ve a entrenar y no me molestes"]
 const TEXTOS_ROSENDO_PIERDE: Array[String] = ["Imposible", "Yo nunca pierdoooo!!!!"]
 ## Textos redactados para el juego (GDD 15.1).
+const TEXTO_ALBEIRO_PRESENTACION: String = "¡Hola! Soy Albeiro, viajero y buscador de leyendas."
+const TEXTO_ROSENDO_PRESENTACION: String = "Soy el Jefe Rosendo, líder de la tribu de los Tesos."
 const TEXTO_PREGUNTA_JEFE: String = "¿Quieres retar ahora al Jefe Rosendo?"
 const TEXTO_SALIDA_OESTE: String = "Este camino se aleja de tu aventura. Hay que seguir hacia arriba."
 
@@ -77,6 +79,8 @@ var en_escena: bool = false
 
 func _ready() -> void:
 	super()
+	albeiro.presentacion = TEXTO_ALBEIRO_PRESENTACION
+	rosendo.presentacion = TEXTO_ROSENDO_PRESENTACION
 	albeiro.textos = PackedStringArray(TEXTOS_ALBEIRO)
 	rosendo.accion = _hablar_con_rosendo
 	for subordinado: Npc in subordinados:
@@ -103,14 +107,14 @@ func _escena_contraparte() -> void:
 	contraparte.colocar(CASILLA_CONTRAPARTE, Vector2i.RIGHT)
 	while Transicion.ocupada:
 		await get_tree().process_frame
-	await Dialogo.decir(TEXTO_CONTRAPARTE_LLAMA)
+	await Dialogo.decir(TEXTO_CONTRAPARTE_LLAMA, contraparte.nombre)
 	while jugador.casilla.y > CASILLA_CONTRAPARTE.y + 1:  # hasta el cruce: abajo los taparía el texto
 		await jugador.paso_forzado(Vector2i.UP)
 	await _caminar(contraparte, Vector2i.RIGHT, jugador.casilla.x - contraparte.casilla.x)
 	contraparte.mirar(Vector2i.DOWN)
-	await Dialogo.decir(TEXTOS_CONTRAPARTE)
+	await contraparte.decir(TEXTOS_CONTRAPARTE)
 	await _regalar_dino(EXCLUIDAS_REGALO, EstadoJuego.BANDERA_REGALO_NIVEL_2)
-	await Dialogo.decir(TEXTOS_CONTRAPARTE_ADIOS)
+	await contraparte.decir(TEXTOS_CONTRAPARTE_ADIOS)
 	await _caminar(contraparte, Vector2i.LEFT, contraparte.casilla.x + 2)
 	contraparte.queue_free()
 	jugador.bloqueado = false
@@ -123,7 +127,7 @@ func _hablar_con_rosendo(_jugador: Node) -> void:
 	if EstadoJuego.equipo.is_empty():
 		return
 	if not EstadoJuego.bandera(EstadoJuego.BANDERA_SUBORDINADO_VENCIDO):
-		await Dialogo.decir(TEXTOS_ROSENDO_SALUDO)
+		await rosendo.decir(TEXTOS_ROSENDO_SALUDO)
 		if not await _luchar_con_subordinado():
 			return
 		if await Dialogo.preguntar(TEXTO_PREGUNTA_JEFE, SI_NO) != 0:
@@ -140,10 +144,11 @@ func _luchar_con_subordinado() -> bool:
 	var hacia_jugador: Vector2i = Vector2i.LEFT if jugador.casilla.x < subordinado.casilla.x else Vector2i.RIGHT
 	subordinado.mirar(hacia_jugador)
 	jugador.colocar(jugador.casilla, -hacia_jugador)
-	await Dialogo.decir(TEXTOS_SUBORDINADO_RETO)
+	await subordinado.decir(TEXTOS_SUBORDINADO_RETO)
 	var resultado: int = await _combatir(EstadoJuego.crear_equipo_subordinado(), {
 		"modo_ia": IaRival.MODO_ENTRENADOR,
 		"nombre_entrenador": "El subordinado",
+		"quien": subordinado.nombre,
 		"retrato_entrenador": RETRATO_SUBORDINADO,
 		"premios_victoria": [TEXTOS_SUBORDINADO_PIERDE[0], TEXTOS_SUBORDINADO_PIERDE[1], {"monedas": Balance.MONEDAS_VICTORIA}],
 		"textos_derrota": TEXTOS_SUBORDINADO_GANA,
@@ -162,10 +167,11 @@ func _luchar_con_subordinado() -> bool:
 
 
 func _luchar_con_rosendo() -> void:
-	await Dialogo.decir(TEXTOS_ROSENDO_RETO)
+	await rosendo.decir(TEXTOS_ROSENDO_RETO)
 	var resultado: int = await _combatir(EstadoJuego.crear_equipo_rosendo(), {
 		"modo_ia": IaRival.MODO_LIDER,
 		"nombre_entrenador": "El Jefe Rosendo",
+		"quien": rosendo.nombre,
 		"retrato_entrenador": RETRATO_ROSENDO,
 		"textos_entre_dinos": {1: TEXTOS_ROSENDO_ENTRE_DINOS},
 		"premios_victoria": [TEXTOS_ROSENDO_PIERDE[0], TEXTOS_ROSENDO_PIERDE[1], {"monedas": Balance.MONEDAS_LIDER}],

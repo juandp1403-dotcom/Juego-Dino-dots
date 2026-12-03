@@ -24,10 +24,10 @@ CAMINO = "=NSU"
 # Cada ambiente: `tonos` del suelo (claro, medio, sombra, tierra seca; cada uno: base, mata oscura, mata
 # clara) y `verde`: cuánto se secan los árboles y el seto.
 TONOS_ARIDO = [
-	((0xB9, 0xA4, 0x4C), (0x8E, 0x7E, 0x38), (0xD6, 0xC2, 0x68)),
-	((0xA2, 0x92, 0x44), (0x7C, 0x6E, 0x34), (0xBC, 0xAA, 0x54)),
-	((0x66, 0x66, 0x34), (0x4C, 0x4E, 0x2C), (0x80, 0x7C, 0x3C)),
-	((0xC8, 0xA0, 0x5C), (0xA8, 0x80, 0x46), (0xDE, 0xBC, 0x78)),
+	((0xE2, 0xCA, 0x82), (0xBE, 0xA0, 0x5A), (0xF2, 0xE0, 0xA4)),
+	((0xD2, 0xB8, 0x6C), (0xAE, 0x90, 0x4C), (0xE6, 0xD0, 0x8C)),
+	((0x8E, 0x7C, 0x40), (0x70, 0x60, 0x32), (0xA8, 0x96, 0x52)),
+	((0x9E, 0xA8, 0x48), (0x78, 0x86, 0x38), (0xBC, 0xC4, 0x5E)),
 ]
 TONOS_VOLCAN = [
 	((0xBA, 0x8E, 0x58), (0x92, 0x6A, 0x42), (0xD2, 0xA8, 0x70)),
@@ -35,10 +35,12 @@ TONOS_VOLCAN = [
 	((0x6E, 0x50, 0x3C), (0x52, 0x3A, 0x2E), (0x86, 0x64, 0x4A)),
 	((0x90, 0x70, 0x5C), (0x70, 0x54, 0x48), (0xAA, 0x88, 0x70)),
 ]
-CAMINO_VOLCAN = np.array([0.88, 0.8, 0.8])
-AMBIENTES = {"Nivel2Tesos": (TONOS_ARIDO, 1.0), "Nivel3Ladera": (TONOS_VOLCAN, 1.5)}
+# Color del camino donde se confundiría con el suelo.
+CAMINOS = {"Nivel2Tesos": np.array([0.84, 0.72, 0.66])}
+ROCA_VOLCAN = np.array([0.66, 0.56, 0.66])   # muros fríos y oscuros: el suelo cálido resalta
+AMBIENTES = {"Nivel2Tesos": (TONOS_ARIDO, 0.12), "Nivel3Ladera": (TONOS_VOLCAN, 1.5)}
 # Letra del mapa -> objeto. Se apoya en la base de su casilla, centrado.
-OBJETOS = {"o": "roca", "O": "rocas", "b": "mata", "r": "costillas", "c": "craneo", "f": "fogata"}
+OBJETOS = {"o": "roca", "O": "rocas", "b": "mata", "r": "costillas", "c": "craneo", "f": "fogata", "B": "arbusto_quemado", "h": "pasto_verde", "H": "pasto_verde_2"}
 
 
 def leer_niveles() -> list:
@@ -174,7 +176,7 @@ def poner_rocas(img: Image.Image, mapa: list, objetos: dict, rng: random.Random)
 	suelo = Image.new("RGBA", img.size, (0, 0, 0, 0))
 	zona = recortar(mascara(mapa, "M", True))
 	px = np.array(img)
-	px[zona] = (40, 30, 28, 255)
+	px[zona] = (30, 24, 32, 255)
 	img.paste(Image.fromarray(px))
 	piezas = [objetos["roca"], objetos["rocas"], objetos["roca_grande"]]
 	for fila, y in enumerate(range(-4, ALTO + 8, 8)):
@@ -187,9 +189,9 @@ def poner_rocas(img: Image.Image, mapa: list, objetos: dict, rng: random.Random)
 			if zona[min(ALTO - 1, max(0, cy)), min(ANCHO - 1, max(0, cx))]:
 				suelo.paste(pieza, (x, y), pieza)
 			x += pieza.width - 3
-	calor = np.array(suelo).astype(float)   # roca rojiza de volcán
-	calor[..., :3] *= np.array([0.92, 0.74, 0.66])
-	suelo = Image.fromarray(calor.astype(np.uint8))
+	frio = np.array(suelo).astype(float)
+	frio[..., :3] *= ROCA_VOLCAN
+	suelo = Image.fromarray(frio.astype(np.uint8))
 	recorte = np.array(suelo)
 	borde = recortar(distancia(mascara(mapa, "M", True))) > 1
 	recorte[borde] = 0
@@ -241,9 +243,9 @@ def pintar(nombre: str, mapa: list) -> Image.Image:
 	px = np.zeros((ALTO, ANCHO, 3), dtype=np.uint8)
 	pintar_cesped(px, mapa, sombras, prado, tonos, rng)
 	pintar_camino(px, mapa, prado, tonos, rng)
-	if nombre == "Nivel3Ladera":
+	if nombre in CAMINOS:
 		camino = recortar(mascara(mapa, CAMINO, True))
-		px[camino] = (px[camino] * CAMINO_VOLCAN).astype(np.uint8)
+		px[camino] = (px[camino] * CAMINOS[nombre]).astype(np.uint8)
 	seto = secar(np.tile(prado[4 * T:5 * T, :T], (ALTO // T, ANCHO // T, 1)), verde)
 	bosque = recortar(mascara(mapa, "T", True))
 	px[bosque] = seto[bosque]
@@ -253,7 +255,7 @@ def pintar(nombre: str, mapa: list) -> Image.Image:
 		abrir_cueva(img, mapa[0].index("N") * T)
 	agua = [(x, y) for y, fila in enumerate(mapa) for x, c in enumerate(fila) if c == "~"]
 	if agua:
-		charca = cortar_charca(prado)
+		charca = objetos["charca_azul"] if nombre == "Nivel3Ladera" else cortar_charca(prado)
 		img.paste(charca, (min(x for x, _y in agua) * T, min(y for _x, y in agua) * T - 2), charca)
 	for (base, x, pieza) in sorted(piezas, key=lambda p: (p[0], -p[2].width)):
 		img.paste(pieza, (x, base - pieza.height), pieza)

@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Autoload Dialogo: caja de texto del mapa, letra por letra, y preguntas con opciones
 ## (GDD 12.1). Mientras está abierta, `activo` es true y el jugador no se mueve.
 ## Uso:  await Dialogo.decir(["Primera página.", "Segunda."])
+##       await Dialogo.decir("¡DETENTE!", "Alfi")   # dice quién habla: "Alfi: ¡DETENTE!"
 ##       var i: int = await Dialogo.preguntar("¿Guardar?", ["SÍ", "NO"])   # -1 = cancelado
 ##       await Dialogo.subtitulo("Texto centrado sobre la pantalla oscurecida.")
 
@@ -58,19 +59,19 @@ func _ready() -> void:
 
 
 ## Muestra los textos uno tras otro y espera a que el jugador los cierre.
-func decir(textos: Variant) -> void:
+func decir(textos: Variant, quien: String = "") -> void:
 	var lista: Array = textos if textos is Array else [textos]
 	_abrir()
 	for texto: Variant in lista:
-		await _caja.mostrar(String(texto))
+		await _caja.mostrar(String(texto), 0.0, false, true, quien)
 	await _cerrar()
 
 
 ## Escribe la pregunta y muestra las opciones encima de la caja, a la derecha.
 ## Devuelve el índice elegido, o -1 si se canceló (cuando `permite_cancelar`).
-func preguntar(texto: String, opciones: PackedStringArray, permite_cancelar: bool = true) -> int:
+func preguntar(texto: String, opciones: PackedStringArray, permite_cancelar: bool = true, quien: String = "") -> int:
 	_abrir()
-	await _caja.mostrar(texto, 0.0, false, false)
+	await _caja.mostrar(texto, 0.0, false, false, quien)
 	var fuente: Font = _caja.get_theme_font(&"font", &"Label")
 	var tam: int = _caja.get_theme_font_size(&"font_size", &"Label")
 	var ancho: float = 0.0

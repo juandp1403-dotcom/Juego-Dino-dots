@@ -19,6 +19,8 @@ const ESCENA_NPC: String = "res://scenes/entidades/npc.tscn"
 const SCRIPT_INTERACTUABLE: String = "res://scripts/entidades/interactuable.gd"
 const SCRIPT_SALIDA: String = "res://scripts/entidades/salida.gd"
 const SCRIPT_LLAMA: String = "res://scripts/entidades/llama.gd"
+## Nombre que se ve al hablar, si no es el del nodo.
+const NOMBRES: Dictionary[String, String] = {"Rosendo": "Jefe Rosendo", "Lucia": "Lucía"}
 const RUTA_FONDOS: String = "res://assets/sprites/mapas/%s.png"
 const T: int = 16
 const COLUMNAS_ATLAS: int = 8
@@ -46,7 +48,7 @@ const VECINOS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Ve
 ##   r costillas de dino   c cráneo de dino   e huevo roto (decorado, no bloquea)
 ##   P p / Q q  tienda de pieles de 2x2 (arriba izq./der., abajo izq./der.)   f fogata
 ##   R roble (tronco; la copa va sobre el bosque)   G roble grande (abajo a la izquierda) con sus casillas g
-##   O montón de rocas   M muro de rocas
+##   O montón de rocas   M muro de rocas   B arbusto quemado   h H matas de pasto (no bloquean)
 ##   N U S  camino con salida o inicio (las salidas y los puntos se definen en NIVELES)
 const CAMINO: String = "=NSU"
 const SUELO: Dictionary = {",": Casilla.FLORES}
@@ -54,7 +56,7 @@ const OBSTACULOS: Dictionary = {
 	"T": Casilla.BOSQUE, "M": Casilla.ROCA, "A": Casilla.COPA, "|": Casilla.TRONCO, "o": Casilla.ROCA, "b": Casilla.ARBUSTO,
 	"r": Casilla.COSTILLAS, "c": Casilla.CRANEO, "e": Casilla.HUEVO,
 	"P": Casilla.TIENDA_AI, "p": Casilla.TIENDA_AD, "Q": Casilla.TIENDA_BI, "q": Casilla.TIENDA_BD,
-	"f": Casilla.FOGATA, "R": Casilla.TRONCO, "G": Casilla.TRONCO, "g": Casilla.COPA, "O": Casilla.ROCA,
+	"f": Casilla.FOGATA, "R": Casilla.TRONCO, "G": Casilla.TRONCO, "g": Casilla.COPA, "O": Casilla.ROCA, "B": Casilla.ARBUSTO,
 }
 
 ## Puntos: nombre → [casilla, dirección]. Salidas: nombre → [casilla, destino, punto de destino].
@@ -157,8 +159,8 @@ const NIVELES: Array[Dictionary] = [
 			"M.Pp...=....A.M",
 			"M.Qq...=..r.|.M",
 			"MMMMMMM=MMMMMMM",
-			"M.c....=...o..M",
-			"M....o.=.....OM",
+			"M~~~~B.=.h.o..M",
+			"M~~~~H.=...c.OM",
 			"MMMMMMMUMMMMMMM",
 		],
 		"puntos": {
@@ -374,6 +376,13 @@ func _entidades_nivel_3(entidades: Node2D, mapa: PackedStringArray, raiz: Node) 
 		for x: int in mapa[y].length():
 			if mapa[y][x] == "A":
 				llamas.append_array([Vector2(x * T + 4, y * T + 13), Vector2(x * T + 11, y * T + 8), Vector2(x * T + 9, y * T + 20)])
+	for objeto: Array in [["hoguera", Vector2(96, 32)], ["tronco_ardiendo", Vector2(146, 32)]]:
+		var arde: Sprite2D = Sprite2D.new()
+		arde.set_script(load(SCRIPT_LLAMA))
+		arde.texture = load("res://assets/sprites/mapas/objetos/%s.png" % objeto[0])
+		arde.offset = Vector2(0, -arde.texture.get_height() / 2.0)
+		_hijo(fuego, arde, String(objeto[0]).to_pascal_case(), raiz)
+		arde.position = objeto[1]
 	for i: int in llamas.size():
 		var llama: Sprite2D = Sprite2D.new()
 		llama.set_script(load(SCRIPT_LLAMA))
@@ -391,6 +400,8 @@ func _npc(entidades: Node2D, nombre: String, celda: Vector2i, textura: String, r
 	npc.position = _centro(celda)
 	npc.set(&"textura", load(textura))
 	npc.set(&"direccion", Vector2i.DOWN)
+	var quien: String = nombre.rstrip("12345")
+	npc.set(&"nombre", NOMBRES.get(quien, quien))
 	# También en el Sprite, para que el NPC se vea en el editor.
 	(npc.get_node("Sprite") as Sprite2D).texture = load(textura)
 

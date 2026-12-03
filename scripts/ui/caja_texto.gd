@@ -2,6 +2,7 @@ class_name CajaTexto
 extends Panel
 ## Caja de texto estilo GBA: el texto aparece letra por letra, en páginas de 2 líneas.
 ## `aceptar` o `cancelar` completan la página; con la página completa, `aceptar` avanza.
+## Si se indica `quien` habla, cada página empieza con su nombre en color ("Alfi: …").
 ## Uso: await caja.mostrar("¡Hola!")
 
 signal texto_terminado
@@ -11,10 +12,12 @@ const LINEAS_POR_PAGINA: int = 2
 const MARGEN: Vector2 = Vector2(8, 9)
 const SEGUNDOS_AUTOAVANCE: float = 0.6
 const PERIODO_PARPADEO: float = 0.5
+const COLOR_NOMBRE: Color = Color("#A8321E")
 
 ## True mientras espera `aceptar` para pasar el texto (lo usan las pruebas).
 var esperando: bool = false
 var _etiqueta: Label
+var _nombre: Label
 var _indicador: Label
 var _ancho_texto: float = 0.0
 
@@ -24,6 +27,10 @@ func _ready() -> void:
 	_etiqueta.position = MARGEN
 	_etiqueta.autowrap_mode = TextServer.AUTOWRAP_OFF
 	add_child(_etiqueta)
+	_nombre = Label.new()   # encima del texto, en el mismo sitio: solo colorea el nombre
+	_nombre.position = MARGEN
+	_nombre.add_theme_color_override(&"font_color", COLOR_NOMBRE)
+	add_child(_nombre)
 	_indicador = Label.new()
 	_indicador.text = "▼"
 	_indicador.visible = false
@@ -43,11 +50,11 @@ func _ajustar() -> void:
 ## Muestra el texto. `ancho` limita el ancho de las líneas (0 = toda la caja).
 ## Si `auto` es true, la última página avanza sola tras un momento (o con `aceptar`).
 ## Si `esperar_final` es false, la última página se queda escrita sin esperar (para preguntas).
-func mostrar(texto: String, ancho: float = 0.0, auto: bool = false, esperar_final: bool = true) -> void:
+func mostrar(texto: String, ancho: float = 0.0, auto: bool = false, esperar_final: bool = true, quien: String = "") -> void:
 	await get_tree().process_frame  # evita que la pulsación que abrió la caja la avance
-	var paginas: Array[String] = paginar(texto, ancho if ancho > 0.0 else _ancho_texto)
+	var paginas: Array[String] = paginar(texto, ancho if ancho > 0.0 else _ancho_texto, quien)
 	for i: int in paginas.size():
-		await _escribir(paginas[i])
+		await _escribir(paginas[i], quien)
 		var ultima: bool = i == paginas.size() - 1
 		if ultima and not esperar_final:
 			break
@@ -61,6 +68,7 @@ func mostrar(texto: String, ancho: float = 0.0, auto: bool = false, esperar_fina
 ## Muestra el texto completo de inmediato, sin esperar (p. ej. "¿Qué hará T-REY?").
 func fijar(texto: String, ancho: float = 0.0) -> void:
 	var paginas: Array[String] = paginar(texto, ancho if ancho > 0.0 else _ancho_texto)
+	_nombre.text = ""
 	_etiqueta.text = paginas[0] if not paginas.is_empty() else ""
 	_etiqueta.visible_characters = -1
 	_indicador.visible = false
@@ -68,24 +76,25 @@ func fijar(texto: String, ancho: float = 0.0) -> void:
 
 func limpiar() -> void:
 	_etiqueta.text = ""
+	_nombre.text = ""
 	_indicador.visible = false
 
 
 ## Divide el texto en páginas de LINEAS_POR_PAGINA líneas que caben en `ancho` px.
-## Un "\n" en el texto fuerza un salto de línea.
-func paginar(texto: String, ancho: float) -> Array[String]:
+## Un "\n" en el texto fuerza un salto de línea. Con `quien`, cada página empieza por su nombre.
+func paginar(texto: String, ancho: float, quien: String = "") -> Array[String]:
 	var fuente: Font = _etiqueta.get_theme_font("font")
 	var tam: int = _etiqueta.get_theme_font_size("font_size")
 	var lineas: Array[String] = []
 	for parrafo: String in texto.split("\n"):
-		var actual: String = ""
+		var actual: String = _inicio_linea(lineas.size(), quien)
 		for palabra: String in parrafo.split(" ", false):
 			var prueba: String = palabra if actual.is_empty() else actual + " " + palabra
 			if actual.is_empty() or fuente.get_string_size(prueba, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x <= ancho:
 				actual = prueba
 			else:
 				lineas.append(actual)
-				actual = palabra
+				actual = (_inicio_linea(lineas.size(), quien) + " " + palabra).strip_edges()
 		lineas.append(actual)
 	var paginas: Array[String] = []
 	for i: int in range(0, lineas.size(), LINEAS_POR_PAGINA):
@@ -93,12 +102,17 @@ func paginar(texto: String, ancho: float) -> Array[String]:
 	return paginas
 
 
-func _escribir(pagina: String) -> void:
+func _inicio_linea(numero: int, quien: String) -> String:
+	return quien + ":" if not quien.is_empty() and numero % LINEAS_POR_PAGINA == 0 else ""
+
+
+func _escribir(pagina: String, quien: String = "") -> void:
 	_indicador.visible = false
 	_etiqueta.text = pagina
-	_etiqueta.visible_characters = 0
+	_nombre.text = _inicio_linea(0, quien)
+	_etiqueta.visible_characters = _nombre.text.length()
 	var total: int = _etiqueta.get_total_character_count()
-	var progreso: float = 0.0
+	var progreso: float = _etiqueta.visible_characters
 	while _etiqueta.visible_characters < total:
 		await get_tree().process_frame
 		if Input.is_action_just_pressed(&"aceptar") or Input.is_action_just_pressed(&"cancelar"):

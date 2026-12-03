@@ -16,6 +16,7 @@ extends CanvasLayer
 ## Opciones además de las del motor (modo_ia, nombre_entrenador, textos_entre_dinos):
 ##   "mensajes_primer_turno": Array[String]  textos antes de la primera elección (tutorial)
 ##   "premios_victoria": Array  pasos tras "¡Ganaste!": String (texto), {"monedas": n}, {"objeto": id}
+##   "quien": String            nombre que se ve delante de lo que dice el entrenador ("Alfi: …")
 ##   "textos_derrota": Array    lo que dice el entrenador si el jugador pierde
 ##   "monedas_derrota": int     monedas que se pierden al perder (GDD 11.3)
 ##   "retrato_entrenador": Texture2D  el entrenador aparece con él cuando habla entre dinos
@@ -24,6 +25,8 @@ extends CanvasLayer
 signal combate_finalizado(resultado: int)
 
 const FONDO_COMBATE: Texture2D = preload("res://assets/sprites/ui/combate_fondo.png")
+## Fondo propio de cada escenario (por el nombre de su escena); sin él, se usa FONDO_COMBATE.
+const RUTA_FONDO_ESCENARIO: String = "res://assets/sprites/ui/combate_%s.png"
 ## Las plataformas ya van pintadas en el fondo: generar_ui.py lee estas medidas.
 const CENTRO_PLATAFORMA_RIVAL: Vector2 = Vector2(186, 72)
 const RADIOS_PLATAFORMA_RIVAL: Vector2 = Vector2(46, 10)
@@ -85,6 +88,9 @@ var retrato: TextureRect
 var _cola: Array[Dictionary] = []
 var _opciones: Dictionary = {}
 var _ids_mochila: Array[StringName] = []
+
+## El dibujo no conserva la textura: se guarda aquí.
+var _textura_fondo: Texture2D
 
 
 func _ready() -> void:
@@ -448,8 +454,12 @@ func _retirar(sprite: SpriteDino) -> void:
 func _hablar_entrenador(textos: Array) -> void:
 	await _mostrar_retrato(true)
 	for texto: Variant in textos:
-		await caja_texto.mostrar(String(texto))
+		await _decir_entrenador(String(texto))
 	await _mostrar_retrato(false)
+
+
+func _decir_entrenador(texto: String) -> void:
+	await caja_texto.mostrar(texto, 0.0, false, true, _opciones.get("quien", ""))
 
 
 func _mostrar_retrato(visible_: bool) -> void:
@@ -495,7 +505,7 @@ func _mostrar_final() -> void:
 				await _mostrar_retrato(true)
 			for paso: Variant in _opciones.get("premios_victoria", [{"monedas": Balance.MONEDAS_VICTORIA}]):
 				if paso is String:
-					await caja_texto.mostrar(paso)
+					await _decir_entrenador(paso)
 				elif paso is Dictionary and paso.has("monedas"):
 					EstadoJuego.sumar_monedas(int(paso["monedas"]))
 					await caja_texto.mostrar("¡Recibiste %d monedas!" % int(paso["monedas"]))
@@ -524,4 +534,6 @@ func _fundir(opacidad: float) -> void:
 
 
 func _dibujar_fondo() -> void:
-	fondo.draw_texture(FONDO_COMBATE, Vector2.ZERO)
+	var ruta: String = RUTA_FONDO_ESCENARIO % EstadoJuego.escena_actual.get_file().get_basename()
+	_textura_fondo = load(ruta) if ResourceLoader.exists(ruta) else FONDO_COMBATE
+	fondo.draw_texture(_textura_fondo, Vector2.ZERO)

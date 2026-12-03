@@ -9,7 +9,8 @@ const ESCENA_REGALO: PackedScene = preload("res://scenes/ui/elegir_inicial.tscn"
 const PUNTO_JUNTO_JOSEFINA: StringName = &"JuntoJosefina"
 
 ## La historia dice que Josefina saluda, pero no escribe el saludo: textos del juego (GDD 15.1).
-const TEXTO_JOSEFINA_SALUDO: String = "¡Hola! Soy Josefina, la curandera de la tribu."
+const TEXTO_JOSEFINA_PRESENTACION: String = "¡Hola! Soy Josefina, la curandera de la tribu."
+const TEXTO_JOSEFINA_SALUDO: String = "¡Hola otra vez!"
 const TEXTO_JOSEFINA_PREGUNTA: String = "¿Quieres que cure a tus dinos?"
 const OPCIONES_JOSEFINA: PackedStringArray = ["CURAR", "SALIR"]
 const TEXTOS_JOSEFINA_CURA: Array[String] = [
@@ -25,6 +26,8 @@ const TEXTURAS_CONTRAPARTE: Dictionary[String, Texture2D] = {
 	"hombre": preload("res://assets/sprites/personajes/mujer.png"),
 	"mujer": preload("res://assets/sprites/personajes/hombre.png"),
 }
+const NOMBRES_CONTRAPARTE: Dictionary[String, String] = {"hombre": "Rasputia", "mujer": "Genaro"}
+const TEXTO_CONTRAPARTE_PRESENTACION: String = "¡Soy yo, %s!"
 const TEXTO_SE_UNE: String = "¡%s se une a tu equipo!"
 const TIPOS_REGALO: Array[String] = [Movimiento.TIPO_FUEGO, Movimiento.TIPO_AGUA, Movimiento.TIPO_PLANTA]
 
@@ -34,20 +37,22 @@ const TIPOS_REGALO: Array[String] = [Movimiento.TIPO_FUEGO, Movimiento.TIPO_AGUA
 func _ready() -> void:
 	super()
 	josefina.accion = _hablar_con_josefina
+	josefina.presentacion = TEXTO_JOSEFINA_PRESENTACION
 
 
 func _hablar_con_josefina(_jugador: Node) -> void:
-	await Dialogo.decir(TEXTO_JOSEFINA_SALUDO)
-	var eleccion: int = await Dialogo.preguntar(TEXTO_JOSEFINA_PREGUNTA, OPCIONES_JOSEFINA)
+	if not await josefina.presentarse():
+		await josefina.decir(TEXTO_JOSEFINA_SALUDO)
+	var eleccion: int = await josefina.preguntar(TEXTO_JOSEFINA_PREGUNTA, OPCIONES_JOSEFINA)
 	if eleccion != 0:
-		await Dialogo.decir(TEXTO_JOSEFINA_ADIOS)
+		await josefina.decir(TEXTO_JOSEFINA_ADIOS)
 		return
 	if EstadoJuego.equipo.is_empty():
-		await Dialogo.decir(TEXTO_JOSEFINA_SIN_DINOS)
+		await josefina.decir(TEXTO_JOSEFINA_SIN_DINOS)
 		return
-	await Dialogo.decir(TEXTOS_JOSEFINA_CURA[0])
+	await josefina.decir(TEXTOS_JOSEFINA_CURA[0])
 	EstadoJuego.curar_equipo()
-	await Dialogo.decir([TEXTOS_JOSEFINA_CURA[1], TEXTO_JOSEFINA_ADIOS])
+	await josefina.decir([TEXTOS_JOSEFINA_CURA[1], TEXTO_JOSEFINA_ADIOS])
 
 
 ## Muestra el combate y devuelve su resultado. Si el jugador pierde, la pantalla se queda en
@@ -72,7 +77,7 @@ func _reaparecer_junto_a_josefina() -> void:
 	_guardar_posicion()
 	await get_tree().create_timer(0.3).timeout
 	await Transicion.desde_negro()
-	await Dialogo.decir(TEXTO_JOSEFINA_DERROTA)
+	await josefina.decir(TEXTO_JOSEFINA_DERROTA)
 
 
 ## La contraparte regala un dino: 3 cartas, sin las especies `excluidas` (GDD 7.3).
@@ -87,6 +92,8 @@ func _regalar_dino(excluidas: Array[StringName], bandera: StringName) -> void:
 
 
 func _vestir_contraparte(npc: Npc) -> void:
+	npc.nombre = NOMBRES_CONTRAPARTE.get(EstadoJuego.personaje, NOMBRES_CONTRAPARTE["hombre"])
+	npc.presentacion = TEXTO_CONTRAPARTE_PRESENTACION % npc.nombre
 	npc.sprite.texture = TEXTURAS_CONTRAPARTE.get(EstadoJuego.personaje, TEXTURAS_CONTRAPARTE["hombre"])
 
 

@@ -27,6 +27,16 @@ IMAGENES = {
 	"prado": "Gemini_Generated_Image_s7j3q9s7j3q9s7j3.jpg",
 	"aldea": "Gemini_Generated_Image_ndyc9tndyc9tndyc.jpg",
 }
+LADERA = "Gemini_Generated_Image_k9znw9k9znw9k9zn.jpg"   # guía de color del Nivel 3 (celdas de 7.5)
+# Objetos de la ladera: recorte en sus píxeles nativos (320x238).
+OBJETOS_LADERA = {
+	"arbusto_quemado": (83, 158, 102, 180),
+	"pasto_verde": (95, 180, 106, 190),
+	"pasto_verde_2": (24, 166, 42, 175),
+	"hoguera": (106, 28, 136, 60),
+	"tronco_ardiendo": (178, 3, 205, 47),
+	"charca_azul": (25, 168, 98, 212),
+}
 TITULO = "Gemini_Generated_Image_unto05unto05unto.jpg"
 # nombre: (imagen, recorte en píxeles nativos, opciones)
 #   "islas": True conserva las piezas sueltas (huesos separados).
@@ -192,6 +202,32 @@ def fondo_titulo(ref: Image.Image) -> Image.Image:
 	return img.quantize(160, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE).convert("RGB")
 
 
+def objetos_ladera(ruta: Path) -> None:
+	"""Objetos de la guía de color: se quita la tierra y la roca que los rodea."""
+	img = Image.fromarray(nativa(ruta, 7.5))
+
+	def es_tierra(c: tuple) -> bool:
+		r, g, b = c[:3]
+		return r > 62 and r >= g + 8 and g > b - 6 and r - b < 120 and r < 215
+
+	for nombre, caja in OBJETOS_LADERA.items():
+		objeto = img.crop(caja).convert("RGBA")
+		if nombre.startswith("pasto"):
+			for y in range(objeto.height):
+				for x in range(objeto.width):
+					r, g, b, _a = objeto.getpixel((x, y))
+					if not (g > r - 4 and g > b + 18):
+						objeto.putpixel((x, y), (0, 0, 0, 0))
+		elif nombre == "charca_azul":
+			objeto = pieza_principal(quitar_cesped(objeto, lambda c: es_tierra(c) and c[0] > 112 or c[1] > c[0] - 12 and c[1] > c[2] + 15))
+		else:
+			objeto = pieza_principal(quitar_cesped(objeto, es_tierra))
+		objeto = objeto.crop(objeto.getbbox())
+		if objeto.width > 20:   # la guía mide 320 de ancho y el juego 240
+			objeto = objeto.resize((round(objeto.width * 0.75), round(objeto.height * 0.75)), Image.Resampling.NEAREST)
+		objeto.save(SALIDA / (nombre + ".png"))
+
+
 def efectos() -> None:
 	"""Llamas (4 cuadros de 12x16) con los píxeles de la fogata, Dracobeast a la mitad y la piedra."""
 	destino = SALIDA.parent / "efectos"
@@ -254,6 +290,7 @@ def main(carpeta: Path) -> None:
 		objeto = objeto.crop(objeto.getbbox())
 		objeto.save(SALIDA / (nombre + ".png"))
 		print("%-16s %dx%d" % (nombre, *objeto.size))
+	objetos_ladera(carpeta / LADERA)
 	efectos()
 
 
