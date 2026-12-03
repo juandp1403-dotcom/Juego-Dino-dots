@@ -15,6 +15,8 @@ const SEGUNDOS_FUNDIDO: float = 0.25
 const SILENCIO_DB: float = -40.0
 ## El grito de un dino derrotado es más lento, y se va apagando.
 const TONO_HERIDO: Vector2 = Vector2(0.75, 0.5)
+## El navegador no aplica el limitador del canal Master: se baja el volumen para que no sature.
+const MASTER_WEB_DB: float = -9.0
 ## [música, ambiente] de cada escena.
 const ESCENAS: Dictionary[String, Array] = {
 	"titulo": [&"titulo", &""],
@@ -42,6 +44,8 @@ var _cola: Array[Array] = []
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().auto_accept_quit = false   # la ventana se cierra con cerrar_juego()
+	if OS.has_feature("web"):
+		AudioServer.set_bus_volume_db(0, MASTER_WEB_DB)
 	_musica = _reproductor(&"Musica")
 	_ambiente = _reproductor(&"Ambiente")
 	_gritos = _reproductor(&"Gritos")

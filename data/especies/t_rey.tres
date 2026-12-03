@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("6_s2wgv")
 id = &"t_rey"
+numero = 1
 nombre = "T-Rey"
 tipo = "Fuego"
 total_stats = 300

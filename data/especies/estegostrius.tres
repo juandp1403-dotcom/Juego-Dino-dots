@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("6_1f326")
 id = &"estegostrius"
+numero = 12
 nombre = "Estegostrius"
 tipo = "Planta"
 total_stats = 360

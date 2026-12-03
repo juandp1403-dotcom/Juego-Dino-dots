@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("6_kntx5")
 id = &"mozza"
+numero = 3
 nombre = "Mozza"
 tipo = "Agua"
 total_stats = 300

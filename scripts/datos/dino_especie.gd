@@ -13,6 +13,8 @@ const CATEGORIA_BAJA: String = "baja"
 const MOVIMIENTOS_POR_ESPECIE: int = 4
 
 @export var id: StringName
+## Su id en la base de datos (despliegue/base_de_datos.sql). No cambiarlo: las partidas guardadas lo usan.
+@export var numero: int = 0
 @export var nombre: String
 @export_enum("Fuego", "Agua", "Planta", "Tierra") var tipo: String = ""
 @export var total_stats: int = 0

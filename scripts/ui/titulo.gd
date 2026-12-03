@@ -30,7 +30,7 @@ const TECLAS: Array = [
 ]
 const RECT_TECLAS: Rect2 = Rect2(4, 132, 232, 26)
 
-## En el juego exportado no están las pruebas, así que esa opción no sale.
+## En el juego exportado no están las pruebas, y en el navegador no hay nada que cerrar: esas opciones no salen.
 var _opciones: Array[Opcion] = [Opcion.NUEVA, Opcion.CONTINUAR, Opcion.COMBATE, Opcion.SALIR]
 var _menu: MenuOpciones
 var _ayuda: Label
@@ -44,6 +44,8 @@ func _ready() -> void:
 	_hay_partida = EstadoJuego.existe_partida()
 	if not ResourceLoader.exists(ESCENA_PRUEBA_COMBATE):
 		_opciones.erase(Opcion.COMBATE)
+	if OS.has_feature("web"):
+		_opciones.erase(Opcion.SALIR)
 	_crear_titulo()
 	_crear_menu()
 	_crear_guia_teclas()

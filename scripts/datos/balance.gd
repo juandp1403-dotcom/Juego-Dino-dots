@@ -4,8 +4,8 @@ extends RefCounted
 
 # --- Generación de estadísticas (GDD 8.1) ---
 const PESO_POR_CATEGORIA: Dictionary[String, float] = {"alta": 1.25, "normal": 1.00, "baja": 0.75}
-const AZAR_PESO_MIN: float = 0.90
-const AZAR_PESO_MAX: float = 1.10
+const AZAR_PESO_MIN: float = 0.60
+const AZAR_PESO_MAX: float = 1.40
 const STAT_MINIMA: int = 20
 const MAX_INTENTOS_GENERACION: int = 1000
 ## PS máximos en combate = PS (estadística) + BONO_PS.

@@ -925,6 +925,9 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Autor | **Tercer ajuste de balance** (del documento de diseño): Carga pesada sube la defensa **1** punto (eran 2), Embestida potencia **35** (era 25), Fotosíntesis cura **50** (40), Llamado aurora **55** (45) y Placas vitales **50** (30). Cambia la tabla 9.1. |
 | Autor | **Cambios de estadística:** las subidas y bajadas duran **todo el combate**, también si el dino sale y vuelve a entrar. Al acabar el combate vuelve a sus estadísticas originales. Reemplaza lo que dicen las secciones 10.1.1 y 10.4. |
 | Autor | **Arctodus:** Abrazo de oso ahora hace daño (potencia **50**) además de dejar quieto al rival, Rugido del oso potencia **45** (era 35) y RompeHuesos **100** (90). |
+| Autor | **Aleatoriedad que se nota:** las estadísticas varían ±40 % dentro de su perfil (era ±10 %) y los equipos rivales se comparan con la última partida jugada, aunque no se guardara. El total y el orden de altas, normales y bajas se respetan. Cambia el paso 2 de la sección 8.1. |
+| Producción | **Versión web** para desplegar con Docker Compose (Coolify): `despliegue/web`, servida por nginx. Sin la opción Salir y con el volumen general más bajo, porque el navegador no aplica el limitador. |
+| Producción | **Base de datos** PostgreSQL (`despliegue/base_de_datos.sql`): jugador, equipo, mochila y el catálogo de dinos con los ids del autor (T-Rey 1, Trice 2, Mozza 3, Saberbeast 13, Mamuthus 14, Arctodus 15). El juego trabaja en RAM; la conexión se hace después. |
 
 ---
 
@@ -952,3 +955,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Hito 16: decisiones de la exportación anotadas en la sección 15.1. |
 | 2026-12-03 | Tercer ajuste de balance del autor, anotado en la sección 15.1. |
 | 2026-12-03 | Cambios de estadística durante todo el combate y ajuste de Arctodus, a pedido del autor: anotados en la sección 15.1. |
+| 2026-12-03 | Preparación para producción (aleatoriedad, versión web y base de datos), a pedido del autor: anotada en la sección 15.1. |

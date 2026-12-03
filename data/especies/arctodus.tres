@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("6_8d3g1")
 id = &"arctodus"
+numero = 15
 nombre = "Arctodus"
 tipo = "Tierra"
 total_stats = 360

@@ -105,6 +105,10 @@ func ejecutar() -> void:
 	# --- Especies ---
 	var ids_esp: Array[StringName] = catalogo.ids_especies()
 	comprobar(ids_esp.size() == 15, "Se esperaban 15 especies, hay %d" % ids_esp.size())
+	var sql: String = FileAccess.get_file_as_string("res://despliegue/base_de_datos.sql")
+	for id: StringName in ids_esp:
+		var especie: DinoEspecie = catalogo.obtener_especie(id)
+		comprobar("(%d, '%s', '%s')" % [especie.numero, especie.nombre, especie.tipo] in sql, "%s: su número (%d) no es el de la base de datos" % [id, especie.numero])
 	for id: String in ESPECIES_GDD:
 		var esp: DinoEspecie = catalogo.obtener_especie(StringName(id))
 		if not comprobar(esp != null, "Falta la especie '%s'" % id):

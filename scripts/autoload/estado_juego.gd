@@ -85,7 +85,8 @@ var punto_entrada: StringName = &""
 func nueva_partida(p_personaje: String, p_nombre: String, rng: RandomNumberGenerator = null) -> void:
 	if rng == null:
 		rng = _rng_nuevo()
-	var anterior: Dictionary = _leer_guardado()
+	# La última que se jugó, aunque no se guardara.
+	var anterior: Dictionary = a_diccionario() if partida_iniciada else _leer_guardado()
 	reiniciar()
 	personaje = p_personaje
 	nombre_jugador = limpiar_nombre(p_nombre, p_personaje)

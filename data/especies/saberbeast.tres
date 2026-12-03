@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("6_hix2q")
 id = &"saberbeast"
+numero = 13
 nombre = "Saberbeast"
 tipo = "Tierra"
 total_stats = 360

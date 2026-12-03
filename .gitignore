@@ -11,6 +11,8 @@ exports/
 *.exe
 *.pck
 *.zip
+# La versión web sí se sube: es la que despliega Coolify
+!despliegue/web/index.pck
 
 # Archivos temporales de Word / sistema
 ~$*

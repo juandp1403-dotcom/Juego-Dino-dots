@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("6_twifm")
 id = &"ictiorey"
+numero = 7
 nombre = "Ictiorey"
 tipo = "Agua"
 total_stats = 320

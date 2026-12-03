@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("6_5vhql")
 id = &"trice"
+numero = 2
 nombre = "Trice"
 tipo = "Planta"
 total_stats = 300

@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("6_d1l4s")
 id = &"dunkletipus"
+numero = 8
 nombre = "Dunkletipus"
 tipo = "Agua"
 total_stats = 300

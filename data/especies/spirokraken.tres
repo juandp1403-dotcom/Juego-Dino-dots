@@ -11,6 +11,7 @@
 [resource]
 script = ExtResource("6_ggst2")
 id = &"spirokraken"
+numero = 9
 nombre = "Spirokraken"
 tipo = "Agua"
 total_stats = 360
