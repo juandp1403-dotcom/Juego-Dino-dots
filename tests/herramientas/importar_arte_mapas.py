@@ -7,20 +7,23 @@ Las referencias son pantallas de 240x160 ampliadas unas 5.24 veces. Se reducen a
 nativo, se recorta cada objeto y se le quita el césped: un relleno desde los bordes del recorte
 que solo avanza por verdes y se detiene en el contorno oscuro del objeto.
 Los originales NO se copian al repositorio. Salida: assets/sprites/mapas/objetos/<nombre>.png
+        assets/sprites/mapas/nivel_0_prado.png y nivel_1_guanaco.png (las pantallas sin los personajes)
         assets/sprites/ui/titulo_fondo.png (paisaje de la pantalla de título, sin la interfaz)
 """
 import random
 import sys
 from collections import deque
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageDraw
+from referencias import nativa
 
 RAIZ = Path(__file__).resolve().parents[2]
 SALIDA = RAIZ / "assets/sprites/mapas/objetos"
 ANCHO, ALTO = 240, 160
 COLORES = 40
 IMAGENES = {
-	"prado": "Gemini_Generated_Image_qulgimqulgimqulg.jpg",
+	"prado": "Gemini_Generated_Image_s7j3q9s7j3q9s7j3.jpg",
 	"aldea": "Gemini_Generated_Image_ndyc9tndyc9tndyc.jpg",
 }
 TITULO = "Gemini_Generated_Image_unto05unto05unto.jpg"
@@ -49,18 +52,43 @@ OBJETOS = {
 
 
 def reducir(ruta: Path) -> Image.Image:
-	"""Un píxel nativo = la mediana de los 9 píxeles centrales de su celda (sin ruido de JPG)."""
-	img = Image.open(ruta).convert("RGB")
-	ex, ey = img.width / ANCHO, img.height / ALTO
-	salida = Image.new("RGB", (ANCHO, ALTO))
-	for y in range(ALTO):
-		for x in range(ANCHO):
-			cx, cy = int((x + 0.5) * ex), int((y + 0.5) * ey)
-			muestra = [img.getpixel((min(img.width - 1, cx + i), min(img.height - 1, cy + j)))
-				for i in (-1, 0, 1) for j in (-1, 0, 1)]
-			muestra.sort(key=lambda c: c[0] * 3 + c[1] * 6 + c[2])
-			salida.putpixel((x, y), muestra[4])
-	return salida
+	"""Los píxeles originales de la pantalla, encajados en las casillas de 16 px (240x160)."""
+	img = nativa(ruta, Image.open(ruta).width / 238.95)
+	img = np.pad(img, ((0, 0), (1, 2), (0, 0)), mode="edge")[:ALTO, :ANCHO]
+	return Image.fromarray(img)
+
+
+def rellenar(img: Image.Image, caja: tuple, casilla: tuple) -> None:
+	"""Tapa una zona repitiendo el pasto de una casilla (el dibujo del pasto se repite cada 16 px)."""
+	x0, y0, x1, y1 = caja
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			img.putpixel((x, y), img.getpixel((casilla[0] * 16 + x % 16, casilla[1] * 16 + y % 16)))
+
+
+def copiar(img: Image.Image, caja: tuple, dx: int, dy: int) -> None:
+	x0, y0, x1, y1 = caja
+	img.paste(img.crop((x0 + dx, y0 + dy, x1 + dx, y1 + dy)), (x0, y0))
+
+
+def fondo_prado(img: Image.Image) -> Image.Image:
+	img = img.copy()
+	copiar(img, (112, 62, 128, 98), 0, -36)       # el jugador
+	rellenar(img, (107, 62, 112, 98), (5, 4))
+	rellenar(img, (128, 70, 162, 101), (5, 4))    # el esqueleto: es un objeto aparte
+	return img
+
+
+def fondo_aldea(img: Image.Image) -> Image.Image:
+	img = img.copy()
+	copiar(img, (106, 9, 128, 39), 0, 41)         # Steller
+	rellenar(img, (128, 16, 147, 34), (9, 3))     # el cartel: es un objeto aparte
+	rellenar(img, (62, 49, 80, 84), (5, 4))       # Arthur
+	rellenar(img, (55, 49, 62, 64), (5, 4))
+	rellenar(img, (159, 56, 176, 84), (9, 3))     # Josefina
+	copiar(img, (107, 88, 128, 97), -21, 0)       # el jugador, sobre el cruce de caminos
+	copiar(img, (107, 97, 128, 119), 0, 24)
+	return img
 
 
 def es_cesped(c: tuple) -> bool:
@@ -169,6 +197,8 @@ def main(carpeta: Path) -> None:
 
 	SALIDA.mkdir(parents=True, exist_ok=True)
 	nativas = {clave: reducir(carpeta / archivo) for clave, archivo in IMAGENES.items()}
+	fondo_prado(nativas["prado"]).save(SALIDA.parent / "nivel_0_prado.png")
+	fondo_aldea(nativas["aldea"]).save(SALIDA.parent / "nivel_1_guanaco.png")
 	for nombre, (imagen, caja, opciones) in OBJETOS.items():
 		fondo = (lambda c: es_cesped(c) or es_resplandor(c)) if nombre == "fogata" else es_cesped
 		protegidos = None

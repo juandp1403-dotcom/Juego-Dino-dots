@@ -24,10 +24,10 @@ signal combate_finalizado(resultado: int)
 
 const FONDO_COMBATE: Texture2D = preload("res://assets/sprites/ui/combate_fondo.png")
 ## Las plataformas ya van pintadas en el fondo: generar_ui.py lee estas medidas.
-const CENTRO_PLATAFORMA_RIVAL: Vector2 = Vector2(184, 62)
-const RADIOS_PLATAFORMA_RIVAL: Vector2 = Vector2(38, 8)
-const CENTRO_PLATAFORMA_JUGADOR: Vector2 = Vector2(60, 110)
-const RADIOS_PLATAFORMA_JUGADOR: Vector2 = Vector2(46, 9)
+const CENTRO_PLATAFORMA_RIVAL: Vector2 = Vector2(186, 72)
+const RADIOS_PLATAFORMA_RIVAL: Vector2 = Vector2(46, 10)
+const CENTRO_PLATAFORMA_JUGADOR: Vector2 = Vector2(58, 109)
+const RADIOS_PLATAFORMA_JUGADOR: Vector2 = Vector2(52, 11)
 const ANCHO_TEXTO_CON_MENU: float = 112.0
 const PARPADEOS_GOLPE: int = 3
 const SEGUNDOS_PARPADEO: float = 0.07
@@ -45,7 +45,8 @@ const TEXTO_YA_LUCHA: String = "¡%s ya está luchando!"
 const TEXTO_SIN_FUERZAS: String = "¡%s no tiene fuerzas para luchar!"
 const TEXTO_SIN_EFECTO: String = "No tendrá ningún efecto."
 const POSICION_PUNTOS_RIVAL: Vector2 = Vector2(12, 41)
-const POSICION_PUNTOS_JUGADOR: Vector2 = Vector2(130, 66)
+const Y_RETRATO: float = 4.0
+const POSICION_PUNTOS_JUGADOR: Vector2 = Vector2(158, 101)
 const SEGUNDOS_RETRATO: float = 0.3
 
 @onready var fondo: Control = $Fondo
@@ -98,11 +99,11 @@ func _ready() -> void:
 	puntos_jugador.position = POSICION_PUNTOS_JUGADOR
 	add_child(puntos_jugador)
 	retrato = TextureRect.new()
-	retrato.position = sprite_rival.position
-	retrato.size = sprite_rival.size
 	retrato.visible = false
 	add_child(retrato)
-	# El texto, los menús y el fundido van por encima de los puntos y del retrato.
+	# Detrás de los recuadros: el de PS del jugador tapa las piernas.
+	move_child(retrato, sprite_rival.get_index() + 1)
+	# El texto, los menús y el fundido van por encima de los puntos.
 	for nodo: Node in [caja_texto, panel_acciones, panel_movimientos, panel_info, panel_mochila, fundido]:
 		move_child(nodo, -1)
 	_ocultar_menus()
@@ -455,8 +456,10 @@ func _mostrar_retrato(visible_: bool) -> void:
 	if textura == null:
 		return
 	retrato.texture = textura
+	retrato.size = textura.get_size()
+	retrato.position.y = Y_RETRATO
 	var x_fuera: float = 240.0
-	var x_dentro: float = sprite_rival.position.x
+	var x_dentro: float = roundf(sprite_rival.position.x + (sprite_rival.size.x - retrato.size.x) / 2.0)
 	retrato.position.x = x_fuera if visible_ else x_dentro
 	retrato.visible = true
 	var tween: Tween = create_tween()

@@ -44,6 +44,7 @@ func _ready() -> void:
 	_sprite = SpriteDino.new()
 	_sprite.position = Vector2(4, ALTO_FRANJA + 3)
 	_sprite.size = Vector2(64, 64)
+	_sprite.clip_contents = true
 	add_child(_sprite)
 	if especie != null:
 		_sprite.mostrar_especie(especie)

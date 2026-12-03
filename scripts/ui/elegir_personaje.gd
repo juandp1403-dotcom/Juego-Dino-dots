@@ -34,7 +34,7 @@ func _ready() -> void:
 	for i: int in RETRATOS.size():
 		var retrato: TextureRect = TextureRect.new()
 		retrato.texture = RETRATOS[i]
-		retrato.position = Vector2(CENTROS[i] - 32.0, Y_RETRATO)
+		retrato.position = Vector2(CENTROS[i] - RETRATOS[i].get_width() / 2, Y_RETRATO + 64.0 - RETRATOS[i].get_height())
 		add_child(retrato)
 		_retratos.append(retrato)
 	_flecha = Label.new()

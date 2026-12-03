@@ -3,7 +3,7 @@ extends Control
 ## Puntos del equipo en combate (GDD 6.1): uno por dino, lleno si puede luchar y vacío si
 ## está debilitado. Así se ve cuántos dinos le quedan a cada lado.
 
-const COLOR_LLENO: Color = Color("#E8D9B5")
+const COLOR_LLENO: Color = Color("#E0603A")
 const COLOR_VACIO: Color = Color("#4A3826")
 const COLOR_BORDE: Color = Color("#2B1D12")
 const SEPARACION: float = 7.0

@@ -3,7 +3,7 @@
 Uso (desde la raíz del proyecto):  python tests/herramientas/pintar_mapas.py
 Lee los mapas de generar_niveles.gd (constante NIVELES) y los objetos de
 assets/sprites/mapas/objetos/ (los crea importar_arte_mapas.py).
-Salida: assets/sprites/mapas/<escena>.png, una por nivel. Las casillas de Godot solo ponen
+Salida: assets/sprites/mapas/<escena>.png, una por cada nivel sin imagen de referencia. Las casillas de Godot solo ponen
 las colisiones. Después de cambiar un mapa: este script, `godot --headless --import` y generar_niveles.gd.
 La paleta sale de las imágenes de referencia del autor.
 """
@@ -34,6 +34,8 @@ FLOR, FLOR_CENTRO = (0xF2, 0xE6, 0xD0), (0xE0, 0x6A, 0x3A)
 
 # Letra del mapa -> objeto. Se apoya en la base de su casilla, centrado.
 OBJETOS = {"o": "roca", "O": "rocas", "b": "arbusto", "r": "costillas", "c": "craneo", "f": "fogata", "R": "roble"}
+# Estos fondos salen directamente de las imágenes del autor (importar_arte_mapas.py).
+CON_REFERENCIA = ["Nivel0Prado", "Nivel1Guanaco"]
 VEGETACION = "TA|RGgb"
 # Robles que asoman del bosque del borde (solo adorno): centro x, base y.
 ROBLES_BORDE = {
@@ -278,5 +280,7 @@ def pintar(nombre: str, mapa: list) -> Image.Image:
 
 if __name__ == "__main__":
 	for nombre, escena, mapa in leer_niveles():
+		if nombre in CON_REFERENCIA:
+			continue
 		pintar(nombre, mapa).save(CARPETA / (escena + ".png"))
 		print("Fondo:", escena)

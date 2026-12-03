@@ -23,7 +23,7 @@ func _initialize() -> void:
 	await _captura("02_caminando")
 	_tecla(&"mover_arriba", false)
 	await _cuadros(30)
-	jugador.colocar(Vector2i(10, 14), Vector2i.RIGHT)
+	jugador.colocar(Vector2i(7, 5), Vector2i.RIGHT)
 	await _cuadros(5)
 	await _tocar(&"aceptar")
 	await _cuadros(70)
