@@ -19,6 +19,8 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 Catalogo="*res://scripts/autoload/catalogo.gd"
 EstadoJuego="*res://scripts/autoload/estado_juego.gd"
+Transicion="*res://scripts/autoload/transicion.gd"
+Dialogo="*res://scripts/autoload/dialogo.gd"
 
 [display]
 

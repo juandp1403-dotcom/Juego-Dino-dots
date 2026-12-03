@@ -1,0 +1,82 @@
+extends CanvasLayer
+## Autoload Dialogo: caja de texto del mapa, letra por letra, y preguntas con opciones
+## (GDD 12.1). Mientras está abierta, `activo` es true y el jugador no se mueve.
+## Uso:  await Dialogo.decir(["Primera página.", "Segunda."])
+##       var i: int = await Dialogo.preguntar("¿Guardar?", ["SÍ", "NO"])   # -1 = cancelado
+
+signal abierto
+signal cerrado
+
+const RECT_CAJA: Rect2 = Rect2(0, 112, 240, 48)
+const MARGEN_OPCIONES: Vector2 = Vector2(6, 5)
+const ALTO_FILA: float = 13.0
+
+var activo: bool = false
+var _caja: CajaTexto
+var _panel_opciones: Panel
+var _menu: MenuOpciones
+
+
+func _ready() -> void:
+	layer = 20
+	_caja = CajaTexto.new()
+	_caja.position = RECT_CAJA.position
+	_caja.size = RECT_CAJA.size
+	_caja.visible = false
+	add_child(_caja)
+	_panel_opciones = Panel.new()
+	_panel_opciones.visible = false
+	add_child(_panel_opciones)
+	_menu = MenuOpciones.new()
+	_menu.position = MARGEN_OPCIONES
+	_menu.alto_fila = ALTO_FILA
+	_panel_opciones.add_child(_menu)
+
+
+## Muestra los textos uno tras otro y espera a que el jugador los cierre.
+func decir(textos: Variant) -> void:
+	var lista: Array = textos if textos is Array else [textos]
+	_abrir()
+	for texto: Variant in lista:
+		await _caja.mostrar(String(texto))
+	await _cerrar()
+
+
+## Escribe la pregunta y muestra las opciones encima de la caja, a la derecha.
+## Devuelve el índice elegido, o -1 si se canceló (cuando `permite_cancelar`).
+func preguntar(texto: String, opciones: PackedStringArray, permite_cancelar: bool = true) -> int:
+	_abrir()
+	await _caja.mostrar(texto, 0.0, false, false)
+	var fuente: Font = _caja.get_theme_font(&"font", &"Label")
+	var tam: int = _caja.get_theme_font_size(&"font_size", &"Label")
+	var ancho: float = 0.0
+	for opcion: String in opciones:
+		ancho = maxf(ancho, fuente.get_string_size(opcion, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x)
+	ancho += MenuOpciones.ANCHO_CURSOR + MARGEN_OPCIONES.x * 2.0 + 2.0
+	var alto: float = opciones.size() * ALTO_FILA + MARGEN_OPCIONES.y * 2.0
+	_panel_opciones.size = Vector2(ceilf(ancho), alto)
+	_panel_opciones.position = Vector2(RECT_CAJA.end.x - _panel_opciones.size.x - 2.0, RECT_CAJA.position.y - alto - 2.0)
+	_menu.ancho_columna = ancho
+	_menu.permite_cancelar = permite_cancelar
+	_menu.indice = 0
+	_menu.configurar(opciones, 1)
+	_panel_opciones.visible = true
+	var eleccion: int = await _menu.elegir()
+	_panel_opciones.visible = false
+	await _cerrar()
+	return eleccion
+
+
+func _abrir() -> void:
+	activo = true
+	abierto.emit()
+	_caja.limpiar()
+	_caja.visible = true
+
+
+func _cerrar() -> void:
+	_caja.visible = false
+	# La pulsación que cerró la caja no debe llegar al jugador en el mismo cuadro.
+	await get_tree().process_frame
+	activo = false
+	cerrado.emit()

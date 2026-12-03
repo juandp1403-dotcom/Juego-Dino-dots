@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu_pausa.gd" id="1_menu_pausa"]
+
+[node name="MenuPausa" type="CanvasLayer"]
+layer = 15
+script = ExtResource("1_menu_pausa")

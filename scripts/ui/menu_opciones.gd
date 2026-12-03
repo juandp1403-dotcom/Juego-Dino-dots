@@ -83,6 +83,14 @@ func desactivar() -> void:
 	activo = false
 
 
+## Cancela desde fuera (p. ej. la tecla `menu` cierra el menú de pausa).
+func cancelar() -> void:
+	if activo:
+		activo = false
+		_resultado = -1
+		cancelado.emit()
+
+
 func _process(_delta: float) -> void:
 	if not activo or _opciones.is_empty() or Engine.get_process_frames() == _cuadro_activacion:
 		return

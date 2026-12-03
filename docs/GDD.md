@@ -614,6 +614,13 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 5 | En el combate tutorial, perder **no quita monedas** (`monedas_derrota = 0`): el dino se cura y el combate se repite (GDD 7.1). |
 | 5 | Mensajes de la interfaz: "¡No puedes usar X dos turnos seguidos!", "¡No quedan PA para este movimiento!", "No tendrá ningún efecto." (objeto con los PS llenos) y "Perdiste N monedas…". |
 | 5 | Interfaz provisional: cada dino es una caja de su `color_principal` con su nombre. El rival muestra un "ojo"; el del jugador está de espaldas. Las barras de PS son verde, amarilla o roja. La etiqueta "QUE" en rojo indica quemadura. |
+| 6 | **Arte provisional del mapa:** a pedido del autor, el mapa no usa cajas grises sino pixel art original y sencillo con la paleta ocre (casillas de 16×16 y jugador de 16×32 con 4 direcciones y 3 cuadros, Hombre y Mujer). Lo genera `tests/herramientas/generar_sprites_mapa.py`. Se reemplazará o pulirá en el Hito 10. Los dinos en combate siguen siendo cajas de color. |
+| 6 | El mapa del Nivel 0 se escribe como texto en `tests/herramientas/generar_nivel_0.gd`, que crea el TileSet (`assets/sprites/tiles/prado.tres`) y la escena `nivel_0_prado.tscn`. Volver a ejecutarlo sobrescribe la escena. |
+| 6 | Movimiento: 0.2 s por casilla. Una pulsación corta (menos de 0.09 s) hacia otro lado solo gira al jugador. Al chocar, anda en el sitio un momento. La casilla destino se revisa con una consulta de física (capas Muros, NPC e Interactuables). |
+| 6 | Las salidas se activan al terminar un paso sobre su casilla. Una salida sin destino muestra "Próximamente…". Al entrar a un nivel, el jugador aparece en el marcador indicado por la salida, o en su posición guardada si continúa una partida. |
+| 6 | El menú de pausa se cierra con `cancelar` o con `menu`. Opciones: DINOS (datos, stats y ataques con PA), MOCHILA (las pociones se pueden usar fuera de combate, como en Rojo Fuego), GUARDAR (con confirmación), SALIR (vuelve al inicio con confirmación) y CERRAR. |
+| 6 | Hasta el Hito 7, revisar el esqueleto muestra un texto provisional ("Es un esqueleto humano. A su lado hay una bolsa de piel."), que no forma parte de la historia. |
+| 6 | La pantalla de arranque (provisional hasta el Hito 9) ofrece Nueva partida (Hombre, va al Nivel 0), Continuar (si hay partida guardada), Probar combate y Salir, con una guía de teclas que se ilumina al pulsarlas. |
 
 ---
 

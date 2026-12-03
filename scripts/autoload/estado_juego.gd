@@ -37,6 +37,9 @@ var escena_actual: String = ""
 var posicion_jugador: Vector2i = Vector2i.ZERO
 var direccion_jugador: Vector2i = Vector2i.DOWN
 var partida_iniciada: bool = false
+## Marcador (Marker2D en Puntos) donde aparece el jugador al entrar a un nivel por una salida.
+## No se guarda: vacío = usar la posición guardada (o el punto Inicio).
+var punto_entrada: StringName = &""
 
 
 ## Empieza una partida nueva: genera las stats de todas las especies y el equipo de Steller.
@@ -75,6 +78,7 @@ func reiniciar() -> void:
 	posicion_jugador = Vector2i.ZERO
 	direccion_jugador = Vector2i.DOWN
 	partida_iniciada = false
+	punto_entrada = &""
 
 
 static func limpiar_nombre(texto: String, p_personaje: String) -> String:

@@ -40,12 +40,15 @@ func _ajustar() -> void:
 
 ## Muestra el texto. `ancho` limita el ancho de las líneas (0 = toda la caja).
 ## Si `auto` es true, la última página avanza sola tras un momento (o con `aceptar`).
-func mostrar(texto: String, ancho: float = 0.0, auto: bool = false) -> void:
+## Si `esperar_final` es false, la última página se queda escrita sin esperar (para preguntas).
+func mostrar(texto: String, ancho: float = 0.0, auto: bool = false, esperar_final: bool = true) -> void:
 	await get_tree().process_frame  # evita que la pulsación que abrió la caja la avance
 	var paginas: Array[String] = paginar(texto, ancho if ancho > 0.0 else _ancho_texto)
 	for i: int in paginas.size():
 		await _escribir(paginas[i])
 		var ultima: bool = i == paginas.size() - 1
+		if ultima and not esperar_final:
+			break
 		if ultima and auto:
 			await _esperar_autoavance()
 		else:
