@@ -76,7 +76,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `barra_ps.gd` (`BarraPS`): `fijar()` y `await animar_a()`. Emite la señal `valor_mostrado`.
 - La entrada se lee con `Input.is_action_just_pressed` dentro de corrutinas y de `_process`.
 - `scenes/combate/pantalla_combate.tscn` (`PantallaCombate`, CanvasLayer): `await pantalla.combatir(equipo, rivales, opciones)` devuelve `MotorCombate.Resultado`. Acciones LUCHAR / DINOS / MOCHILA (el menú recuerda la última). Opciones extra: `mensajes_primer_turno`, `premios_victoria` (String, `{"monedas":n}` o `{"objeto":id}`), `monedas_derrota` y `retrato_entrenador` (Texture2D: entra cuando el entrenador habla entre dinos y al ganar). Descuenta los objetos de `EstadoJuego` al usarlos. Los eventos del motor se encolan y se reproducen después; por eso "enviado" lleva los PS del momento en que salió el dino.
-- `scripts/combate/sprite_dino.gd` (`SpriteDino`): dibuja `sprite_frente` (64×64) a tamaño real, apoyado abajo. Con `de_espaldas`, usa `sprite_espalda` o el frente reflejado. Sin imagen, dibuja la caja de color.
+- `scripts/combate/sprite_dino.gd` (`SpriteDino`): dibuja `sprite_frente` a tamaño real (52 a 92 px), apoyado abajo. Con `de_espaldas`, usa `sprite_espalda` o el frente reflejado. Sin imagen, dibuja la caja de color.
 
 ## Pruebas
 - Pruebas de interfaz: simula teclas con `Input.parse_input_event(InputEventAction)`, NO con `Input.action_press()`, porque desde una corrutina la pulsación puede no verse. No pongas tipos de clases que usan autoloads (p. ej. `PantallaCombate`) en scripts `-s`: usa `Node`.
@@ -116,10 +116,11 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - El jugador ignora `aceptar` y `menu` en el primer cuadro de física tras un texto, un menú o una transición: si la pantalla va más rápido que la física (144 Hz), la tecla que cerró el texto volvía a hablar con el NPC.
 - `salida.gd` (`Salida`, Area2D capa 5): `destino`, `punto_destino`, `activa` y `mensaje_bloqueada`. Si no está activa, muestra el mensaje y el jugador retrocede.
 - **Cómo se ve un nivel:** nodo `Fondo` con `assets/sprites/mapas/<escena>.png` (240×160). Las capas `Suelo` y `Obstaculos` están ocultas y solo ponen las colisiones (TileSet `assets/sprites/tiles/prado.tres`, colores planos). Para cambiar un mapa o crear un nivel: editar `NIVELES` en `generar_niveles.gd` → `python tests/herramientas/pintar_mapas.py` → `godot --headless --path . --import` → ejecutar `generar_niveles.gd`.
-- Objetos del mapa: `assets/sprites/mapas/objetos/*.png`, recortados de las referencias con `python tests/herramientas/importar_arte_mapas.py "<carpeta>"` (también crea `assets/sprites/ui/titulo_fondo.png`).
-- Personajes: `python tests/herramientas/generar_sprites_mapa.py` (rejillas de texto; `dar_volumen()` pone el sombreado común).
-- Arte de referencia del autor (Gemini, en `C:\Users\ASUS\Pictures\Imagenes Dino-dots`, fuera del repositorio): `python tests/herramientas/importar_arte_gemini.py "<carpeta>"` crea `assets/sprites/dinos/<id>.png` y `assets/sprites/personajes/retratos/*.png` (64×64). Los retratos de Arthur, Josefina, Steller, Hombre y Mujer quedan listos (el Hito 10 usará los de Hombre y Mujer).
-- Hojas de NPC: `arthur.png` (cuadros de 22×32 por el bastón), `josefina.png` y `steller.png`.
+- **Arte del autor** (`C:\Users\ASUS\Pictures\Imagenes Dino-dots`, fuera del repositorio; allí también hay imágenes de Pokémon: NO usarlas). Son pixel art ampliado: `tests/herramientas/referencias.py` encuentra la cuadrícula y devuelve los píxeles originales. Siempre se usan esos píxeles, nunca una copia redibujada. Los tres importadores reciben la carpeta como argumento:
+  - `importar_arte_gemini.py`: dinos de combate (52 a 92 px) y retratos de cuerpo entero (`assets/sprites/personajes/retratos/`, también los de los NPC de los Niveles 2 a 5).
+  - `importar_personajes.py`: hojas del mapa (3 cuadros × 4 direcciones, celdas de 24×32; Arthur 32×32).
+  - `importar_arte_mapas.py`: fondos de los Niveles 0 y 1, objetos del mapa y fondo del título.
+- `generar_sprites_mapa.py` solo crea el atlas de colisiones y `pintar_mapas.py` solo pinta los niveles sin imagen de referencia.
 
 ## Interfaz
 - Fuente pixel original `assets/fuentes/dino_pixel.fnt` (11 px de alto, línea de 13 px). Se regenera con `python tests/herramientas/generar_fuente_pixel.py`.

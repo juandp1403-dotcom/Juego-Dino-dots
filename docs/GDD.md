@@ -769,7 +769,7 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 
 ## 15. Decisiones pendientes 🔴
 
-- [ ] ¿El jugador escribe su nombre? (propuesta: sí, 8 caracteres) Construido así en el Hito 10; falta que el autor lo confirme.
+- [x] ¿El jugador escribe su nombre? **Sí**, hasta 8 caracteres (confirmado por el autor el 2026-12-03).
 - [ ] Normalizar o no el ataque de Agua y Planta (sección 9.2).
 - [ ] Confirmar las interpretaciones de la sección 10.6 (Tsunami, Fotosíntesis, Octocontrol, Guillotina, Coletazo marino).
 - [ ] ¿La curación de Josefina es gratis?
@@ -870,6 +870,10 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 10 | **Elegir personaje:** Hombre o Mujer con sus retratos; después el nombre, con un teclado en pantalla (A–Z y Ñ, máximo 8 letras). Viene escrito Kum o Ara y basta con aceptar LISTO. `cancelar` borra y, sin letras, vuelve a la elección; desde ahí vuelve al título. |
 | 10 | El retrato del Hombre se regeneró **sin barba** (4.1) y los dos retratos sin restos del fondo gris. |
 | 10 | Textos redactados para el juego: "¿Quién eres?", "¿Cómo te llamas?" y las ayudas de teclas. |
+| Arte | **Píxeles originales de las referencias** (2026-12-03): las imágenes del autor son pixel art ampliado, así que `referencias.py` encuentra su cuadrícula exacta y toma un color por cuadro. Dinos, retratos, personajes del mapa, objetos y fondos de los Niveles 0 y 1 usan ahora esos píxeles, sin redibujar ni desenfocar. |
+| Arte | Los dinos de combate pasan de 64×64 a su tamaño nativo (de 52 a 92 px). Por eso se movieron las plataformas, la caja de PS del jugador y los puntos del equipo. El dino del jugador sigue siendo el frente reflejado: no hay arte de espaldas. |
+| Arte | El **Hombre lleva barba**, por decisión del autor. Reemplaza el "sin barba" de la sección 4.1 y del Hito 10. |
+| Arte | Los obstáculos del Nivel 1 se ajustaron a la imagen de referencia (arbusto, rocas y costillas en otras casillas). |
 
 ---
 
@@ -883,3 +887,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-02 | Hito 9: decisiones del equipo y del cambio de dino (pantalla del equipo, cambio obligado, puntos del equipo, textos del entrenador entre dinos, MOVER en el menú de pausa) anotadas en la sección 15.1. |
 | 2026-12-03 | Mejora visual con las referencias del autor (mapas, personajes, interfaz, título y combate) anotada en la sección 15.1 ("Arte"). |
 | 2026-12-03 | Hito 10: decisiones del título, la cinemática, la elección de personaje y el nombre anotadas en la sección 15.1. |
+| 2026-12-03 | Segunda mejora visual (píxeles originales de las referencias), Hombre con barba y nombre del jugador confirmado por el autor: anotados en la sección 15. |
