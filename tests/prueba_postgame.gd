@@ -150,8 +150,9 @@ func _comprobar_epilogo(tipo: int) -> void:
 
 func _continuar() -> void:
 	estado.reiniciar()
-	change_scene_to_file(TITULO)
-	await _fisica(8)
+	if current_scene == null or current_scene.scene_file_path != TITULO:
+		change_scene_to_file(TITULO)
+	await _esperar(func() -> bool: return current_scene != null and current_scene.scene_file_path == TITULO and current_scene._menu.activo)
 	await _tocar(&"aceptar")
 	await _esperar(func() -> bool: return current_scene != null and current_scene.scene_file_path != TITULO)
 

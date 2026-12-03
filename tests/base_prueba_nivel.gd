@@ -170,6 +170,7 @@ func _esperar_nodo(nombre: String) -> Node:
 
 func _mantener(accion: StringName, cuadros: int) -> void:
 	_tecla(accion, true)
+	Input.flush_buffered_events()   # si el PC va lento, soltar la tecla podría llegar a la vez que pulsarla
 	await _fisica(cuadros)
 	_tecla(accion, false)
 	await _fisica(2)

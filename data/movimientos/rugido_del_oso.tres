@@ -8,7 +8,7 @@ id = &"rugido_del_oso"
 nombre = "Rugido del oso"
 tipo = "Tierra"
 categoria = "Dano"
-potencia = 35
+potencia = 45
 pa_max = 15
 efectos = Array[Dictionary]([{
 "cambio": -1,

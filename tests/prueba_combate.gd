@@ -289,6 +289,7 @@ func _prueba_arctodus() -> void:
 	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
 	comprobar(_usos(MotorCombate.RIVAL) == 0 and _hay_mensaje("soltarse del abrazo"), "Abrazo de oso: actúa primero y el rival no se mueve")
+	comprobar(r.ps_actual < r.ps_max(), "Abrazo de oso hace daño")
 	comprobar(not motor.movimiento_seleccionable(motor.jugador, 0), "Abrazo de oso no se puede usar seguido")
 	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
 	comprobar(_usos(MotorCombate.RIVAL) == 1, "El abrazo dura un solo turno")
@@ -356,7 +357,8 @@ func _prueba_equipo() -> void:
 	comprobar(golpes.size() == 1 and golpes[0][0] == MotorCombate.JUGADOR and b.ps_actual < b.ps_max() and a.ps_actual == a.ps_max(),
 		"El rival ataca al dino que acaba de entrar")
 	comprobar(_usos(MotorCombate.JUGADOR) == 0, "Al cambiar, el jugador no ataca ese turno")
-	comprobar(luchador_a.etapas["atq"] == 0 and luchador_a.bloqueado == &"", "Al salir se pierden las etapas y el bloqueo")
+	comprobar(luchador_a.etapas["atq"] == 2 and luchador_a.bloqueado == &"", "Al salir se queda con sus etapas y pierde el bloqueo")
+	comprobar(_motor_equipo([a, b, c], [r]).jugador.etapas["atq"] == 0, "Un combate nuevo empieza sin etapas")
 	comprobar(luchador_a.quemadura_turnos == 2, "La quemadura se queda con el dino que sale y no avanza en el banco")
 	# Cambio imposible: se rechaza sin gastar el turno.
 	motor.elegir_accion({"tipo": "cambio", "indice": 1})

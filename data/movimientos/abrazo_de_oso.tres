@@ -7,7 +7,8 @@ script = ExtResource("1_arct")
 id = &"abrazo_de_oso"
 nombre = "Abrazo de oso"
 tipo = "Normal"
-categoria = "Estado"
+categoria = "Dano"
+potencia = 50
 precision = 75
 efectos = Array[Dictionary]([{
 "efecto": "prioridad"

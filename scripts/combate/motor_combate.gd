@@ -12,8 +12,8 @@ extends RefCounted
 ## Equipo (GDD 8.5 y 10.1.1): el jugador lleva hasta 5 dinos. Cambiar de dino gasta el turno;
 ## si su dino se debilita y le quedan otros, el motor pasa a CAMBIO_OBLIGADO y espera
 ## `elegir_cambio_obligado()`. El combate se pierde solo con todo el equipo debilitado.
-## Cada dino del equipo tiene su propio Luchador: la quemadura se queda con él al salir
-## (y solo avanza mientras lucha); las etapas, la recarga y el bloqueo se pierden.
+## Cada dino del equipo tiene su propio Luchador: las etapas y la quemadura se quedan con él al
+## salir (la quemadura solo avanza mientras lucha); la recarga y el bloqueo se pierden.
 
 signal mensaje(texto: String)
 signal ps_cambiado(lado: int, ps_actual: int, ps_max: int)
@@ -346,10 +346,8 @@ func _enviar_jugador(indice: int) -> void:
 	jugador_enviado.emit(jugador)
 
 
-## Al salir del combate, el dino pierde etapas, recarga y bloqueo; la quemadura se queda.
+## Al cambiar de dino, el que sale pierde la recarga y el bloqueo. Las etapas duran todo el combate.
 func _al_salir(luchador: Luchador) -> void:
-	for stat: String in Luchador.STATS_CON_ETAPA:
-		luchador.etapas[stat] = 0
 	luchador.debe_recargar = false
 	luchador.retrocedio = false
 	luchador.abrazado = false
@@ -379,9 +377,6 @@ func _usar_movimiento(usuario: Luchador, objetivo: Luchador, mov: Movimiento, in
 	match mov.categoria:
 		Movimiento.CATEGORIA_ESTADO:
 			_aplicar_etapas(usuario, objetivo, mov)
-			if mov.tiene_efecto(Movimiento.EFECTO_ABRAZO):
-				objetivo.abrazado = true
-				mensaje.emit("¡%s abrazó a %s con fuerza!" % [usuario.etiqueta, objetivo.etiqueta])
 		Movimiento.CATEGORIA_CURACION:
 			_curar_con_movimiento(usuario, mov)
 		_:
@@ -432,6 +427,9 @@ func _ataque_con_dano(usuario: Luchador, objetivo: Luchador, mov: Movimiento) ->
 		_aplicar_dano_directo(usuario, retroceso)
 
 	if not objetivo.esta_debilitado():
+		if mov.tiene_efecto(Movimiento.EFECTO_ABRAZO):
+			objetivo.abrazado = true
+			mensaje.emit("¡%s abrazó a %s con fuerza!" % [usuario.etiqueta, objetivo.etiqueta])
 		var quemar: Dictionary = mov.obtener_efecto(Movimiento.EFECTO_QUEMAR)
 		if not quemar.is_empty() and _probabilidad(int(quemar["prob"])):
 			_intentar_quemar(objetivo)

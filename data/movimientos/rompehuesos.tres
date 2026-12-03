@@ -8,7 +8,7 @@ id = &"rompehuesos"
 nombre = "RompeHuesos"
 tipo = "Tierra"
 categoria = "Dano"
-potencia = 90
+potencia = 100
 pa_max = 7
 efectos = Array[Dictionary]([{
 "efecto": "retroceso",

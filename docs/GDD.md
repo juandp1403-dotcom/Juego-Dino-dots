@@ -923,6 +923,8 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 15 | **Autor: cada ataque se ve y suena como dice su nombre.** Los 39 ataques tienen su propia animación (Trompada golpea con la trompa, Tsunami cruza la pantalla, Guillotina deja caer la hoja…) y su propio sonido, acompasado con ella. Corte Volcánico, que pega varias veces, se anima en cada golpe. Si el ataque falla, solo se oye pasar de largo. Reemplaza el sonido por tipo. |
 | 16 | **Exportar:** un solo archivo, `build/Dino-dots.exe` (Windows de 64 bits), con el juego dentro y la cabeza de T-Rey como icono. Las pruebas no se incluyen, así que **Probar combate** solo sale al jugar desde Godot. |
 | Autor | **Tercer ajuste de balance** (del documento de diseño): Carga pesada sube la defensa **1** punto (eran 2), Embestida potencia **35** (era 25), Fotosíntesis cura **50** (40), Llamado aurora **55** (45) y Placas vitales **50** (30). Cambia la tabla 9.1. |
+| Autor | **Cambios de estadística:** las subidas y bajadas duran **todo el combate**, también si el dino sale y vuelve a entrar. Al acabar el combate vuelve a sus estadísticas originales. Reemplaza lo que dicen las secciones 10.1.1 y 10.4. |
+| Autor | **Arctodus:** Abrazo de oso ahora hace daño (potencia **50**) además de dejar quieto al rival, Rugido del oso potencia **45** (era 35) y RompeHuesos **100** (90). |
 
 ---
 
@@ -949,3 +951,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Animación y sonido propios de cada ataque, a pedido del autor: anotado en la sección 15.1. |
 | 2026-12-03 | Hito 16: decisiones de la exportación anotadas en la sección 15.1. |
 | 2026-12-03 | Tercer ajuste de balance del autor, anotado en la sección 15.1. |
+| 2026-12-03 | Cambios de estadística durante todo el combate y ajuste de Arctodus, a pedido del autor: anotados en la sección 15.1. |
