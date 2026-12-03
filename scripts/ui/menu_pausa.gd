@@ -10,13 +10,18 @@ const ESCENA_TITULO: String = "res://scenes/arranque.tscn"
 enum Opcion { DINOS, MOCHILA, GUARDAR, SALIR, CERRAR }
 const OPCIONES: PackedStringArray = ["DINOS", "MOCHILA", "GUARDAR", "SALIR", "CERRAR"]
 const AYUDAS: PackedStringArray = [
-	"Mira los datos y los ataques de tu dino.",
+	"Mira a tu equipo y cambia su orden.",
 	"Revisa tus objetos y úsalos.",
 	"Guarda tu avance.",
 	"Vuelve a la pantalla de inicio.",
 	"Cierra este menú y sigue jugando.",
 ]
 const SI_NO: PackedStringArray = ["SÍ", "NO"]
+const OPCIONES_DINO: PackedStringArray = ["DATOS", "MOVER", "VOLVER"]
+const TEXTO_EQUIPO: String = "Elige un dino. El primero sale primero al combate."
+const TEXTO_MOVER: String = "¿Con qué dino cambias de lugar a %s?"
+const TEXTO_UN_SOLO_DINO: String = "Solo tienes un dino."
+const TEXTO_ELEGIR_OBJETIVO: String = "¿En qué dino usarás %s?"
 ## Cuadros en que se ignora `menu` tras abrir (la misma pulsación lo abrió).
 const CUADROS_DE_GRACIA: int = 1
 
@@ -26,6 +31,8 @@ var _ayuda: Label
 var _caja_ayuda: Panel
 var _cuadro_apertura: int = 0
 var _menu_activo: MenuOpciones = null
+## Para las pruebas: la pantalla del equipo abierta (o null).
+var pantalla_equipo: PantallaEquipo = null
 
 
 func _ready() -> void:
@@ -77,40 +84,34 @@ func _ver_dinos() -> void:
 	if EstadoJuego.equipo.is_empty():
 		await Dialogo.decir("Todavía no tienes ningún dino.")
 		return
-	var dino: DinoInstancia = EstadoJuego.dino_principal()
-	var hoja: Panel = _crear_panel(self, Rect2(0, 0, 240, 160))
-	# Fuera del combate, los dinos se ven como cartas.
-	var carta: CartaDino = CartaDino.new()
-	carta.position = Vector2(162, 6)
-	hoja.add_child(carta)
-	carta.mostrar(dino.especie)
-	_crear_etiqueta(hoja, "%s  Nv%d" % [dino.nombre_mayusculas(), dino.nivel], Vector2(8, 5))
-	_crear_etiqueta(hoja, "Tipo: %s" % dino.tipo(), Vector2(8, 18))
-	_crear_etiqueta(hoja, "PS %d/%d" % [dino.ps_actual, dino.ps_max()], Vector2(8, 31))
-	var barra: BarraPS = BarraPS.new()
-	barra.position = Vector2(70, 35)
-	barra.size = Vector2(84, 5)
-	hoja.add_child(barra)
-	barra.fijar(dino.ps_actual, dino.ps_max())
-	var columnas: Array[String] = ["atq", "def", "atqe", "defe", "vel"]
-	for i: int in columnas.size():
-		var stat: String = columnas[i]
-		var texto: String = "%s %d" % [DinoEspecie.NOMBRES_STATS[stat], dino.stats.get(stat, 0)]
-		_crear_etiqueta(hoja, texto, Vector2(8 + (i % 2) * 72, 45 + (i / 2) * 12))
-	_crear_etiqueta(hoja, "Ataques (Z o X: volver)", Vector2(8, 93))
-	var movimientos: Array[Movimiento] = dino.movimientos()
-	for i: int in movimientos.size():
-		var mov: Movimiento = movimientos[i]
-		var y: float = 108 + i * 12
-		_crear_etiqueta(hoja, "· " + mov.nombre, Vector2(8, y))
-		_crear_etiqueta(hoja, mov.tipo, Vector2(124, y))
-		var pa: String = "PA --" if mov.pa_max <= 0 else "PA %d/%d" % [dino.pa_actuales[i], mov.pa_max]
-		_crear_etiqueta(hoja, pa, Vector2(174, y))
+	pantalla_equipo = PantallaEquipo.new()
+	add_child(pantalla_equipo)
+	pantalla_equipo.configurar(EstadoJuego.equipo)
 	while true:
-		await get_tree().process_frame
-		if Input.is_action_just_pressed(&"aceptar") or Input.is_action_just_pressed(&"cancelar"):
+		var indice: int = await pantalla_equipo.elegir(TEXTO_EQUIPO)
+		if indice < 0:
 			break
-	hoja.queue_free()
+		var opcion: int = await pantalla_equipo.elegir_opcion(OPCIONES_DINO)
+		match opcion:
+			0:
+				await pantalla_equipo.ver_datos(indice)
+			1:
+				await _mover_dino(indice)
+	pantalla_equipo.queue_free()
+	pantalla_equipo = null
+
+
+## MOVER (GDD 6.2): cambia de lugar dos dinos del equipo. El primero sale primero al combate.
+func _mover_dino(origen: int) -> void:
+	if EstadoJuego.equipo.size() < 2:
+		await pantalla_equipo.avisar(TEXTO_UN_SOLO_DINO)
+		return
+	var destino: int = await pantalla_equipo.elegir(TEXTO_MOVER % EstadoJuego.equipo[origen].nombre_mayusculas())
+	if destino < 0 or destino == origen:
+		return
+	EstadoJuego.intercambiar_dinos(origen, destino)
+	pantalla_equipo.configurar(EstadoJuego.equipo)
+	pantalla_equipo.lista.indice = destino
 
 
 # ------------------------------------------------------------------ MOCHILA
@@ -149,22 +150,29 @@ func _ver_mochila() -> void:
 
 
 func _usar_objeto(id: StringName) -> void:
-	var dino: DinoInstancia = EstadoJuego.dino_principal()
-	if dino == null:
+	if EstadoJuego.equipo.is_empty():
 		await Dialogo.decir("Todavía no tienes ningún dino para usarlo.")
 		return
-	if dino.esta_debilitado():
-		await Dialogo.decir("%s está debilitado. Llévalo con una curandera." % dino.nombre_mayusculas())
-		return
-	if dino.ps_actual >= dino.ps_max():
-		await Dialogo.decir("No tendría ningún efecto.")
-		return
-	var respuesta: int = await Dialogo.preguntar("¿Usar %s en %s?" % [Objetos.nombre(id), dino.nombre_mayusculas()], SI_NO)
-	if respuesta != 0:
-		return
-	if EstadoJuego.quitar_objeto(id):
-		var curado: int = dino.curar_ps(Objetos.cura(id))
-		await Dialogo.decir("¡%s recuperó %d PS!" % [dino.nombre_mayusculas(), curado])
+	pantalla_equipo = PantallaEquipo.new()
+	add_child(pantalla_equipo)
+	pantalla_equipo.configurar(EstadoJuego.equipo)
+	while true:
+		var indice: int = await pantalla_equipo.elegir(TEXTO_ELEGIR_OBJETIVO % Objetos.nombre(id))
+		if indice < 0:
+			break
+		var dino: DinoInstancia = EstadoJuego.equipo[indice]
+		if dino.esta_debilitado():
+			await pantalla_equipo.avisar("%s está debilitado. Llévalo con una curandera." % dino.nombre_mayusculas())
+		elif dino.ps_actual >= dino.ps_max():
+			await pantalla_equipo.avisar("No tendría ningún efecto.")
+		elif EstadoJuego.quitar_objeto(id):
+			var curado: int = dino.curar_ps(Objetos.cura(id))
+			pantalla_equipo.configurar(EstadoJuego.equipo)
+			pantalla_equipo.lista.indice = indice
+			await pantalla_equipo.avisar("¡%s recuperó %d PS!" % [dino.nombre_mayusculas(), curado])
+			break
+	pantalla_equipo.queue_free()
+	pantalla_equipo = null
 
 
 # ------------------------------------------------------------------ GUARDAR / SALIR

@@ -11,8 +11,8 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 
 ## Estado actual
-- Último hito completado: **8 · Nivel 1 completo** ✅
-- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 9 · Equipo y cambio de dino**, cuando el autor lo pida.
+- Último hito completado: **9 · Equipo y cambio de dino** ✅
+- **GDD v2** (2026-12-02): el autor añadió la historia completa (Niveles 2 a 5 y dos finales), el equipo de hasta 5 dinos y **Dinos en lugar de Huir**. Los micro-hitos se renumeraron (GDD 14). Siguiente: **Hito 10 · Título, cinemática y elegir personaje**, cuando el autor lo pida.
 
 | Hito | Estado |
 |---|---|
@@ -25,7 +25,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 | 6 · Jugador y mapa | ✅ (`tests/prueba_mapa.gd`; manual: F5 → Nueva partida) |
 | 7 · Nivel 0 completo | ✅ (`tests/prueba_nivel_0.gd`; manual: F5 → Nueva partida → Z frente al esqueleto) |
 | 8 · Nivel 1 completo | ✅ (`tests/prueba_nivel_1.gd`; manual: F5 → Nueva partida → tutorial → salida norte) |
-| 9 · Equipo y cambio de dino | pendiente |
+| 9 · Equipo y cambio de dino | ✅ (`tests/prueba_combate.gd`, `tests/prueba_pantalla_combate.gd`, `tests/prueba_menu_equipo.gd`; manual: F6 en `tests/escenas/prueba_pantalla_combate.tscn` → "Rival de 3 dinos" / "Dar dino (máx 5)") |
 | 10 · Título, cinemática y elegir personaje | pendiente |
 | 11–14 · Niveles 2, 3, 4-5 y finales | pendientes |
 | 15 · Arte y sonido | pendiente (antes hay que acordar el arte y el sonido con el autor) |
@@ -38,7 +38,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 
 ## Autoloads
 - `Catalogo` (`scripts/autoload/catalogo.gd`): carga `data/especies` y `data/movimientos` con `ResourceLoader.list_directory`. API: `obtener_especie(id)`, `obtener_movimiento(id)`, `ids_especies()`, `especies_de_tipo(tipo)`, `movimiento_forcejeo()`.
-- `EstadoJuego` (`scripts/autoload/estado_juego.gd`): personaje, nombre, monedas, mochila, equipo (`Array[DinoInstancia]`), `stats_especies`, `equipo_steller`, banderas (`bolsa_abierta`, `tutorial_hecho`, `steller_vencido`), escena, posición y dirección. API: `nueva_partida()`, `dar_dino_inicial()`, `crear_dino()`, `crear_equipo_steller()`, `curar_equipo()`, `sumar_monedas()`/`restar_monedas()` (mínimo 0), `comprar()`, `quitar_objeto()`, `bandera()`/`poner_bandera()`, `guardar()`/`cargar()`/`existe_partida()`. Señales: `monedas_cambiadas` y `mochila_cambiada`. `ruta_guardado` se puede cambiar en las pruebas.
+- `EstadoJuego` (`scripts/autoload/estado_juego.gd`): personaje, nombre, monedas, mochila, equipo (`Array[DinoInstancia]`), `stats_especies`, `equipo_steller`, banderas (`bolsa_abierta`, `tutorial_hecho`, `steller_vencido`), escena, posición y dirección. API: `nueva_partida()`, `dar_dino_inicial()`, `crear_dino()`, `crear_equipo_steller()`, `agregar_dino(id) -> bool` (máximo `Balance.MAX_EQUIPO` = 5), `equipo_lleno()`, `intercambiar_dinos(a, b)`, `equipo_puede_luchar()`, `curar_equipo()`, `sumar_monedas()`/`restar_monedas()` (mínimo 0), `comprar()`, `quitar_objeto()`, `bandera()`/`poner_bandera()`, `guardar()`/`cargar()`/`existe_partida()`. Señales: `monedas_cambiadas` y `mochila_cambiada`. `ruta_guardado` se puede cambiar en las pruebas.
 - `Transicion` (`scripts/autoload/transicion.gd`, capa 100): `await cambiar_escena(ruta)` (fundido a negro de 0.3 s), `a_negro()`, `desde_negro()`. `ocupada` es true durante el cambio.
 - `Dialogo` (`scripts/autoload/dialogo.gd`, capa 20): `await decir(texto o [textos])`, `await preguntar(texto, opciones, permite_cancelar) -> int` (−1 = cancelado) y `await subtitulo(texto)` (texto centrado sobre la pantalla oscurecida). `activo` es true mientras está abierto.
 - Orden de los autoloads: Catalogo → EstadoJuego → Transicion → Dialogo.
@@ -56,21 +56,25 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 ## Combate (scripts/combate/)
 - `tabla_tipos.gd` (`TablaTipos`): `efectividad()`, `ataque_efectivo()` y `defensa_efectiva()` (9.2, con etapas).
 - `luchador.gd` (`Luchador`): DinoInstancia + etapas, `quemadura_turnos`, `debe_recargar`, `retrocedio`, `bloqueado` (no consecutivo) y `etiqueta` ("T-REY" / "TRICE rival").
-- `ia_rival.gd` (`IaRival`): `elegir(modo, propio, oponente, disponibles, rng)`, con los modos `suave`, `lider` y `azar`.
-- `motor_combate.gd` (`MotorCombate`, RefCounted): `MotorCombate.new(dino_jugador, rivales, opciones, rng)`, con las opciones `puede_huir`, `mensaje_no_huir`, `modo_ia`, `nombre_entrenador` y `criticos` (true por defecto; las pruebas de daño exacto lo apagan). Después `iniciar()` y `elegir_accion({"tipo":"movimiento","indice":i} | {"tipo":"objeto","id":&"pocion"} | {"tipo":"huir"})`. Corrige la acción solo si toca recargar o usar Forcejeo. Señales: `mensaje`, `ps_cambiado`, `golpe_recibido`, `movimiento_usado`, `estado_cambiado`, `etapa_cambiada`, `dino_debilitado`, `rival_enviado`, `objeto_usado` y `combate_terminado(Resultado)`. Consultas: `movimientos_disponibles()`, `movimiento_seleccionable()`, `debe_usar_forcejeo()`, `jugador_debe_recargar()`, `puede_usar_objeto()` y `ha_terminado()`.
+- `ia_rival.gd` (`IaRival`): `elegir(modo, propio, oponente, disponibles, rng)`, con los modos `suave`, `entrenador` (50 % el mejor), `lider` (70 %) y `azar`. Los rivales nunca cambian de dino.
+- `motor_combate.gd` (`MotorCombate`, RefCounted): `MotorCombate.new(equipo_jugador, rivales, opciones, rng)` (los dos son `Array[DinoInstancia]`), con las opciones `modo_ia`, `nombre_entrenador`, `textos_entre_dinos` (`{n: [textos]}`: lo que dice el entrenador después de que cae su dino n, desde 0) y `criticos` (true por defecto; las pruebas de daño exacto lo apagan). Ya no se puede huir. Después `iniciar()` y `elegir_accion({"tipo":"movimiento","indice":i} | {"tipo":"objeto","id":&"pocion","indice":dino} | {"tipo":"cambio","indice":dino})`. Un cambio no válido se ignora sin gastar el turno. El cambio y los objetos van primero. Corrige la acción solo si toca recargar o usar Forcejeo. Estado `CAMBIO_OBLIGADO` cuando cae el dino del jugador y le quedan otros: `esperando_cambio_obligado()` y `elegir_cambio_obligado(i)`. `equipo`, `indice_activo` y `jugador` (el activo). Señales: `mensaje`, `ps_cambiado`, `golpe_recibido`, `movimiento_usado`, `estado_cambiado`, `etapa_cambiada`, `dino_debilitado`, `rival_enviado`, `jugador_retirado`, `jugador_enviado`, `entrenador_habla(textos)`, `objeto_usado` y `combate_terminado(Resultado)`. Consultas: `movimientos_disponibles()`, `movimiento_seleccionable()`, `debe_usar_forcejeo()`, `jugador_debe_recargar()`, `puede_usar_objeto(id, indice)`, `puede_cambiar_a(i)`, `dinos_para_cambio()`, `estado_equipo_jugador()`/`estado_equipo_rival()` y `ha_terminado()`.
+- Al salir del combate, un dino pierde etapas, recarga y bloqueo; la quemadura se queda con él.
 - Golpe crítico (diseño del autor): 7.8 % por golpe que hace daño (`Balance.PROB_CRITICO`), ×1.5 (`MULTIPLICADOR_CRITICO`) y el mensaje "¡Un golpe crítico!" justo después del golpe. No aplica a curas, quemadura, retroceso ni al golpe propio.
 - OJO: si una lambda conectada a una señal del motor captura el propio motor, se forma un ciclo de referencias y se pierde memoria.
 
 ## Interfaz (scripts/ui/)
-- `caja_texto.gd` (`CajaTexto`, Panel): `await mostrar(texto, ancho, auto, esperar_final)` escribe letra por letra en páginas de 2 líneas, `fijar(texto)` lo muestra sin esperar y `limpiar()` lo borra.
+- `caja_texto.gd` (`CajaTexto`, Panel): `await mostrar(texto, ancho, auto, esperar_final)` escribe letra por letra en páginas de 2 líneas, `fijar(texto)` lo muestra sin esperar y `limpiar()` lo borra. `esperando` es true mientras espera `aceptar` (las pruebas pulsan solo entonces).
 - `menu_opciones.gd` (`MenuOpciones`, Control): `configurar(opciones, columnas, habilitadas)` y `await elegir()`, que devuelve el índice o −1. Ignora la entrada en el cuadro en que se activa, para que el `aceptar` que cerró un texto no elija nada. `cancelar()` lo cierra desde fuera.
-- `menu_pausa.gd` (`MenuPausa`, CanvasLayer capa 15, `scenes/ui/menu_pausa.tscn`): `await abrir()`. DINOS (con la carta del dino), MOCHILA (usar pociones), GUARDAR, SALIR y CERRAR.
+- `menu_pausa.gd` (`MenuPausa`, CanvasLayer capa 15, `scenes/ui/menu_pausa.tscn`): `await abrir()`. DINOS (pantalla del equipo con DATOS / MOVER / VOLVER), MOCHILA (la poción se usa eligiendo el dino), GUARDAR, SALIR y CERRAR. `pantalla_equipo` mientras está abierta.
+- `pantalla_equipo.gd` (`PantallaEquipo`, Panel 240×160): `configurar(dinos, activo)`, `await elegir(texto, permite_cancelar) -> int`, `await elegir_opcion(opciones) -> int` (submenú), `await avisar(texto)`, `esperando_aviso()` y `await ver_datos(i)`. Filas con nombre, nivel, tipo, LUCHANDO/DEBILITADO y barra de PS. La usan el combate y el menú de pausa.
+- `hoja_dino.gd` (`HojaDino`, Panel): hoja de datos (carta, stats y ataques con PA). `mostrar(dino)`, señal `cerrada`.
+- `puntos_equipo.gd` (`PuntosEquipo`): un punto por dino (lleno = puede luchar). `fijar(estados)`.
 - `carta_dino.gd` (`CartaDino`, Control 72×100): `mostrar(especie)`, `seleccionada` y `apagada`. `CartaDino.color_de_tipo(tipo)`. Fuera del combate, los dinos se ven así.
 - `elegir_inicial.gd` (`ElegirInicial`, CanvasLayer capa 12, `scenes/ui/elegir_inicial.tscn`): `await elegir([ids]) -> StringName`, con las cartas, el texto del tipo y la confirmación SÍ/NO. `ElegirInicial.descripcion_tipo(tipo)`.
 - `tienda.gd` (`Tienda`, CanvasLayer capa 12, `scenes/ui/tienda.tscn`): `await abrir([{"id": Objetos.POCION, "precio": 50}])`. Lista con precios, monedas, "Tienes: N", cantidad (arriba/abajo ±1 con vuelta, izquierda/derecha ±10, hasta lo que alcance) y confirmación SÍ/NO. La cantidad se lee en `_process`.
 - `barra_ps.gd` (`BarraPS`): `fijar()` y `await animar_a()`. Emite la señal `valor_mostrado`.
 - La entrada se lee con `Input.is_action_just_pressed` dentro de corrutinas y de `_process`.
-- `scenes/combate/pantalla_combate.tscn` (`PantallaCombate`, CanvasLayer): `await pantalla.combatir(dino, rivales, opciones)` devuelve `MotorCombate.Resultado`. Opciones extra: `mensajes_primer_turno`, `premios_victoria` (String, `{"monedas":n}` o `{"objeto":id}`) y `monedas_derrota`. Descuenta los objetos de `EstadoJuego` al usarlos.
+- `scenes/combate/pantalla_combate.tscn` (`PantallaCombate`, CanvasLayer): `await pantalla.combatir(equipo, rivales, opciones)` devuelve `MotorCombate.Resultado`. Acciones LUCHAR / DINOS / MOCHILA (el menú recuerda la última). Opciones extra: `mensajes_primer_turno`, `premios_victoria` (String, `{"monedas":n}` o `{"objeto":id}`), `monedas_derrota` y `retrato_entrenador` (Texture2D: entra cuando el entrenador habla entre dinos y al ganar). Descuenta los objetos de `EstadoJuego` al usarlos. Los eventos del motor se encolan y se reproducen después; por eso "enviado" lleva los PS del momento en que salió el dino.
 - `scripts/combate/sprite_dino.gd` (`SpriteDino`): dibuja `sprite_frente` (64×64) a tamaño real, apoyado abajo. Con `de_espaldas`, usa `sprite_espalda` o el frente reflejado. Sin imagen, dibuja la caja de color.
 
 ## Pruebas
@@ -82,18 +86,20 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `tests/prueba_base.gd` (`PruebaBase`): base con `comprobar()`. Sale con código 1 si algo falla.
 - `tests/prueba_catalogo.gd`: comprueba los 36 movimientos y las 14 especies contra el GDD.
 - `tests/prueba_generador_stats.gd`: 1000 generaciones por especie (suma, mínimo y perfil).
-- `tests/prueba_guardado.gd`: guardar, instancia nueva, cargar y comparar; monedas ≥ 0; guardado dañado.
+- `tests/prueba_guardado.gd`: guardar, instancia nueva, cargar y comparar; equipo de 5 (límite, orden e intercambio); monedas ≥ 0; guardado dañado.
 - `tests/prueba_tabla_tipos.gd`: tabla 9.1, estadísticas por tipo (9.2) y etapas.
-- `tests/prueba_combate.gd`: fórmula, golpe único, quemadura, retroceso, recarga, no consecutivo, robo de vida, multigolpe, Forcejeo, golpe propio de Cuello hoja, huir, objetos, etapas, cambio de rival, curación y 100 combates simulados.
+- `tests/prueba_combate.gd`: fórmula, golpe único, quemadura, retroceso, recarga, no consecutivo, robo de vida, multigolpe, Forcejeo, golpe propio de Cuello hoja, objetos sobre cualquier dino del equipo, cambio voluntario y obligado, textos entre dinos, etapas, cambio de rival, curación y 100 combates simulados con equipos de 1 a 3 dinos.
 - `tests/prueba_mapa.gd`: Nivel 0 con teclas simuladas: giro, choques, 220 pulsaciones al azar sin quedar entre casillas ni pisar obstáculos, esqueleto, salida norte (cerrada; luego ida y vuelta al Nivel 1), menú de pausa y posición guardada.
 - `tests/prueba_nivel_1.gd`: Nivel 1 con teclas simuladas: distribución (tiendas de pieles junto a Arthur y Josefina, no junto a Steller), tienda (cantidad, NO, cancelar, sin monedas), curar, perder contra Steller (−15, curado, junto a Josefina), ganar (+100, Superpoción, Steller se aparta), salida "Próximamente…", guardar y cargar.
 - Ayudantes de las pruebas de interfaz: espera 2 cuadros tras activarse un menú antes de pulsar (ignoran su cuadro de activación) y, en una pregunta, pulsa `aceptar` solo cuando la página está completa; si no, la pulsación puede elegir la primera opción.
 - Capturas del mapa: `godot_console --path . -s res://tests/herramientas/captura_mapa.gd -- <carpeta>`. Del evento del Nivel 0: `captura_nivel_0.gd -- <carpeta>`. Del Nivel 1 (Arthur, tienda, Josefina, Steller): `captura_nivel_1.gd -- <carpeta>`.
 - `tests/prueba_nivel_0.gd`: el Nivel 0 de inicio a fin con los 3 iniciales (cartas, NO en la confirmación, tutorial hasta ganar, monedas, banderas, salida abierta). Variables de entorno: `SOLO_INICIAL=t_rey` y `DEPURAR_PRUEBA=1`.
-- `tests/prueba_pantalla_combate.gd`: 3 combates completos en la interfaz con teclas al azar (tutorial, líder y normal); comprueba premios, castigos y objetos.
+- `tests/prueba_pantalla_combate.gd`: combates completos en la interfaz con teclas al azar (tutorial, líder y 3 contra 3); cambio por teclado (avisos, cancelar, poción a un dino del banco), cambio obligado y entrenador que habla entre dinos; premios, castigos y objetos.
+- `tests/prueba_menu_equipo.gd`: menú de pausa → DINOS (DATOS, MOVER) y MOCHILA (elegir el dino).
+- Capturas del equipo (3 contra 3 con Steller): `captura_equipo.gd -- <carpeta>`.
 
 ## Escenas principales
-- `scenes/arranque.tscn`: escena principal provisional (F5), hasta el título del Hito 9. Paisaje con volcán, menú (Nueva partida → Nivel 0 con Hombre, Continuar, Probar combate → `tests/escenas/prueba_pantalla_combate.tscn`, Salir) y guía de teclas dibujada como teclas que se iluminan.
+- `scenes/arranque.tscn`: escena principal provisional (F5), hasta el título del Hito 10. Paisaje con volcán, menú (Nueva partida → Nivel 0 con Hombre, Continuar, Probar combate → `tests/escenas/prueba_pantalla_combate.tscn`, Salir) y guía de teclas dibujada como teclas que se iluminan.
 - Los niveles los genera `tests/herramientas/generar_niveles.gd` (TileSet y las dos escenas) a partir de mapas en texto de **15×10 casillas** (una pantalla fija). Volver a ejecutarlo sobrescribe las escenas.
 - `scenes/niveles/nivel_0_prado.tscn` (script `scripts/niveles/nivel_0_prado.gd`, extiende `Nivel`): inicio en (7,8), esqueleto en (8,5)-(9,5) y salida norte en (7,0), cerrada hasta ganar el tutorial; lleva al Nivel 1 (punto `Sur`). Evento: bolsa → `ElegirInicial` → combate tutorial (IA suave, sin huir, sin perder monedas, se repite al perder) → subtítulo. `resultados_tutorial` guarda los resultados para las pruebas.
 - `scenes/niveles/nivel_1_guanaco.tscn` (script `scripts/niveles/nivel_1_guanaco.gd`): entrada sur (7,8), salida sur (7,9) al Nivel 0 (punto `Norte`), Arthur (4,4) y Josefina (10,4) junto a sus tiendas de pieles, Steller (7,1) tapando la salida norte (7,0, "Próximamente…"), cartel (8,1) y fogata. Al ganar, Steller camina a (6,1), un hueco cerrado por el cráneo y el arbusto, y se guarda `steller_vencido`. Al perder: negro, −15 monedas (lo hace la pantalla de combate), equipo curado y el jugador en el punto `JuntoJosefina` (10,5). `resultados_steller` guarda los resultados para las pruebas.
@@ -106,7 +112,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - El jugador ignora `aceptar` y `menu` en el primer cuadro de física tras un texto, un menú o una transición: si la pantalla va más rápido que la física (144 Hz), la tecla que cerró el texto volvía a hablar con el NPC.
 - `salida.gd` (`Salida`, Area2D capa 5): `destino`, `punto_destino`, `activa` y `mensaje_bloqueada`. Si no está activa, muestra el mensaje y el jugador retrocede.
 - TileSet `assets/sprites/tiles/prado.tres`: atlas de 8×6 casillas. Filas 0-1: casillas sueltas. Filas 2-3: camino con bordes. Filas 4-5: agua con orilla. Las variantes se eligen con la máscara de vecinos N=1, E=2, S=4, O=8. Las que bloquean tienen polígono de colisión en la capa 1. Sprites del mapa: `python tests/herramientas/generar_sprites_mapa.py`.
-- Arte de referencia del autor (Gemini, en `C:\Users\ASUS\Pictures\Imagenes Dino-dots`, fuera del repositorio): `python tests/herramientas/importar_arte_gemini.py "<carpeta>"` crea `assets/sprites/dinos/<id>.png` y `assets/sprites/personajes/retratos/*.png` (64×64). Los retratos de Arthur, Josefina, Steller, Hombre y Mujer quedan listos (el Hito 9 usará los de Hombre y Mujer).
+- Arte de referencia del autor (Gemini, en `C:\Users\ASUS\Pictures\Imagenes Dino-dots`, fuera del repositorio): `python tests/herramientas/importar_arte_gemini.py "<carpeta>"` crea `assets/sprites/dinos/<id>.png` y `assets/sprites/personajes/retratos/*.png` (64×64). Los retratos de Arthur, Josefina, Steller, Hombre y Mujer quedan listos (el Hito 10 usará los de Hombre y Mujer).
 - Sprites del mapa del Hito 8 (en `generar_sprites_mapa.py`): tienda de pieles 2×2 (atlas 11-14), fogata (15), `cartel.png` y las hojas de NPC `arthur.png` (cuadros de 22×32 por el bastón), `josefina.png` y `steller.png`.
 
 ## Interfaz

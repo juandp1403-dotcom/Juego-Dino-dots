@@ -72,6 +72,26 @@ func ejecutar() -> void:
 	comprobar(JSON.stringify(nuevo.stats_especies) == JSON.stringify(estado.stats_especies), "Stats de especies tras cargar")
 	nuevo.free()
 
+	# --- Equipo de hasta 5 dinos (GDD 8.5) ---
+	for id: StringName in [&"trice", &"t_rey", &"veloraz"]:
+		comprobar(estado.agregar_dino(id), "Se agrega %s al equipo" % id)
+	comprobar(estado.agregar_dino(&"ictiorey"), "Se agrega el quinto dino")
+	comprobar(estado.equipo.size() == Balance.MAX_EQUIPO and estado.equipo_lleno(), "El equipo tiene 5 dinos y está lleno")
+	comprobar(not estado.agregar_dino(&"carnivex") and estado.equipo.size() == 5, "No se puede pasar de 5 dinos")
+	estado.intercambiar_dinos(0, 3)
+	comprobar(estado.equipo[0].especie.id == &"veloraz" and estado.equipo[3].especie.id == &"mozza", "MOVER intercambia dos dinos")
+	estado.equipo[1].ps_actual = 0
+	comprobar(estado.equipo_puede_luchar(), "El equipo puede luchar con un dino debilitado")
+	estado.guardar()
+	var otro: Node = (load(SCRIPT_ESTADO) as GDScript).new()
+	otro.ruta_guardado = RUTA_PRUEBA
+	comprobar(otro.cargar(), "Se carga la partida con 5 dinos")
+	var orden: Array = otro.equipo.map(func(d: DinoInstancia) -> StringName: return d.especie.id)
+	comprobar(orden == [&"veloraz", &"trice", &"t_rey", &"mozza", &"ictiorey"], "El orden del equipo se guarda (%s)" % [orden])
+	comprobar(otro.equipo[1].ps_actual == 0, "El dino debilitado sigue debilitado tras cargar")
+	otro.free()
+	estado.equipo = [dino] as Array[DinoInstancia]
+
 	# --- Reglas de monedas ---
 	estado.monedas = 5
 	estado.restar_monedas(Balance.MONEDAS_DERROTA)

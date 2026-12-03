@@ -6,13 +6,19 @@ extends CanvasLayer
 ## Uso desde un nivel:
 ##   var pantalla: PantallaCombate = ESCENA.instantiate()
 ##   add_child(pantalla)
-##   var resultado: int = await pantalla.combatir(dino, rivales, opciones)
+##   var resultado: int = await pantalla.combatir(EstadoJuego.equipo, rivales, opciones)
 ##   pantalla.queue_free()
 ##
-## Opciones además de las del motor (puede_huir, mensaje_no_huir, modo_ia, nombre_entrenador):
+## Acciones (GDD 10.1): LUCHAR, DINOS (cambiar de dino, gasta el turno) y MOCHILA (objeto
+## sobre cualquier dino del equipo). No hay HUIR. Si el dino del jugador se debilita y le
+## quedan otros, la pantalla del equipo se abre sin poder cancelar (cambio obligado).
+##
+## Opciones además de las del motor (modo_ia, nombre_entrenador, textos_entre_dinos):
 ##   "mensajes_primer_turno": Array[String]  textos antes de la primera elección (tutorial)
 ##   "premios_victoria": Array  pasos tras "¡Ganaste!": String (texto), {"monedas": n}, {"objeto": id}
 ##   "monedas_derrota": int     monedas que se pierden al perder (GDD 11.3)
+##   "retrato_entrenador": Texture2D  el entrenador aparece con él cuando habla entre dinos
+##                                    y al perder (como en Rojo Fuego)
 
 signal combate_finalizado(resultado: int)
 
@@ -31,8 +37,18 @@ const DISTANCIA_EMBESTIDA: float = 6.0
 const SEGUNDOS_EMBESTIDA: float = 0.08
 const SEGUNDOS_DEBILITADO: float = 0.35
 const SEGUNDOS_FUNDIDO: float = 0.3
-const ACCIONES: PackedStringArray = ["LUCHAR", "MOCHILA", "HUIR"]
-enum Accion { LUCHAR, MOCHILA, HUIR }
+const ACCIONES: PackedStringArray = ["LUCHAR", "DINOS", "MOCHILA"]
+enum Accion { LUCHAR, DINOS, MOCHILA }
+const OPCIONES_DINO_COMBATE: PackedStringArray = ["CAMBIAR", "DATOS", "VOLVER"]
+const TEXTO_ELEGIR_DINO: String = "Elige un dino."
+const TEXTO_CAMBIO_OBLIGADO: String = "¿Qué dino enviarás a luchar?"
+const TEXTO_ELEGIR_OBJETIVO: String = "¿En qué dino usarás %s?"
+const TEXTO_YA_LUCHA: String = "¡%s ya está luchando!"
+const TEXTO_SIN_FUERZAS: String = "¡%s no tiene fuerzas para luchar!"
+const TEXTO_SIN_EFECTO: String = "No tendrá ningún efecto."
+const POSICION_PUNTOS_RIVAL: Vector2 = Vector2(12, 41)
+const POSICION_PUNTOS_JUGADOR: Vector2 = Vector2(130, 66)
+const SEGUNDOS_RETRATO: float = 0.3
 
 @onready var fondo: Control = $Fondo
 @onready var sprite_rival: SpriteDino = $SpriteRival
@@ -61,6 +77,11 @@ enum Accion { LUCHAR, MOCHILA, HUIR }
 
 var motor: MotorCombate
 var resultado: int = -1
+## Para las pruebas: la pantalla del equipo abierta (o null).
+var pantalla_equipo: PantallaEquipo = null
+var puntos_rival: PuntosEquipo
+var puntos_jugador: PuntosEquipo
+var retrato: TextureRect
 var _cola: Array[Dictionary] = []
 var _opciones: Dictionary = {}
 var _ids_mochila: Array[StringName] = []
@@ -72,15 +93,30 @@ func _ready() -> void:
 	menu_movimientos.seleccion_cambiada.connect(_actualizar_info_movimiento)
 	menu_mochila.seleccion_cambiada.connect(_actualizar_descripcion_mochila)
 	barra_jugador.valor_mostrado.connect(_al_cambiar_ps_jugador)
+	puntos_rival = PuntosEquipo.new()
+	puntos_rival.position = POSICION_PUNTOS_RIVAL
+	add_child(puntos_rival)
+	puntos_jugador = PuntosEquipo.new()
+	puntos_jugador.position = POSICION_PUNTOS_JUGADOR
+	add_child(puntos_jugador)
+	retrato = TextureRect.new()
+	retrato.position = sprite_rival.position
+	retrato.size = sprite_rival.size
+	retrato.visible = false
+	add_child(retrato)
+	# El texto, los menús y el fundido van por encima de los puntos y del retrato.
+	for nodo: Node in [caja_texto, panel_acciones, panel_movimientos, panel_info, panel_mochila, fundido]:
+		move_child(nodo, -1)
 	_ocultar_menus()
 
 
 ## Juega el combate completo y devuelve el resultado (MotorCombate.Resultado).
-func combatir(dino_jugador: DinoInstancia, rivales: Array[DinoInstancia], opciones: Dictionary = {}, rng: RandomNumberGenerator = null) -> int:
+## `equipo`: los dinos del jugador en orden (sale el primero que pueda luchar).
+func combatir(equipo: Array[DinoInstancia], rivales: Array[DinoInstancia], opciones: Dictionary = {}, rng: RandomNumberGenerator = null) -> int:
 	_opciones = opciones
 	if not opciones.has("forcejeo"):
 		opciones["forcejeo"] = Catalogo.movimiento_forcejeo()
-	motor = MotorCombate.new(dino_jugador, rivales, opciones, rng)
+	motor = MotorCombate.new(equipo, rivales, opciones, rng)
 	_conectar_motor()
 	_preparar_interfaz()
 	await _fundir(0.0)
@@ -91,6 +127,11 @@ func combatir(dino_jugador: DinoInstancia, rivales: Array[DinoInstancia], opcion
 		await caja_texto.mostrar(texto)
 
 	while not motor.ha_terminado():
+		if motor.esperando_cambio_obligado():
+			var indice: int = await _elegir_dino(true)
+			motor.elegir_cambio_obligado(indice)
+			await _procesar_cola()
+			continue
 		var accion: Dictionary = await _elegir_accion_jugador()
 		if accion.is_empty():
 			continue
@@ -111,19 +152,33 @@ func _conectar_motor() -> void:
 	motor.estado_cambiado.connect(func(l: int, q: bool) -> void: _cola.append({"tipo": "estado", "lado": l, "quemado": q}))
 	motor.dino_debilitado.connect(func(l: int) -> void: _cola.append({"tipo": "debilitado", "lado": l}))
 	motor.rival_enviado.connect(func(l: Luchador) -> void: _cola.append({"tipo": "rival", "dino": l.dino}))
+	motor.jugador_retirado.connect(func(_l: Luchador) -> void: _cola.append({"tipo": "retirada"}))
+	motor.jugador_enviado.connect(func(l: Luchador) -> void: _cola.append({"tipo": "enviado", "luchador": l, "ps": l.dino.ps_actual}))
+	motor.entrenador_habla.connect(func(t: Array) -> void: _cola.append({"tipo": "entrenador", "textos": t}))
 	motor.objeto_usado.connect(func(id: StringName) -> void: EstadoJuego.quitar_objeto(id))
 	motor.combate_terminado.connect(func(r: int) -> void: resultado = r)
 
 
 func _preparar_interfaz() -> void:
 	_mostrar_dino_rival(motor.rival.dino)
-	var dino: DinoInstancia = motor.jugador.dino
+	_mostrar_dino_jugador(motor.jugador)
+	_actualizar_puntos()
+	caja_texto.limpiar()
+
+
+## `ps` es el de cuando el dino salió (el turno ya está resuelto al reproducirse).
+func _mostrar_dino_jugador(luchador: Luchador, ps: int = -1) -> void:
+	var dino: DinoInstancia = luchador.dino
 	sprite_jugador.mostrar_especie(dino.especie)
 	nombre_jugador.text = dino.nombre_mayusculas()
 	nivel_jugador.text = "Nv%d" % dino.nivel
-	barra_jugador.fijar(dino.ps_actual, dino.ps_max())
-	quemado_jugador.visible = false
-	caja_texto.limpiar()
+	barra_jugador.fijar(dino.ps_actual if ps < 0 else ps, dino.ps_max())
+	quemado_jugador.visible = luchador.esta_quemado()
+
+
+func _actualizar_puntos() -> void:
+	puntos_rival.fijar(motor.estado_equipo_rival())
+	puntos_jugador.fijar(motor.estado_equipo_jugador())
 
 
 func _mostrar_dino_rival(dino: DinoInstancia) -> void:
@@ -151,13 +206,78 @@ func _elegir_accion_jugador() -> Dictionary:
 				var indice: int = await _elegir_movimiento()
 				if indice >= 0:
 					return {"tipo": MotorCombate.ACCION_MOVIMIENTO, "indice": indice}
+			Accion.DINOS:
+				var indice_dino: int = await _elegir_dino(false)
+				if indice_dino >= 0:
+					return {"tipo": MotorCombate.ACCION_CAMBIO, "indice": indice_dino}
 			Accion.MOCHILA:
 				var id: StringName = await _elegir_objeto()
 				if id != &"":
-					return {"tipo": MotorCombate.ACCION_OBJETO, "id": id}
-			Accion.HUIR:
-				return {"tipo": MotorCombate.ACCION_HUIR}
+					var objetivo: int = await _elegir_objetivo(id)
+					if objetivo >= 0:
+						return {"tipo": MotorCombate.ACCION_OBJETO, "id": id, "objetivo": objetivo}
 	return {}
+
+
+func _dinos_del_equipo() -> Array[DinoInstancia]:
+	var lista: Array[DinoInstancia] = []
+	for luchador: Luchador in motor.equipo:
+		lista.append(luchador.dino)
+	return lista
+
+
+func _abrir_pantalla_equipo() -> PantallaEquipo:
+	pantalla_equipo = PantallaEquipo.new()
+	add_child(pantalla_equipo)
+	move_child(fundido, -1)
+	pantalla_equipo.configurar(_dinos_del_equipo(), motor.indice_activo)
+	return pantalla_equipo
+
+
+func _cerrar_pantalla_equipo() -> void:
+	pantalla_equipo.queue_free()
+	pantalla_equipo = null
+
+
+## DINOS (GDD 6.2 y 10.1.1): devuelve el índice del dino que entra o -1 si se cancela.
+## En el cambio obligado no se puede cancelar.
+func _elegir_dino(obligado: bool) -> int:
+	var pantalla: PantallaEquipo = _abrir_pantalla_equipo()
+	var elegido: int = -1
+	while elegido < 0:
+		var indice: int = await pantalla.elegir(TEXTO_CAMBIO_OBLIGADO if obligado else TEXTO_ELEGIR_DINO, not obligado)
+		if indice < 0:
+			break
+		var opcion: int = await pantalla.elegir_opcion(OPCIONES_DINO_COMBATE)
+		match opcion:
+			0:
+				var dino: DinoInstancia = motor.equipo[indice].dino
+				if indice == motor.indice_activo:
+					await pantalla.avisar(TEXTO_YA_LUCHA % dino.nombre_mayusculas())
+				elif dino.esta_debilitado():
+					await pantalla.avisar(TEXTO_SIN_FUERZAS % dino.nombre_mayusculas())
+				else:
+					elegido = indice
+			1:
+				await pantalla.ver_datos(indice)
+	_cerrar_pantalla_equipo()
+	return elegido
+
+
+## Tras elegir un objeto: en qué dino del equipo se usa (-1 si se cancela).
+func _elegir_objetivo(id: StringName) -> int:
+	var pantalla: PantallaEquipo = _abrir_pantalla_equipo()
+	var elegido: int = -1
+	while elegido < 0:
+		var indice: int = await pantalla.elegir(TEXTO_ELEGIR_OBJETIVO % Objetos.nombre(id))
+		if indice < 0:
+			break
+		if motor.puede_usar_objeto(id, indice):
+			elegido = indice
+		else:
+			await pantalla.avisar(TEXTO_SIN_EFECTO)
+	_cerrar_pantalla_equipo()
+	return elegido
 
 
 func _elegir_movimiento() -> int:
@@ -211,11 +331,18 @@ func _elegir_objeto() -> StringName:
 		var id: StringName = _ids_mochila[indice]
 		if EstadoJuego.cantidad_objeto(id) <= 0:
 			await caja_texto.mostrar("No te queda ninguna %s." % Objetos.nombre(id))
-		elif not motor.puede_usar_objeto(id):
-			await caja_texto.mostrar("No tendrá ningún efecto.")
+		elif not _alguien_puede_usar(id):
+			await caja_texto.mostrar(TEXTO_SIN_EFECTO)
 		else:
 			return id
 	return &""
+
+
+func _alguien_puede_usar(id: StringName) -> bool:
+	for i: int in motor.equipo.size():
+		if motor.puede_usar_objeto(id, i):
+			return true
+	return false
 
 
 func _actualizar_descripcion_mochila(indice: int) -> void:
@@ -236,8 +363,18 @@ func _procesar_cola() -> void:
 		var evento: Dictionary = _cola.pop_front()
 		match evento["tipo"]:
 			"mensaje":
-				var auto: bool = not _cola.is_empty() and _cola[0]["tipo"] in ["movimiento", "golpe", "ps"]
-				await caja_texto.mostrar(evento["texto"], 0.0, auto)
+				var auto: bool = not _cola.is_empty() and _cola[0]["tipo"] in ["movimiento", "golpe", "ps", "retirada", "enviado"]
+				if not _cola.is_empty() and _cola[0]["tipo"] == "enviado":
+					# "¡Adelante, X!": el dino y su recuadro aparecen junto con el texto.
+					var enviado: Dictionary = _cola.pop_front()
+					_mostrar_dino_jugador(enviado["luchador"], enviado["ps"])
+					_actualizar_puntos()
+					var aparicion: Tween = _aparecer_tween(sprite_jugador)
+					await caja_texto.mostrar(evento["texto"], 0.0, auto)
+					if aparicion.is_running():
+						await aparicion.finished
+				else:
+					await caja_texto.mostrar(evento["texto"], 0.0, auto)
 			"movimiento":
 				await _embestir(evento["lado"])
 			"golpe":
@@ -250,9 +387,19 @@ func _procesar_cola() -> void:
 				etiqueta.visible = evento["quemado"]
 			"debilitado":
 				await _caer(evento["lado"])
+				_actualizar_puntos()
 			"rival":
 				_mostrar_dino_rival(evento["dino"])
+				_actualizar_puntos()
 				await _aparecer(sprite_rival)
+			"retirada":
+				await _retirar(sprite_jugador)
+			"enviado":
+				_mostrar_dino_jugador(evento["luchador"], evento["ps"])
+				_actualizar_puntos()
+				await _aparecer(sprite_jugador)
+			"entrenador":
+				await _hablar_entrenador(evento["textos"])
 
 
 func _sprite(lado: int) -> SpriteDino:
@@ -289,12 +436,47 @@ func _caer(lado: int) -> void:
 	sprite.position = origen
 
 
+func _retirar(sprite: SpriteDino) -> void:
+	var tween: Tween = create_tween()
+	tween.tween_property(sprite, "modulate:a", 0.0, SEGUNDOS_DEBILITADO)
+	await tween.finished
+	sprite.visible = false
+	sprite.modulate.a = 1.0
+
+
+## El entrenador rival aparece (con su retrato, si lo hay) y dice sus textos.
+func _hablar_entrenador(textos: Array) -> void:
+	await _mostrar_retrato(true)
+	for texto: Variant in textos:
+		await caja_texto.mostrar(String(texto))
+	await _mostrar_retrato(false)
+
+
+func _mostrar_retrato(visible_: bool) -> void:
+	var textura: Texture2D = _opciones.get("retrato_entrenador", null)
+	if textura == null:
+		return
+	retrato.texture = textura
+	var x_fuera: float = 240.0
+	var x_dentro: float = sprite_rival.position.x
+	retrato.position.x = x_fuera if visible_ else x_dentro
+	retrato.visible = true
+	var tween: Tween = create_tween()
+	tween.tween_property(retrato, "position:x", x_dentro if visible_ else x_fuera, SEGUNDOS_RETRATO)
+	await tween.finished
+	retrato.visible = visible_
+
+
 func _aparecer(sprite: SpriteDino) -> void:
+	await _aparecer_tween(sprite).finished
+
+
+func _aparecer_tween(sprite: SpriteDino) -> Tween:
 	sprite.modulate.a = 0.0
 	sprite.visible = true
 	var tween: Tween = create_tween()
 	tween.tween_property(sprite, "modulate:a", 1.0, SEGUNDOS_DEBILITADO)
-	await tween.finished
+	return tween
 
 
 func _al_cambiar_ps_jugador(ps: int) -> void:
@@ -306,6 +488,9 @@ func _al_cambiar_ps_jugador(ps: int) -> void:
 func _mostrar_final() -> void:
 	match resultado:
 		MotorCombate.Resultado.VICTORIA:
+			# Como en Rojo Fuego, el entrenador vencido aparece para hablar.
+			if not sprite_rival.visible:
+				await _mostrar_retrato(true)
 			for paso: Variant in _opciones.get("premios_victoria", [{"monedas": Balance.MONEDAS_VICTORIA}]):
 				if paso is String:
 					await caja_texto.mostrar(paso)

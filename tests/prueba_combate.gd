@@ -28,7 +28,9 @@ func ejecutar() -> void:
 	_prueba_multigolpe()
 	_prueba_forcejeo()
 	_prueba_retroceso_al_fallar()
-	_prueba_huir_y_objetos()
+	_prueba_objetos()
+	_prueba_equipo()
+	_prueba_textos_entre_dinos()
 	_prueba_etapas()
 	_prueba_cambio_de_rival()
 	_prueba_curacion()
@@ -73,7 +75,25 @@ func _motor(jugador: DinoInstancia, rivales: Array[DinoInstancia], opciones: Dic
 	objetos_usados.clear()
 	var opciones_motor: Dictionary = {"criticos": false}
 	opciones_motor.merge(opciones, true)
-	var motor: MotorCombate = MotorCombate.new(jugador, rivales, opciones_motor, rng)
+	return _crear_motor([jugador] as Array[DinoInstancia], rivales, opciones_motor)
+
+
+func _motor_equipo(equipo: Array, rivales: Array, opciones: Dictionary = {}) -> MotorCombate:
+	var opciones_motor: Dictionary = {"criticos": false}
+	opciones_motor.merge(opciones, true)
+	var lista_j: Array[DinoInstancia] = []
+	lista_j.assign(equipo)
+	var lista_r: Array[DinoInstancia] = []
+	lista_r.assign(rivales)
+	return _crear_motor(lista_j, lista_r, opciones_motor)
+
+
+func _crear_motor(equipo: Array[DinoInstancia], rivales: Array[DinoInstancia], opciones: Dictionary) -> MotorCombate:
+	mensajes.clear()
+	golpes.clear()
+	usados.clear()
+	objetos_usados.clear()
+	var motor: MotorCombate = MotorCombate.new(equipo, rivales, opciones, rng)
 	motor.mensaje.connect(func(t: String) -> void: mensajes.append(t))
 	motor.golpe_recibido.connect(func(l: int, d: int, a: int, b: int, _m: int) -> void: golpes.append([l, d, a, b]))
 	motor.movimiento_usado.connect(func(l: int, m: Movimiento) -> void: usados.append([l, m.id]))
@@ -98,7 +118,7 @@ func _usos(lado: int) -> int:
 func _prueba_formula() -> void:
 	var a: Luchador = Luchador.new(_dino(_especie(&"t_rey"), _stats(60, 50, 40, 70, 30, 80)), 0, "A")
 	var d: Luchador = Luchador.new(_dino(_especie(&"trice"), _stats(60, 50, 40, 70, 30, 80)), 1, "D")
-	var motor: MotorCombate = MotorCombate.new(a.dino, [d.dino] as Array[DinoInstancia], {}, rng)
+	var motor: MotorCombate = MotorCombate.new([a.dino] as Array[DinoInstancia], [d.dino] as Array[DinoInstancia], {}, rng)
 	var mov_normal: Movimiento = _mov(&"hojas_vibrantes", {"tipo": "Normal"})  # potencia 40
 	# 40 × (50/40) × 0.4 = 20
 	comprobar(motor.calcular_dano(a, d, mov_normal, 1.0) == 20, "Fórmula: 40 × 50/40 × 0.4 = 20")
@@ -261,13 +281,10 @@ func _prueba_retroceso_al_fallar() -> void:
 	comprobar(a.dino.ps_actual < a.dino.ps_max(), "El usuario perdió PS")
 
 
-func _prueba_huir_y_objetos() -> void:
+func _prueba_objetos() -> void:
 	var j: DinoInstancia = _dino(_especie(&"trice", ["meneo"]), _stats(100, 50, 50, 50, 50, 5))
 	var r: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(100, 50, 50, 50, 50, 99))
-	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia], {"puede_huir": false})
-	motor.elegir_accion({"tipo": "huir"})
-	comprobar(_hay_mensaje("¡Ahora no puedes huir!"), "En el tutorial no se puede huir")
-	comprobar(motor.estado == MotorCombate.Estado.ELEGIR_ACCION and motor.turno == 0, "Intentar huir no gasta el turno")
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
 	j.ps_actual = 50
 	comprobar(motor.puede_usar_objeto(Objetos.POCION), "Se puede usar una poción con PS incompletos")
 	motor.elegir_accion({"tipo": "objeto", "id": Objetos.POCION})
@@ -279,9 +296,122 @@ func _prueba_huir_y_objetos() -> void:
 	motor.elegir_accion({"tipo": "objeto", "id": Objetos.SUPERPOCION})
 	comprobar(j.ps_actual == j.ps_max(), "La curación no pasa del máximo")
 	comprobar(not motor.puede_usar_objeto(Objetos.POCION), "Con PS completos no se puede usar un objeto")
-	motor = _motor(j, [r] as Array[DinoInstancia], {"puede_huir": true})
-	motor.elegir_accion({"tipo": "huir"})
-	comprobar(motor.estado == MotorCombate.Estado.HUIDA, "Se puede huir cuando está permitido")
+	comprobar(not MotorCombate.Resultado.has("HUIDA") and not MotorCombate.Estado.has("HUIDA"), "Ya no existe Huir (GDD 10.1)")
+
+
+## Equipo y cambio de dino (GDD 8.5 y 10.1.1).
+func _prueba_equipo() -> void:
+	# Cambio voluntario: gasta el turno y el rival ataca al que entra.
+	var a: DinoInstancia = _dino(_especie(&"t_rey", ["meneo"]), _stats(100, 50, 50, 50, 50, 99))
+	var b: DinoInstancia = _dino(_especie(&"mozza", ["mordisco"]), _stats(100, 50, 50, 50, 50, 99))
+	var c: DinoInstancia = _dino(_especie(&"trice", ["embestida"]), _stats(100, 50, 50, 50, 50, 99))
+	var r: DinoInstancia = _dino(_especie(&"carnivex", [_mov(&"garrazo", {"precision": 100})]), _stats(200, 60, 60, 50, 60, 10))
+	var motor: MotorCombate = _motor_equipo([a, b, c], [r])
+	var retirados: Array = []
+	var enviados: Array = []
+	motor.jugador_retirado.connect(func(l: Luchador) -> void: retirados.append(l.dino))
+	motor.jugador_enviado.connect(func(l: Luchador) -> void: enviados.append(l.dino))
+	comprobar(motor.jugador.dino == a and motor.indice_activo == 0, "Sale el primer dino del equipo")
+	comprobar(motor.dinos_para_cambio() == ([1, 2] as Array[int]), "Se puede cambiar a los otros dos")
+	comprobar(not motor.puede_cambiar_a(0), "No se puede cambiar al que ya lucha")
+	motor.jugador.etapas["atq"] = 2
+	motor.jugador.bloqueado = &"meneo"
+	motor.jugador.quemadura_turnos = 2
+	var luchador_a: Luchador = motor.jugador
+	motor.elegir_accion({"tipo": "cambio", "indice": 1})
+	comprobar(motor.turno == 1, "Cambiar de dino gasta el turno")
+	comprobar(motor.jugador.dino == b and motor.indice_activo == 1, "Entra el dino elegido")
+	comprobar(retirados == [a] and enviados == [b], "Señales de retirada y entrada")
+	comprobar(mensajes.find("¡Vuelve, T-REY!") >= 0 and mensajes.find("¡Vuelve, T-REY!") < mensajes.find("¡Adelante, MOZZA!"), "Mensajes '¡Vuelve, X!' y '¡Adelante, Y!'")
+	comprobar(mensajes.find("¡Adelante, MOZZA!") < mensajes.find("¡CARNIVEX rival usó GARRAZO!"), "El cambio va antes que el ataque del rival, aunque el jugador sea más rápido")
+	comprobar(golpes.size() == 1 and golpes[0][0] == MotorCombate.JUGADOR and b.ps_actual < b.ps_max() and a.ps_actual == a.ps_max(),
+		"El rival ataca al dino que acaba de entrar")
+	comprobar(_usos(MotorCombate.JUGADOR) == 0, "Al cambiar, el jugador no ataca ese turno")
+	comprobar(luchador_a.etapas["atq"] == 0 and luchador_a.bloqueado == &"", "Al salir se pierden las etapas y el bloqueo")
+	comprobar(luchador_a.quemadura_turnos == 2, "La quemadura se queda con el dino que sale y no avanza en el banco")
+	# Cambio imposible: se rechaza sin gastar el turno.
+	motor.elegir_accion({"tipo": "cambio", "indice": 1})
+	comprobar(motor.turno == 1 and motor.estado == MotorCombate.Estado.ELEGIR_ACCION, "Cambiar al que ya lucha no gasta el turno")
+	c.ps_actual = 0
+	comprobar(not motor.puede_cambiar_a(2), "No se puede cambiar a un dino debilitado")
+	motor.elegir_accion({"tipo": "cambio", "indice": 2})
+	comprobar(motor.turno == 1, "Cambiar a un debilitado no gasta el turno")
+	# Al volver, la quemadura sigue con sus turnos.
+	motor.elegir_accion({"tipo": "cambio", "indice": 0})
+	comprobar(motor.jugador == luchador_a and motor.jugador.esta_quemado(), "Al volver a entrar sigue quemado")
+	comprobar(_hay_mensaje("¡T-REY sufre por la quemadura!"), "La quemadura vuelve a avanzar al luchar")
+
+	# Objeto sobre un dino del banco.
+	c.ps_actual = 0
+	b.ps_actual = 40
+	comprobar(motor.puede_usar_objeto(Objetos.POCION, 1), "Se puede curar a un dino del banco")
+	comprobar(not motor.puede_usar_objeto(Objetos.POCION, 2), "No se puede curar a un debilitado")
+	var ps_activo: int = motor.jugador.dino.ps_actual
+	motor.elegir_accion({"tipo": "objeto", "id": Objetos.POCION, "objetivo": 1})
+	comprobar(b.ps_actual == 60, "La poción cura al dino elegido del banco")
+	comprobar(_hay_mensaje("¡MOZZA recuperó 20 PS!"), "Mensaje de curación con el nombre del dino del banco")
+	comprobar(motor.jugador.dino.ps_actual <= ps_activo, "El dino que lucha no se cura")
+
+	# Recarga: mientras descansa no puede cambiar.
+	var fragua: Movimiento = _mov(&"fragua_viva", {"precision": 100})
+	var d1: DinoInstancia = _dino(_especie(&"dracobeast", [fragua]), _stats(200, 50, 200, 30, 200, 99))
+	var d2: DinoInstancia = _dino(_especie(&"mozza", ["mordisco"]), _stats(200, 50, 200, 50, 200, 99))
+	var lento: DinoInstancia = _dino(_especie(&"mamuthus", ["meneo"]), _stats(300, 50, 300, 50, 300, 10))
+	motor = _motor_equipo([d1, d2], [lento])
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(motor.jugador_debe_recargar(), "Fragua viva obliga a descansar")
+	motor.elegir_accion({"tipo": "cambio", "indice": 1})
+	comprobar(motor.jugador.dino == d1 and _hay_mensaje("necesita descansar"), "Un dino que descansa no puede cambiarse ese turno")
+
+	# Cambio obligado y derrota solo con todo el equipo debilitado.
+	var x: DinoInstancia = _dino(_especie(&"trice", ["meneo"]), _stats(20, 20, 20, 20, 20, 10))
+	var y: DinoInstancia = _dino(_especie(&"trice", ["meneo"]), _stats(20, 20, 20, 20, 20, 10))
+	var z: DinoInstancia = _dino(_especie(&"mozza", ["meneo"]), _stats(20, 20, 20, 20, 20, 10))
+	var fuerte: DinoInstancia = _dino(_especie(&"t_rey", [_mov(&"explosion_de_almas", {"precision": 100, "pa_max": 50})]), _stats(100, 50, 50, 900, 50, 99))
+	motor = _motor_equipo([x, y, z], [fuerte])
+	for dino: DinoInstancia in [x, y, z]:
+		dino.ps_actual = dino.ps_max() - 1
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(x.esta_debilitado() and motor.estado == MotorCombate.Estado.CAMBIO_OBLIGADO, "Si cae el dino y quedan otros, hay cambio obligado")
+	comprobar(not motor.ha_terminado(), "El combate sigue mientras quedan dinos")
+	comprobar(not motor.elegir_cambio_obligado(0), "No se puede enviar a un dino debilitado")
+	var turno_antes: int = motor.turno
+	comprobar(motor.elegir_cambio_obligado(2), "El cambio obligado acepta un dino que puede luchar")
+	comprobar(motor.jugador.dino == z and motor.estado == MotorCombate.Estado.ELEGIR_ACCION and motor.turno == turno_antes,
+		"El cambio obligado no gasta turno")
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	motor.elegir_cambio_obligado(1)
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(motor.estado == MotorCombate.Estado.DERROTA, "Se pierde cuando caen todos los dinos del equipo")
+	comprobar(_hay_mensaje("¡No te quedan dinos que puedan luchar!"), "Mensaje de equipo sin dinos")
+	comprobar(motor.estado_equipo_jugador() == ([false, false, false] as Array[bool]), "Puntos del equipo: los 3 debilitados")
+
+	# Empieza el primero que puede luchar.
+	var caido: DinoInstancia = _dino(_especie(&"trice", ["meneo"]), _stats(50, 50, 50, 50, 50, 50))
+	caido.ps_actual = 0
+	motor = _motor_equipo([caido, b], [r])
+	comprobar(motor.jugador.dino == b and _hay_mensaje("¡Adelante, MOZZA!"), "Si el primero está debilitado, sale el siguiente")
+
+
+## El entrenador habla antes de enviar a un dino concreto (Rosendo, Kelvin).
+func _prueba_textos_entre_dinos() -> void:
+	var j: DinoInstancia = _dino(_especie(&"t_rey", [_mov(&"explosion_de_almas", {"precision": 100, "pa_max": 50})]), _stats(100, 50, 50, 900, 50, 99))
+	var rivales: Array[DinoInstancia] = []
+	for id: StringName in [&"trice", &"parasiphon", &"brontopress"]:
+		rivales.append(_dino(_especie(id, ["meneo"]), _stats(60, 50, 50, 50, 10, 10)))
+	var motor: MotorCombate = _motor(j, rivales, {"nombre_entrenador": "Kelvin", "textos_entre_dinos": {2: ["¡No puede ser!"]}})
+	var dichos: Array = []
+	motor.entrenador_habla.connect(func(t: Array) -> void:
+		dichos.append(t)
+		mensajes.append("<habla>"))
+	comprobar(motor.estado_equipo_rival() == ([true, true, true] as Array[bool]), "Puntos del rival: 3 dinos")
+	while not motor.ha_terminado() and motor.turno < 10:
+		motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(dichos == [["¡No puede ser!"]], "El entrenador habla una sola vez (%s)" % [dichos])
+	var habla: int = mensajes.find("<habla>")
+	comprobar(habla > mensajes.find("¡Kelvin envía a PARASIPHON!") and habla < mensajes.find("¡Kelvin envía a BRONTOPRESS!"),
+		"Habla justo antes de enviar al tercer dino")
+	comprobar(motor.estado == MotorCombate.Estado.VICTORIA, "Victoria tras vencer a los 3")
 
 
 func _prueba_etapas() -> void:
@@ -388,23 +518,33 @@ func _simular_combates() -> void:
 		var stats_partida: Dictionary = {}
 		for id: StringName in ids:
 			stats_partida[id] = GeneradorStats.generar(catalogo.obtener_especie(id), rng)
-		var id_j: StringName = ids[rng.randi_range(0, ids.size() - 1)]
-		var jugador: DinoInstancia = _dino(catalogo.obtener_especie(id_j), stats_partida[id_j])
+		# Equipos de 1, 2 o 3 dinos por lado; solo los 1 contra 1 cuentan para el balance de turnos.
+		var tamano: int = [1, 2, 3][n % 3]
+		var es_lider: bool = tamano > 1
+		var equipo: Array[DinoInstancia] = []
 		var rivales: Array[DinoInstancia] = []
-		var es_lider: bool = n % 3 == 0
-		for k: int in (2 if es_lider else 1):
+		for k: int in tamano:
+			var id_j: StringName = ids[rng.randi_range(0, ids.size() - 1)]
+			equipo.append(_dino(catalogo.obtener_especie(id_j), stats_partida[id_j]))
 			var id_r: StringName = ids[rng.randi_range(0, ids.size() - 1)]
 			rivales.append(_dino(catalogo.obtener_especie(id_r), stats_partida[id_r]))
-		var motor: MotorCombate = MotorCombate.new(jugador, rivales, {
-			"modo_ia": IaRival.MODO_LIDER if es_lider else [IaRival.MODO_SUAVE, IaRival.MODO_AZAR][n % 2],
+		var motor: MotorCombate = MotorCombate.new(equipo, rivales, {
+			"modo_ia": IaRival.MODO_LIDER if es_lider else [IaRival.MODO_SUAVE, IaRival.MODO_AZAR, IaRival.MODO_ENTRENADOR][(n / 3) % 3],
 			"nombre_entrenador": "Steller" if es_lider else "",
-			"puede_huir": false, "forcejeo": forcejeo}, rng)
+			"textos_entre_dinos": {1: ["¡Sigue!"]}, "forcejeo": forcejeo}, rng)
 		motor.golpe_recibido.connect(func(_lado: int, _d: int, antes: int, despues: int, ps_max: int) -> void:
 			if antes >= ps_max and despues <= 0:
 				cayeron["n"] += 1)
 		motor.iniciar()
 		var modo_jugador: String = [IaRival.MODO_LIDER, IaRival.MODO_AZAR][n % 2]
 		while not motor.ha_terminado() and motor.turno < MAX_TURNOS:
+			if motor.esperando_cambio_obligado():
+				motor.elegir_cambio_obligado(motor.dinos_para_cambio()[0])
+				continue
+			var opciones_cambio: Array[int] = motor.dinos_para_cambio()
+			if not opciones_cambio.is_empty() and rng.randf() < 0.1:
+				motor.elegir_accion({"tipo": "cambio", "indice": opciones_cambio[rng.randi_range(0, opciones_cambio.size() - 1)]})
+				continue
 			var indice: int = IaRival.elegir(modo_jugador, motor.jugador, motor.rival, motor.movimientos_disponibles(motor.jugador), rng)
 			motor.elegir_accion({"tipo": "movimiento", "indice": maxi(indice, 0)})
 		if motor.ha_terminado():

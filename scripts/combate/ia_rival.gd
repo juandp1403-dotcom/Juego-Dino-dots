@@ -5,6 +5,8 @@ extends RefCounted
 const MODO_SUAVE: String = "suave"
 const MODO_LIDER: String = "lider"
 const MODO_AZAR: String = "azar"
+## Entrenadores que no son líderes (subordinado, Alfi, Lucía): como el líder, pero 50 % / 50 %.
+const MODO_ENTRENADOR: String = "entrenador"
 
 
 ## Devuelve el índice del movimiento elegido entre `disponibles`, o -1 si no hay ninguno
@@ -22,8 +24,9 @@ static func elegir(modo: String, propio: Luchador, oponente: Luchador, disponibl
 			if not de_dano.is_empty() and rng.randf() < Balance.IA_SUAVE_PROB_MAS_DEBIL:
 				return _extremo(de_dano, propio, oponente, false)
 			return candidatos[rng.randi_range(0, candidatos.size() - 1)]
-		MODO_LIDER:
-			if rng.randf() < Balance.IA_LIDER_PROB_MEJOR:
+		MODO_LIDER, MODO_ENTRENADOR:
+			var prob: float = Balance.IA_LIDER_PROB_MEJOR if modo == MODO_LIDER else Balance.IA_ENTRENADOR_PROB_MEJOR
+			if rng.randf() < prob:
 				return _extremo(candidatos, propio, oponente, true)
 			return candidatos[rng.randi_range(0, candidatos.size() - 1)]
 		_:

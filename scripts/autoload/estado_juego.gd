@@ -110,6 +110,39 @@ func dino_principal() -> DinoInstancia:
 	return equipo[0] if not equipo.is_empty() else null
 
 
+## Agrega un dino al final del equipo (regalos, bestia). Devuelve false si el equipo
+## ya tiene Balance.MAX_EQUIPO dinos (GDD 8.5).
+func agregar_dino(id_especie: StringName) -> bool:
+	if equipo_lleno():
+		return false
+	var dino: DinoInstancia = crear_dino(id_especie)
+	if dino == null:
+		return false
+	equipo.append(dino)
+	return true
+
+
+func equipo_lleno() -> bool:
+	return equipo.size() >= Balance.MAX_EQUIPO
+
+
+## MOVER del menú de pausa: cambia de lugar dos dinos del equipo.
+func intercambiar_dinos(a: int, b: int) -> void:
+	if a < 0 or b < 0 or a >= equipo.size() or b >= equipo.size():
+		return
+	var dino: DinoInstancia = equipo[a]
+	equipo[a] = equipo[b]
+	equipo[b] = dino
+
+
+## True si al menos un dino del equipo puede luchar.
+func equipo_puede_luchar() -> bool:
+	for dino: DinoInstancia in equipo:
+		if not dino.esta_debilitado():
+			return true
+	return false
+
+
 func crear_equipo_steller() -> Array[DinoInstancia]:
 	var lista: Array[DinoInstancia] = []
 	for id: StringName in equipo_steller:
@@ -253,7 +286,8 @@ func desde_diccionario(datos: Dictionary) -> bool:
 		if dino == null:
 			push_warning("EstadoJuego: dino dañado en el guardado")
 			return false
-		equipo_leido.append(dino)
+		if equipo_leido.size() < Balance.MAX_EQUIPO:
+			equipo_leido.append(dino)
 
 	reiniciar()
 	personaje = datos.get("personaje", PERSONAJE_HOMBRE)

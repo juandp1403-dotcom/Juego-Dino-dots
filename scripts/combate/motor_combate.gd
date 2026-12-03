@@ -5,8 +5,15 @@ extends RefCounted
 ## mientras se resuelve el turno). Así la lógica se puede probar sin la interfaz.
 ##
 ## Máquina de estados (GDD 12.3):
-## INTRO → ELEGIR_ACCION → RESOLVER_TURNO → FIN_DE_TURNO → (ELEGIR_ACCION | CAMBIO_RIVAL | VICTORIA | DERROTA | HUIDA)
-## (ELEGIR_MOVIMIENTO y MOCHILA son submenús de la interfaz dentro de ELEGIR_ACCION.)
+## INTRO → ELEGIR_ACCION → RESOLVER_TURNO → FIN_DE_TURNO
+##       → (ELEGIR_ACCION | CAMBIO_RIVAL | CAMBIO_OBLIGADO | VICTORIA | DERROTA)
+## (ELEGIR_MOVIMIENTO, ELEGIR_DINO y MOCHILA son submenús de la interfaz dentro de ELEGIR_ACCION.)
+##
+## Equipo (GDD 8.5 y 10.1.1): el jugador lleva hasta 5 dinos. Cambiar de dino gasta el turno;
+## si su dino se debilita y le quedan otros, el motor pasa a CAMBIO_OBLIGADO y espera
+## `elegir_cambio_obligado()`. El combate se pierde solo con todo el equipo debilitado.
+## Cada dino del equipo tiene su propio Luchador: la quemadura se queda con él al salir
+## (y solo avanza mientras lucha); las etapas, la recarga y el bloqueo se pierden.
 
 signal mensaje(texto: String)
 signal ps_cambiado(lado: int, ps_actual: int, ps_max: int)
@@ -17,12 +24,17 @@ signal estado_cambiado(lado: int, quemado: bool)
 signal etapa_cambiada(lado: int, stat: String, etapa: int)
 signal dino_debilitado(lado: int)
 signal rival_enviado(luchador: Luchador)
+## El dino del jugador vuelve (cambio voluntario; en el obligado ya estaba debilitado).
+signal jugador_retirado(luchador: Luchador)
+signal jugador_enviado(luchador: Luchador)
+## El entrenador rival habla antes de enviar a su siguiente dino (Rosendo, Kelvin).
+signal entrenador_habla(textos: Array)
 ## El jugador usó un objeto: quien creó el motor debe descontarlo de la mochila.
 signal objeto_usado(id: StringName)
 signal combate_terminado(resultado: int)
 
-enum Estado { INTRO, ELEGIR_ACCION, RESOLVER_TURNO, FIN_DE_TURNO, CAMBIO_RIVAL, VICTORIA, DERROTA, HUIDA }
-enum Resultado { VICTORIA, DERROTA, HUIDA }
+enum Estado { INTRO, ELEGIR_ACCION, RESOLVER_TURNO, FIN_DE_TURNO, CAMBIO_RIVAL, CAMBIO_OBLIGADO, VICTORIA, DERROTA }
+enum Resultado { VICTORIA, DERROTA }
 
 const RUTA_FORCEJEO: String = "res://data/movimientos/forcejeo.tres"
 
@@ -31,7 +43,7 @@ const RIVAL: int = 1
 
 const ACCION_MOVIMIENTO: String = "movimiento"
 const ACCION_OBJETO: String = "objeto"
-const ACCION_HUIR: String = "huir"
+const ACCION_CAMBIO: String = "cambio"
 const ACCION_RECARGAR: String = "recargar"
 const ACCION_FORCEJEO: String = "forcejeo"
 
@@ -41,39 +53,49 @@ const NOMBRES_STATS_LARGOS: Dictionary[String, String] = {
 }
 
 var estado: Estado = Estado.INTRO
+## El equipo del jugador, en orden. `jugador` es el que está luchando.
+var equipo: Array[Luchador] = []
+var indice_activo: int = 0
 var jugador: Luchador
 var rival: Luchador
+## Todos los dinos del rival en su orden (para los puntos del equipo).
+var dinos_rivales: Array[DinoInstancia] = []
 var rivales_pendientes: Array[DinoInstancia] = []
 var turno: int = 0
 var rng: RandomNumberGenerator
 
 ## Opciones del combate.
-var puede_huir: bool = true
-var mensaje_no_huir: String = "¡Ahora no puedes huir!"
 var modo_ia: String = IaRival.MODO_LIDER
 var nombre_entrenador: String = ""
 var movimiento_forcejeo: Movimiento
 ## Golpes críticos activos (las pruebas de daño exacto los apagan).
 var criticos: bool = true
+## {índice del dino rival (0 = el primero): [textos]} que dice el entrenador antes de enviarlo.
+var textos_entre_dinos: Dictionary = {}
+
+var _rivales_enviados: int = 0
 
 
-## opciones: {"puede_huir": bool, "mensaje_no_huir": String, "modo_ia": String,
-##            "nombre_entrenador": String, "forcejeo": Movimiento, "criticos": bool}
-func _init(dino_jugador: DinoInstancia, dinos_rivales: Array[DinoInstancia], opciones: Dictionary = {}, p_rng: RandomNumberGenerator = null) -> void:
+## opciones: {"modo_ia": String, "nombre_entrenador": String, "forcejeo": Movimiento,
+##            "criticos": bool, "textos_entre_dinos": {int: Array[String]}}
+func _init(dinos_jugador: Array[DinoInstancia], p_dinos_rivales: Array[DinoInstancia], opciones: Dictionary = {}, p_rng: RandomNumberGenerator = null) -> void:
 	rng = p_rng
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
-	puede_huir = opciones.get("puede_huir", true)
-	mensaje_no_huir = opciones.get("mensaje_no_huir", mensaje_no_huir)
 	modo_ia = opciones.get("modo_ia", IaRival.MODO_LIDER)
 	nombre_entrenador = opciones.get("nombre_entrenador", "")
 	movimiento_forcejeo = opciones.get("forcejeo", null)
 	criticos = opciones.get("criticos", true)
+	textos_entre_dinos = opciones.get("textos_entre_dinos", {})
 	if movimiento_forcejeo == null:
 		movimiento_forcejeo = load(RUTA_FORCEJEO) as Movimiento
-	jugador = Luchador.new(dino_jugador, JUGADOR, dino_jugador.nombre_mayusculas())
-	rivales_pendientes = dinos_rivales.duplicate()
+	for dino: DinoInstancia in dinos_jugador:
+		equipo.append(Luchador.new(dino, JUGADOR, dino.nombre_mayusculas()))
+	indice_activo = maxi(0, _primer_disponible())
+	jugador = equipo[indice_activo]
+	dinos_rivales = p_dinos_rivales.duplicate()
+	rivales_pendientes = p_dinos_rivales.duplicate()
 	rival = _siguiente_rival()
 
 
@@ -85,12 +107,16 @@ func iniciar() -> void:
 	else:
 		mensaje.emit("¡%s quiere luchar!" % nombre_entrenador)
 		mensaje.emit("¡%s envía a %s!" % [nombre_entrenador, rival.dino.nombre_mayusculas()])
+	if jugador.esta_debilitado():
+		push_error("MotorCombate: el jugador no tiene dinos que puedan luchar")
+		_terminar(Resultado.DERROTA)
+		return
 	mensaje.emit("¡Adelante, %s!" % jugador.etiqueta)
 	estado = Estado.ELEGIR_ACCION
 
 
 func ha_terminado() -> bool:
-	return estado in [Estado.VICTORIA, Estado.DERROTA, Estado.HUIDA]
+	return estado in [Estado.VICTORIA, Estado.DERROTA]
 
 
 # --- Consultas para la interfaz ---
@@ -119,27 +145,60 @@ func jugador_debe_recargar() -> bool:
 	return jugador.debe_recargar
 
 
-## Un objeto se puede usar si el dino no está debilitado y no tiene los PS al máximo.
-func puede_usar_objeto(_id: StringName) -> bool:
-	return not jugador.esta_debilitado() and not jugador.ps_completos()
+## Un objeto se puede usar en un dino del equipo que no esté debilitado ni con los PS al máximo.
+## `indice` = posición en el equipo (-1 = el que está luchando).
+func puede_usar_objeto(_id: StringName, indice: int = -1) -> bool:
+	if indice < 0:
+		indice = indice_activo
+	if indice >= equipo.size():
+		return false
+	return not equipo[indice].esta_debilitado() and not equipo[indice].ps_completos()
+
+
+## True si el dino `indice` del equipo puede entrar a luchar (no debilitado ni ya luchando).
+func puede_cambiar_a(indice: int) -> bool:
+	return indice >= 0 and indice < equipo.size() and indice != indice_activo and not equipo[indice].esta_debilitado()
+
+
+## Índices del equipo que pueden entrar a luchar.
+func dinos_para_cambio() -> Array[int]:
+	var lista: Array[int] = []
+	for i: int in equipo.size():
+		if puede_cambiar_a(i):
+			lista.append(i)
+	return lista
+
+
+func esperando_cambio_obligado() -> bool:
+	return estado == Estado.CAMBIO_OBLIGADO
+
+
+## Para los puntos del equipo: true = puede luchar, false = debilitado.
+func estado_equipo_jugador() -> Array[bool]:
+	var lista: Array[bool] = []
+	for luchador: Luchador in equipo:
+		lista.append(not luchador.esta_debilitado())
+	return lista
+
+
+func estado_equipo_rival() -> Array[bool]:
+	var lista: Array[bool] = []
+	for dino: DinoInstancia in dinos_rivales:
+		lista.append(not dino.esta_debilitado())
+	return lista
 
 
 # --- Turno ---
 
-## Acción del jugador: {"tipo":"movimiento","indice":i} | {"tipo":"objeto","id":&"pocion"} |
-## {"tipo":"huir"} | {"tipo":"recargar"} | {"tipo":"forcejeo"}.
-## Si el dino debe recargar o no tiene PA, el motor corrige la acción.
+## Acción del jugador: {"tipo":"movimiento","indice":i} | {"tipo":"objeto","id":&"pocion","objetivo":i} |
+## {"tipo":"cambio","indice":i} | {"tipo":"recargar"} | {"tipo":"forcejeo"}.
+## Si el dino debe recargar o no tiene PA, el motor corrige la acción. Un cambio imposible
+## (a un dino debilitado o al que ya lucha) se ignora sin gastar el turno.
 func elegir_accion(accion: Dictionary) -> void:
 	if estado != Estado.ELEGIR_ACCION:
 		push_error("MotorCombate: elegir_accion() fuera de ELEGIR_ACCION")
 		return
-	var tipo_accion: String = accion.get("tipo", "")
-	if tipo_accion == ACCION_HUIR:
-		if not puede_huir:
-			mensaje.emit(mensaje_no_huir)
-			return
-		mensaje.emit("¡Escapaste sin problemas!")
-		_terminar(Resultado.HUIDA)
+	if accion.get("tipo", "") == ACCION_CAMBIO and not jugador.debe_recargar and not puede_cambiar_a(int(accion.get("indice", -1))):
 		return
 
 	estado = Estado.RESOLVER_TURNO
@@ -147,30 +206,40 @@ func elegir_accion(accion: Dictionary) -> void:
 	var accion_jugador: Dictionary = _corregir_accion(jugador, accion)
 	var accion_rival: Dictionary = _accion_de_la_ia()
 
-	# Objetos primero; después, por Velocidad (empate al azar).
+	# Cambios de dino y objetos primero; después, por Velocidad (empate al azar).
 	var orden: Array = []
-	if accion_jugador["tipo"] == ACCION_OBJETO:
-		orden = [[jugador, accion_jugador], [rival, accion_rival]]
+	if accion_jugador["tipo"] in [ACCION_OBJETO, ACCION_CAMBIO]:
+		orden = [[true, accion_jugador], [false, accion_rival]]
 	elif _actua_primero(jugador, rival):
-		orden = [[jugador, accion_jugador], [rival, accion_rival]]
+		orden = [[true, accion_jugador], [false, accion_rival]]
 	else:
-		orden = [[rival, accion_rival], [jugador, accion_jugador]]
+		orden = [[false, accion_rival], [true, accion_jugador]]
 
 	for par: Array in orden:
-		var luchador: Luchador = par[0]
 		if jugador.esta_debilitado() or rival.esta_debilitado():
 			break
+		# Se busca el luchador al ejecutar: tras un cambio, el rival ataca al dino que entró.
+		var luchador: Luchador = jugador if par[0] else rival
 		_ejecutar(luchador, par[1])
 		_anunciar_debilitados()
 
 	_fin_de_turno()
 
 
+## Respuesta al cambio obligado: el dino `indice` entra a luchar (no gasta turno).
+func elegir_cambio_obligado(indice: int) -> bool:
+	if estado != Estado.CAMBIO_OBLIGADO or not puede_cambiar_a(indice):
+		return false
+	_enviar_jugador(indice)
+	estado = Estado.ELEGIR_ACCION
+	return true
+
+
 func _corregir_accion(luchador: Luchador, accion: Dictionary) -> Dictionary:
 	if luchador.debe_recargar:
 		return {"tipo": ACCION_RECARGAR}
 	var tipo_accion: String = accion.get("tipo", "")
-	if tipo_accion == ACCION_OBJETO:
+	if tipo_accion == ACCION_OBJETO or tipo_accion == ACCION_CAMBIO:
 		return accion
 	if debe_usar_forcejeo(luchador):
 		return {"tipo": ACCION_FORCEJEO}
@@ -204,7 +273,9 @@ func _ejecutar(luchador: Luchador, accion: Dictionary) -> void:
 			luchador.debe_recargar = false
 			mensaje.emit("¡%s necesita descansar!" % luchador.etiqueta)
 		ACCION_OBJETO:
-			_usar_objeto(StringName(accion["id"]))
+			_usar_objeto(StringName(accion["id"]), int(accion.get("objetivo", indice_activo)))
+		ACCION_CAMBIO:
+			_cambiar_jugador(int(accion["indice"]))
 		ACCION_FORCEJEO:
 			if luchador.retrocedio:
 				_anunciar_retroceso(luchador)
@@ -223,12 +294,40 @@ func _anunciar_retroceso(luchador: Luchador) -> void:
 	mensaje.emit("¡%s retrocedió y no pudo moverse!" % luchador.etiqueta)
 
 
-func _usar_objeto(id: StringName) -> void:
+func _usar_objeto(id: StringName, indice: int) -> void:
+	var destino: Luchador = equipo[clampi(indice, 0, equipo.size() - 1)]
 	objeto_usado.emit(id)
 	mensaje.emit("¡Usaste %s!" % Objetos.nombre(id))
-	var curado: int = jugador.dino.curar_ps(Objetos.cura(id))
-	ps_cambiado.emit(JUGADOR, jugador.dino.ps_actual, jugador.dino.ps_max())
-	mensaje.emit("¡%s recuperó %d PS!" % [jugador.etiqueta, curado])
+	var curado: int = destino.dino.curar_ps(Objetos.cura(id))
+	if destino == jugador:
+		ps_cambiado.emit(JUGADOR, jugador.dino.ps_actual, jugador.dino.ps_max())
+	mensaje.emit("¡%s recuperó %d PS!" % [destino.etiqueta, curado])
+
+
+## Cambio voluntario: el dino activo vuelve y entra el elegido.
+func _cambiar_jugador(indice: int) -> void:
+	mensaje.emit("¡Vuelve, %s!" % jugador.etiqueta)
+	jugador_retirado.emit(jugador)
+	_enviar_jugador(indice)
+
+
+func _enviar_jugador(indice: int) -> void:
+	_al_salir(jugador)
+	indice_activo = indice
+	jugador = equipo[indice]
+	jugador.retrocedio = false
+	mensaje.emit("¡Adelante, %s!" % jugador.etiqueta)
+	jugador_enviado.emit(jugador)
+
+
+## Al salir del combate, el dino pierde etapas, recarga y bloqueo; la quemadura se queda.
+func _al_salir(luchador: Luchador) -> void:
+	for stat: String in Luchador.STATS_CON_ETAPA:
+		luchador.etapas[stat] = 0
+	luchador.debe_recargar = false
+	luchador.retrocedio = false
+	luchador.bloqueado = &""
+	luchador.no_consecutivo_este_turno = &""
 
 
 func _usar_movimiento(usuario: Luchador, objetivo: Luchador, mov: Movimiento, indice: int) -> void:
@@ -433,19 +532,26 @@ func _fin_de_turno() -> void:
 		luchador.bloqueado = luchador.no_consecutivo_este_turno
 		luchador.no_consecutivo_este_turno = &""
 
-	if jugador.esta_debilitado():
+	if _primer_disponible() < 0:
+		if equipo.size() > 1:
+			mensaje.emit("¡No te quedan dinos que puedan luchar!")
 		mensaje.emit("¡Perdiste el combate!")
 		_terminar(Resultado.DERROTA)
-	elif rival.esta_debilitado():
+		return
+	if rival.esta_debilitado():
 		if rivales_pendientes.is_empty():
 			mensaje.emit("¡Ganaste!")
 			_terminar(Resultado.VICTORIA)
-		else:
-			estado = Estado.CAMBIO_RIVAL
-			rival = _siguiente_rival()
-			mensaje.emit("¡%s envía a %s!" % [nombre_entrenador, rival.dino.nombre_mayusculas()])
-			rival_enviado.emit(rival)
-			estado = Estado.ELEGIR_ACCION
+			return
+		estado = Estado.CAMBIO_RIVAL
+		var textos: Array = textos_entre_dinos.get(_rivales_enviados, [])
+		if not textos.is_empty():
+			entrenador_habla.emit(textos)
+		rival = _siguiente_rival()
+		mensaje.emit("¡%s envía a %s!" % [nombre_entrenador, rival.dino.nombre_mayusculas()])
+		rival_enviado.emit(rival)
+	if jugador.esta_debilitado():
+		estado = Estado.CAMBIO_OBLIGADO
 	else:
 		estado = Estado.ELEGIR_ACCION
 
@@ -458,19 +564,22 @@ func _anunciar_debilitados() -> void:
 			mensaje.emit("¡%s se debilitó!" % luchador.etiqueta)
 
 
+## Primer dino del equipo que puede luchar (-1 si ninguno).
+func _primer_disponible() -> int:
+	for i: int in equipo.size():
+		if not equipo[i].esta_debilitado():
+			return i
+	return -1
+
+
 func _siguiente_rival() -> Luchador:
 	var dino: DinoInstancia = rivales_pendientes.pop_front()
+	_rivales_enviados += 1
 	return Luchador.new(dino, RIVAL, "%s rival" % dino.nombre_mayusculas())
 
 
 func _terminar(resultado: Resultado) -> void:
-	match resultado:
-		Resultado.VICTORIA:
-			estado = Estado.VICTORIA
-		Resultado.DERROTA:
-			estado = Estado.DERROTA
-		Resultado.HUIDA:
-			estado = Estado.HUIDA
+	estado = Estado.VICTORIA if resultado == Resultado.VICTORIA else Estado.DERROTA
 	combate_terminado.emit(resultado)
 
 

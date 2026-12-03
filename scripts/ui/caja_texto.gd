@@ -12,6 +12,8 @@ const MARGEN: Vector2 = Vector2(8, 9)
 const SEGUNDOS_AUTOAVANCE: float = 0.6
 const PERIODO_PARPADEO: float = 0.5
 
+## True mientras espera `aceptar` para pasar el texto (lo usan las pruebas).
+var esperando: bool = false
 var _etiqueta: Label
 var _indicador: Label
 var _ancho_texto: float = 0.0
@@ -108,12 +110,14 @@ func _escribir(pagina: String) -> void:
 
 func _esperar_aceptar() -> void:
 	var tiempo: float = 0.0
+	esperando = true
 	while true:
 		await get_tree().process_frame
 		tiempo += get_process_delta_time()
 		_indicador.visible = fmod(tiempo, PERIODO_PARPADEO * 2.0) < PERIODO_PARPADEO
 		if Input.is_action_just_pressed(&"aceptar"):
 			break
+	esperando = false
 	_indicador.visible = false
 
 

@@ -41,13 +41,18 @@ const FORCEJEO_FRACCION: float = 0.25
 # --- IA (GDD 10.7) ---
 const IA_SUAVE_PROB_MAS_DEBIL: float = 0.60
 const IA_LIDER_PROB_MEJOR: float = 0.70
+const IA_ENTRENADOR_PROB_MEJOR: float = 0.50
 
 # --- Economía (GDD 11) ---
 const MONEDAS_INICIALES: int = 150
 const MONEDAS_VICTORIA: int = 25
 const MONEDAS_DERROTA: int = 15
-const MONEDAS_STELLER: int = 100
+## Vencer a un líder (Steller, Rosendo o Kelvin) da 100 en lugar de 25.
+const MONEDAS_LIDER: int = 100
 const PRECIO_POCION: int = 50
 const POCIONES_INICIALES: int = 5
 const CURA_POCION: int = 20
 const CURA_SUPERPOCION: int = 40
+
+# --- Equipo (GDD 8.5) ---
+const MAX_EQUIPO: int = 5

@@ -37,7 +37,7 @@ const TEXTOS_STELLER_RETO: Array[String] = [
 const TEXTO_STELLER_VICTORIA_1: String = "Wow si que eres fuerte, de seguro eres un líder nato."
 const TEXTO_STELLER_VICTORIA_2: String = "Jajajaja he perdido, por eso te entrego esto: Super pocion"
 const TEXTO_STELLER_SUERTE: String = "Suerte en tu viaje guerrero."
-const TEXTO_NO_HUIR_LIDER: String = "¡No puedes huir de un combate contra un líder!"
+const RETRATO_STELLER: Texture2D = preload("res://assets/sprites/personajes/retratos/steller.png")
 const TEXTOS_CARTEL: Array[String] = ["TRIBU GUANACO", "Al norte: tierras sin explorar."]
 
 ## Para las pruebas: resultados de los combates contra Steller (en orden).
@@ -89,26 +89,24 @@ func _hablar_con_steller(_jugador: Node) -> void:
 	if EstadoJuego.bandera(EstadoJuego.BANDERA_STELLER_VENCIDO):
 		await Dialogo.decir(TEXTO_STELLER_SUERTE)
 		return
-	var dino: DinoInstancia = EstadoJuego.dino_principal()
-	if dino == null:
+	if EstadoJuego.equipo.is_empty():
 		return
 	await Dialogo.decir(TEXTOS_STELLER_RETO)
 	var opciones: Dictionary = {
 		"modo_ia": IaRival.MODO_LIDER,
 		"nombre_entrenador": "Steller",
-		"puede_huir": false,
-		"mensaje_no_huir": TEXTO_NO_HUIR_LIDER,
+		"retrato_entrenador": RETRATO_STELLER,
 		"premios_victoria": [
 			TEXTO_STELLER_VICTORIA_1,
 			TEXTO_STELLER_VICTORIA_2,
 			{"objeto": Objetos.SUPERPOCION},
-			{"monedas": Balance.MONEDAS_STELLER},
+			{"monedas": Balance.MONEDAS_LIDER},
 			TEXTO_STELLER_SUERTE,
 		],
 	}
 	var pantalla: PantallaCombate = ESCENA_COMBATE.instantiate()
 	add_child(pantalla)
-	var resultado: int = await pantalla.combatir(dino, EstadoJuego.crear_equipo_steller(), opciones)
+	var resultado: int = await pantalla.combatir(EstadoJuego.equipo, EstadoJuego.crear_equipo_steller(), opciones)
 	resultados_steller.append(resultado)
 	if resultado == MotorCombate.Resultado.VICTORIA:
 		pantalla.queue_free()

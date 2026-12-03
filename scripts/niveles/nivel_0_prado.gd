@@ -31,10 +31,9 @@ const TEXTOS_TUTORIAL: Array[String] = [
 	"El Fuego vence a la Planta, la Planta vence al Agua y el Agua vence al Fuego. Tierra contra Tierra también es muy eficaz.",
 	"En cada turno eliges una de 3 acciones.",
 	"LUCHAR: aparecen los 4 ataques de tu dino. Cada ataque tiene PA: las veces que lo puedes usar.",
+	"DINOS: aparece tu equipo. Puedes cambiar de dino, pero cambiar gasta tu turno.",
 	"MOCHILA: ahí están tus pociones (empiezas con 5). Cada una cura 20 PS.",
-	"HUIR: sirve para salir de un combate, pero de este no puedes huir.",
 ]
-const TEXTO_NO_HUIR: String = "¡Ahora no puedes huir!"
 const TEXTO_REINTENTO: String = "¡%s se recuperó! Vuelve a intentarlo."
 ## Subtítulo final, con las palabras de la historia ("…aventuras y peleas nuevas").
 const TEXTO_FINAL: String = "Hacia arriba encontrarás un mundo lleno de aventuras y peleas nuevas."
@@ -78,7 +77,7 @@ func _revisar_esqueleto(_jugador: Node) -> void:
 	await Dialogo.subtitulo(TEXTO_FINAL)
 
 
-## Combate tutorial (GDD 7.1): IA suave, sin huir, sin perder monedas; se repite hasta ganar.
+## Combate tutorial (GDD 7.1): IA suave y sin perder monedas; se repite hasta ganar.
 func _combate_tutorial() -> void:
 	var dino: DinoInstancia = EstadoJuego.dino_principal()
 	var id_rival: StringName = RIVAL_TUTORIAL.get(dino.especie.id, &"trice")
@@ -87,15 +86,13 @@ func _combate_tutorial() -> void:
 	while true:
 		var opciones: Dictionary = {
 			"modo_ia": IaRival.MODO_SUAVE,
-			"puede_huir": false,
-			"mensaje_no_huir": TEXTO_NO_HUIR,
 			"monedas_derrota": 0,
 		}
 		if primera_vez:
 			opciones["mensajes_primer_turno"] = TEXTOS_TUTORIAL
 		var pantalla: PantallaCombate = ESCENA_COMBATE.instantiate()
 		add_child(pantalla)
-		var resultado: int = await pantalla.combatir(dino, [EstadoJuego.crear_dino(id_rival)] as Array[DinoInstancia], opciones)
+		var resultado: int = await pantalla.combatir(EstadoJuego.equipo, [EstadoJuego.crear_dino(id_rival)] as Array[DinoInstancia], opciones)
 		pantalla.queue_free()
 		resultados_tutorial.append(resultado)
 		if resultado == MotorCombate.Resultado.VICTORIA:

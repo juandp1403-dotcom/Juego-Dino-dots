@@ -36,7 +36,7 @@
 | Vista | 2D, desde arriba, con movimiento por cuadrícula ✅ |
 | Plataforma | PC con Windows 🟡 |
 | Jugadores | 1, sin conexión |
-| Contenido de esta versión | La historia completa ✅: cinemática + **Nivel 0** (Prado inicial) + **Nivel 1** (Tribu Guanaco) + **Nivel 2** (Tierras del Jefe Rosendo) + **Nivel 3** (Ladera del volcán) + **Nivel 4** (Cueva del volcán) + **Nivel 5** (Cima del volcán) + **dos finales** |
+| Contenido de esta versión | La historia completa ✅: cinemática + **Nivel 0** (Prado inicial) + **Nivel 1** (Tribu Guanaco) + **Nivel 2** (Tribu de los Tesos) + **Nivel 3** (Ladera del volcán) + **Nivel 4** (Cueva del volcán) + **Nivel 5** (Cima del volcán) + **dos finales** |
 | Equipo | Hasta **5 dinos** ✅. Se cambia de dino en combate como en Rojo Fuego ✅ |
 
 **Pitch:** En una prehistoria alternativa, los neandertales aprendieron a usar a los dinosaurios y a la megafauna, que dominan los elementos. Un joven neandertal encuentra a su primer compañero junto a un viajero caído, reta a los líderes de las tribus y sube hasta la cima de un volcán para impedir que el Profesor Sekita se adueñe de una de las dos bestias legendarias.
@@ -65,7 +65,7 @@ Se compone de imágenes con subtítulos. El jugador puede saltarla con `aceptar`
 |---|---|---|
 | Primera | **0 · Prado inicial** | El jugador encuentra un esqueleto con una bolsa, elige a Trice, T-Rey o Mozza y gana el combate tutorial. |
 | Segunda | **1 · Tribu Guanaco** | Arthur (tienda), Josefina (curación) y el líder Steller (tipo Planta). |
-| Tercera | **2 · Tierras del Jefe Rosendo** | La contraparte (Genaro o Rasputia) le regala un dino. Cinco guardias tapan el paso. El jugador vence a un subordinado y luego al Jefe Rosendo (tipo Agua). |
+| Tercera | **2 · Tribu de los Tesos** | La contraparte (Genaro o Rasputia) le regala un dino. Cinco guardias tapan el paso. El jugador vence a un subordinado y luego al Jefe Rosendo (tipo Agua). |
 | Cuarta | **3 · Ladera del volcán** | Kelvin "La Pared" Zuleta quema los árboles con su Dracobeast. La contraparte regala otro dino. Lucía o Alfi (a cara o cruz) y después Kelvin. |
 | Quinta | **4 · Cueva del volcán** | Cueva con lava. Albeiro espera en la salida hacia la cima. |
 | Sexta | **5 · Cima del volcán** | El Profesor Sekita y las dos bestias legendarias (SaberBeast y Mamuthus). Combate final. |
@@ -85,7 +85,7 @@ Nivel 0 (Prado) → evento de la bolsa → elegir dino inicial → combate tutor
                → subtítulo "hacia arriba…" → salida norte
 Nivel 1 (Tribu Guanaco) → tienda (Arthur), curación (Josefina), líder (Steller)
                → al ganar, Steller se aparta → salida norte
-Nivel 2 (Tierras de Rosendo) → regalo de la contraparte (2.º dino) → subordinado → Jefe Rosendo
+Nivel 2 (Tribu de los Tesos) → regalo de la contraparte (2.º dino) → subordinado → Jefe Rosendo
                → al ganar, el jefe y los guardias se van → salida norte
 Nivel 3 (Ladera del volcán) → regalo de la contraparte (3.er dino) → Lucía o Alfi → Kelvin
                → al ganar, se apagan las llamas → camino al interior del volcán (norte)
@@ -120,7 +120,7 @@ Nivel 5 (Cima) → Sekita → elegir bestia (4.º dino) → combate final
 | **Genaro / Rasputia** | La contraparte del jugador | Niveles 2 y 3 | Si el jugador eligió al Hombre, aparece **Rasputia** (mujer); si eligió a la Mujer, aparece **Genaro** (hombre). 🟡 Usa el sprite del personaje que el jugador no eligió. |
 | **Subordinados** (5) | Guardias del Jefe Rosendo | Nivel 2, tapando la salida norte | Neandertales adultos con un **caparazón de tortuga como casco** y un **collar de dientes de dino**. Ropa de pieles con manchas. |
 | **Albeiro** | Viajero que conoce la leyenda de las bestias | Nivel 2 (derecha) y Nivel 4 (salida hacia la cima) | Parecido al Hombre que puede elegir el jugador, con una **cresta de plumas** en la cabeza y ropa de piel de leopardo de un hombro. |
-| **Jefe Rosendo** | Líder del Nivel 2 (tipo Agua) | Nivel 2, arriba, delante de sus guardias | Neandertal adulto, algo gordo, calvo y con barba. Lleva como casco el **cráneo de un tricerátops**, **hombreras de hueso de dino** y ropa de tonos oscuros. |
+| **Jefe Rosendo** | Líder de la **tribu de los Tesos** (tipo Agua) ✅ | Nivel 2, arriba, delante de sus guardias | Neandertal adulto, algo gordo, calvo y con barba. Lleva como casco el **cráneo de un tricerátops**, **hombreras de hueso de dino** y ropa de tonos oscuros. |
 | **Kelvin "La Pared" Zuleta** | Pirómano de la tribu de los Garrapatos, líder del Nivel 3 | Nivel 3, frente a los árboles en llamas | Hombre de unos 40 años, con ropa gastada, pelo muy desordenado y barba. Lleva el **cráneo de un velociraptor** sobre la cabeza, como una gorra. |
 | **Lucía "La Tatacoa" Márquez** | Amiga de Kelvin (tribu de los Garrapatos) | Nivel 3, junto a Kelvin | Mujer de unos 25 años con vestido corto de piel **gastado y con marcas de quemaduras**. Pelo medio arreglado, rubio opaco, casi castaño. |
 | **Alfi "El Rojo" González** | Amigo de Kelvin (tribu de los Garrapatos) | Nivel 3, junto a Kelvin | Parecido a Kelvin pero más joven (unos 30 años), con poca barba y el pelo corto. Más musculoso, con un chaleco rojizo y **mejillas rojas** como alguien apenado. |
@@ -261,8 +261,8 @@ La contraparte (Genaro o Rasputia, sección 4.2) le regala al jugador un dino co
 - 🟡 Se confirma con "¿Eliges a X?" (SÍ/NO), como con el inicial, y no se puede rechazar el regalo. El dino llega a **nivel 5 con los PS llenos** y se pone al final del equipo ("¡X se une a tu equipo!").
 - 🟡 Las 3 cartas se sortean al abrir la pantalla.
 
-### 7.4 Nivel 2 — Tierras del Jefe Rosendo ✅
-**Bioma:** prado **más árido** que el anterior. Arriba hay un **reborde de árboles** con un hueco para **5 personajes**, y en ese hueco están los **5 subordinados** tapando la salida norte.
+### 7.4 Nivel 2 — Tribu de los Tesos ✅
+**Bioma:** prado **más árido** que el anterior. Es el territorio de la **tribu de los Tesos** ✅, la del Jefe Rosendo. Arriba hay un **reborde de árboles** con un hueco para **5 personajes**, y en ese hueco están los **5 subordinados** tapando la salida norte.
 
 | Elemento | Posición | Comportamiento |
 |---|---|---|
@@ -288,7 +288,7 @@ La contraparte (Genaro o Rasputia, sección 4.2) le regala al jugador un dino co
    - Equipo: **2 dinos de tipo Agua** al azar, sin repetir (🟡 se sortean al empezar la partida y se guardan, como los de Steller).
    - Al debilitar a su primer dino, el jefe aparece en la pantalla de combate: "Con que ya venciste a uno eh?" / "A ver si esto es de tu talla" → sale el segundo.
    - Si pierdes: "Jajajaja aun te falta" / "Ve a entrenar y no me molestes". Si ganas: "Imposible" / "Yo nunca pierdoooo!!!!"
-5. Al ganar, **el jefe y sus subordinados se van de la pantalla** (🟡 caminando por la salida norte) y el camino al norte queda libre. Esto queda guardado.
+5. Premio: **+100 monedas** ✅. Al ganar, **el jefe y sus subordinados se van de la pantalla** (🟡 caminando por la salida norte) y el camino al norte queda libre. Esto queda guardado.
 
 ### 7.5 Nivel 3 — Ladera del volcán ✅
 **Bioma:** la ladera de la base de un volcán, donde nace la montaña, con un paisaje **todavía más árido**. Hay varios árboles en la ladera y están **ardiendo** por culpa de Kelvin y su Dracobeast. 🟡 Los árboles en llamas tapan el camino del norte, que lleva al interior del volcán. Kelvin es de la **tribu de los Garrapatos**, donde todos se apoyan sin dudar, así que Lucía y Alfi lo acompañan. Los observan Josefina y la contraparte.
@@ -314,6 +314,7 @@ La contraparte (Genaro o Rasputia, sección 4.2) le regala al jugador un dino co
 - Equipo, **en este orden** ✅: 1) un dino de **Planta** al azar, 2) uno de **Fuego** al azar (**no** Dracobeast), 3) **Dracobeast**. 🟡 Los dos primeros se sortean al empezar la partida y se guardan.
 - Antes de sacar al tercero, Kelvin aparece en la pantalla de combate: "¿Que pasa? Este inútil me va ganar? ¡¡¡¡No puede ser!!!!" / "¡¡¡Vamos con todo Dracooooo!!!"
 - Si pierdes: "Jajajaja déjame en paz inútil" / "Tengo que divertirme un buen rato" / "JAJAJAJAJAJAJA". Si ganas: "¿Pero qué? Que raro esto nunca pasa" / "Pues parece que esto es perder…" / "¿Y qué hago ahora?" / "Me voy, aun quedan platos por quemar"
+- Premio: **+100 monedas** ✅.
 - ✅ Al ganar, Kelvin se va, **se apagan las llamas** y se abre el camino al interior del volcán. 🟡 Lucía y Alfi se van con él. Quedan los árboles quemados. Esto queda guardado.
 
 ### 7.6 Nivel 4 — Cueva del volcán ✅
@@ -321,7 +322,7 @@ La contraparte (Genaro o Rasputia, sección 4.2) le regala al jugador un dino co
 
 - 🟡 Camino serpenteante de sur a norte, para que se sienta que se atraviesa la cueva. No hay combates.
 - **Albeiro** está parado en la **entrada de la cima** (salida norte). Cuando el jugador llega frente a él, dice: "Bien ya estamos aquí, más adelante estarán las leyendas que rigen este mundo" / "¡¡¡¡Vamos, hazte con uno de ellos!!!!". 🟡 Después se aparta.
-- 🟡 Como la Cima no tiene vuelta atrás, al pisar la salida norte se pregunta: "Más adelante no habrá vuelta atrás. ¿Quieres seguir?" (SÍ/NO). Con NO, el jugador puede volver a curar a sus dinos con Josefina (Nivel 3).
+- ✅ (propuesta aprobada por el autor) Como la Cima no tiene vuelta atrás, al pisar la salida norte se pregunta: "Más adelante no habrá vuelta atrás. ¿Quieres seguir?" (SÍ/NO). Con NO, el jugador puede volver a curar a sus dinos con Josefina (Nivel 3).
 
 ### 7.7 Nivel 5 — Cima del volcán ✅
 **Bioma:** la cima, con la **boca del volcán** delante (arriba). Allí, **sobre dos rocas**, están **SaberBeast** y **Mamuthus**, y delante de ellos, mirándolos, el **Profesor Sekita**: un gran investigador de dinos que, corrompido por la codicia y el poder, quiere adueñarse de una de las bestias para dominar la tierra.
@@ -348,7 +349,8 @@ La contraparte (Genaro o Rasputia, sección 4.2) le regala al jugador un dino co
 > Sekita se adueño de todo y lo destrozo…
 > Suerte en el próximo intento.
 
-✅ En los dos finales el juego termina y **vuelve a la pantalla de título**. 🟡 La partida guardada no se toca: "Continuar" carga la última vez que el jugador guardó (🔴 el autor confirma, sección 15).
+✅ En los dos finales el juego termina y **vuelve a la pantalla de título**.
+✅ **La partida queda en el desenlace del combate final:** al terminar el combate contra Sekita se guarda el resultado, y desde entonces **"Continuar" muestra otra vez la cinemática de ese final** (la de la derrota si perdió, la del prado al atardecer si ganó) y vuelve al título.
 
 ### 7.9 Equipos de los rivales (resumen)
 Todos los dinos rivales están a **nivel 5** y usan las estadísticas de la partida (sección 8.1).
@@ -529,7 +531,7 @@ daño  = max(1, round(daño))
 - **Precisión:** si `randf() * 100 >= precisión` el ataque falla ("¡El ataque de X falló!"). Si no se indica, la precisión es **100 %**.
 - **Regla "no morir de un golpe"** 🟡 (por la indicación del autor): si un dino **con los PS al máximo** recibiría daño letal de un solo golpe, se queda con **1 PS**. Se controla con la constante `PROTECCION_GOLPE_UNICO = true`.
 - La constante `0.4` es la perilla principal de balance. El objetivo es que un combate 1 contra 1 parejo dure entre 4 y 7 turnos.
-- **Golpe crítico ✅:** cada golpe que hace daño tiene un **7.8 %** de ser crítico (🟡 ×1.5; detalles en 15.1, Hito 8). Sale "¡Un golpe crítico!".
+- **Golpe crítico ✅:** cada golpe que hace daño tiene un **7.8 %** de ser crítico (✅ ×1.5, confirmado por el autor; detalles en 15.1, Hito 8). Sale "¡Un golpe crítico!".
 
 ### 10.4 Etapas de estadística ("sube/baja 1 punto") 🟡
 "Sube 1 punto" significa **+1 etapa** (como en Rojo Fuego), no +1 al número de la estadística.
@@ -615,9 +617,9 @@ Categoría: **Daño**, **Estado** (sin daño) o **Curación**. Prob. = probabili
 | Evento | Monedas |
 |---|---|
 | Inicio de partida | **150** |
-| Ganar un combate | **+25** (subordinado, Alfi, Lucía, Rosendo y Kelvin; 🔴 ¿los líderes dan más?) |
+| Ganar un combate | **+25** (subordinado, Alfi y Lucía) |
 | Perder un combate | **−15** (🟡 nunca baja de 0) |
-| Vencer a Steller | **+100** (🟡 en lugar de las 25) |
+| Vencer a un líder: Steller, Rosendo o Kelvin | **+100** ✅ (🟡 en lugar de las 25) |
 | Vencer a Sekita | 🟡 Nada: el juego termina |
 
 ### 11.2 Objetos
@@ -704,7 +706,7 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 │       └── Historia_del_Juego_2D.docx
 ├── scenes/
 │   ├── entidades/   jugador.tscn, npc.tscn
-│   ├── niveles/     nivel_0_prado.tscn, nivel_1_guanaco.tscn, nivel_2_rosendo.tscn, nivel_3_ladera.tscn,
+│   ├── niveles/     nivel_0_prado.tscn, nivel_1_guanaco.tscn, nivel_2_tesos.tscn, nivel_3_ladera.tscn,
 │   │                nivel_4_cueva.tscn, nivel_5_cima.tscn, final_bueno.tscn, final_malo.tscn
 │   ├── combate/     pantalla_combate.tscn
 │   ├── ui/          titulo.tscn, elegir_personaje.tscn, elegir_inicial.tscn, menu_pausa.tscn, caja_dialogo.tscn, tienda.tscn,
@@ -754,7 +756,7 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | **8 · Nivel 1 completo** | Arthur (tienda), Josefina (curar), Steller (líder, recompensa, se aparta) | Se puede comprar, curar, perder y volver a intentar, ganar y ver abierta la salida |
 | **9 · Equipo y cambio de dino** | Equipo de hasta 5 dinos; acciones LUCHAR/DINOS/MOCHILA sin HUIR; pantalla del equipo (6.2) en combate, en la mochila y en el menú de pausa (con MOVER); cambio voluntario (gasta el turno) y obligado; rivales con varios dinos y textos entre dinos; puntos del equipo; textos del tutorial; guardado versión 2 | Pruebas: combates de 2 contra 2 y de 3 contra 3; cambiar gasta el turno; el combate solo se pierde con todo el equipo debilitado; el orden del equipo se guarda. Los niveles 0 y 1 siguen funcionando |
 | **10 · Título, cinemática y elegir personaje** | Pantalla de título, intro de 5 partes y Hombre/Mujer | Una partida nueva recorre todo el flujo de la sección 3 hasta el Nivel 1 |
-| **11 · Nivel 2 — Tierras del Jefe Rosendo** | Mapa, contraparte y su regalo (7.3), guardias, Josefina, Albeiro, subordinado, elección de seguir o curar, Jefe Rosendo con su texto entre dinos, salida norte. Arte de los NPC nuevos | Se juega de la entrada a la salida norte, perdiendo y ganando cada combate |
+| **11 · Nivel 2 — Tribu de los Tesos** | Mapa, contraparte y su regalo (7.3), guardias, Josefina, Albeiro, subordinado, elección de seguir o curar, Jefe Rosendo con su texto entre dinos, salida norte. Arte de los NPC nuevos | Se juega de la entrada a la salida norte, perdiendo y ganando cada combate |
 | **12 · Nivel 3 — Ladera del volcán** | Árboles en llamas, segundo regalo, cara o cruz, Alfi o Lucía, Kelvin con 3 dinos y su texto antes de Dracobeast, llamas apagadas | Se juega con las dos caras de la piedra; al ganar a Kelvin se abre el camino |
 | **13 · Niveles 4 y 5 — Cueva y cima** | Cueva con lava y Albeiro, aviso antes de la cima, Sekita, elección de bestia y combate final | Se llega a la cima y se juega el combate final con las dos bestias |
 | **14 · Finales** | Final bueno (atardecer) y final malo (el mundo cae), vuelta al título | Los dos finales se ven completos y vuelven al título |
@@ -780,11 +782,12 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 - [ ] ¿Hay combates salvajes? Sin ellos casi no hay forma de ganar monedas.
 - [ ] Música y efectos de sonido (estilo).
 - [ ] Papel de la lanza del neandertal.
-- [ ] ¿El golpe crítico multiplica por 1.5? (el diseño solo da la probabilidad)
-- [ ] ¿Rosendo y Kelvin dan 100 monedas como Steller? (propuesta: 25, la regla general del diseño)
+- [x] ~~¿El golpe crítico multiplica por 1.5?~~ Sí (el autor).
+- [x] ~~¿Rosendo y Kelvin dan 100 monedas como Steller?~~ Sí (el autor).
 - [ ] ¿El subordinado puede sacar Brontopress, Spirokraken o Dracobeast? (propuesta: sí, la historia dice "de los 3 tipos" sin excluir ninguno)
-- [ ] ¿Qué pasa con la partida guardada después de un final? (propuesta: no se toca; "Continuar" vuelve a la última vez que se guardó)
-- [ ] Nombre de la tribu del Jefe Rosendo (hoy el nivel se llama "Tierras del Jefe Rosendo").
+- [x] ~~¿Qué pasa con la partida guardada después de un final?~~ Queda en el desenlace: "Continuar" repite la cinemática de ese final (7.8).
+- [x] ~~Nombre de la tribu del Jefe Rosendo~~ Los **Tesos**.
+- [x] ~~Aviso antes de la cima para poder curarse con Josefina~~ Aprobado (7.6).
 - [ ] Reparto de las primeras líneas de Lucía y Alfi (la historia dice que gritan juntos).
 
 ### 15.1 Decisiones tomadas durante la implementación
@@ -844,6 +847,17 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 8 | Los NPC del mapa usan hojas de 3×4 cuadros como el jugador y se giran hacia él al hablarles. Se dibujaron siguiendo los retratos del autor y la sección 4.2: Arthur calvo con barba blanca y bastón con cráneo, Josefina rubia con moño y vestido blanco con manchas, Steller con casco de cráneo y pieles. |
 | 8 | Un solo generador, `tests/herramientas/generar_niveles.gd`, crea el TileSet y las escenas de los Niveles 0 y 1 (reemplaza a `generar_nivel_0.gd`). El esqueleto del Nivel 0 se redibujó siguiendo la imagen del autor (32×24). |
 | 8 | **Corrección:** si la pantalla va más rápido que la física (por ejemplo, un monitor de 144 Hz), la tecla que cerraba el último texto también llegaba al jugador y volvía a abrir la conversación. Ahora el jugador ignora `aceptar` y `menu` en el primer cuadro de física después de un texto, un menú o una transición. |
+| 9 | **Equipo en combate:** el motor recibe el equipo completo (`EstadoJuego.equipo`) y empieza con el primer dino que pueda luchar. Las acciones quedan en dos columnas: LUCHAR / DINOS arriba y MOCHILA abajo. El menú recuerda la última acción elegida, como en Rojo Fuego. |
+| 9 | **DINOS en combate:** pantalla del equipo (nombre, nivel, tipo, barra y PS; LUCHANDO para el activo y DEBILITADO atenuado) con el submenú CAMBIAR / DATOS / VOLVER. Avisos: "¡X ya está luchando!" y "¡X no tiene fuerzas para luchar!", que **no** gastan el turno; cancelar tampoco lo gasta. DATOS abre la misma hoja del dino que el menú de pausa. |
+| 9 | **Cambio de dino:** "¡Vuelve, X!" y "¡Adelante, Y!". El cambio y los objetos van antes que cualquier ataque, sin importar la velocidad, y el ataque del rival lo recibe el dino que entra. Al salir del combate activo, un dino pierde las etapas de stats, la recarga y el bloqueo de "dos turnos seguidos". La **quemadura se queda** con el dino y no avanza mientras está en el banco. Si un dino tiene que recargar, ese turno no puede cambiar (como en Rojo Fuego). |
+| 9 | **Cambio obligado:** si cae el dino del jugador y quedan otros, la pantalla del equipo aparece con "¿Qué dino enviarás a luchar?" y no se puede cancelar; enviar al nuevo no gasta turno. Si caen los dos dinos a la vez, primero el rival envía al siguiente y después el jugador elige. Si al jugador no le quedan dinos: "¡No te quedan dinos que puedan luchar!" (solo con equipo de más de 1) y "¡Perdiste el combate!"; esta derrota se revisa antes que la victoria. |
+| 9 | La IA de los rivales **nunca cambia de dino**: envía el siguiente solo cuando cae el suyo. Se agregó el modo **entrenador** (Albeiro, Kelvin, Lucía) con un 50 % de elegir el mejor ataque (`Balance.IA_ENTRENADOR_PROB_MEJOR`), entre el aleatorio y el líder (70 %). |
+| 9 | **El entrenador habla entre dinos** (GDD 7.4 y 7.5): el combate acepta `textos_entre_dinos` (los textos que dice después de que cae su dino N) y `retrato_entrenador`. El retrato entra desde la derecha al lugar del dino rival, dice sus textos y sale. El mismo retrato aparece al ganar, antes de los textos de victoria. Steller ya usa su retrato. |
+| 9 | **Puntos del equipo** sobre los recuadros de PS de los dos lados (lleno = puede luchar, vacío = debilitado), como las pokéballs de Rojo Fuego. Se ven siempre, aunque el equipo sea de un solo dino. |
+| 9 | **Menú de pausa:** DINOS usa la misma pantalla del equipo con DATOS / MOVER / VOLVER. MOVER intercambia el dino con el que se elija después, y el primero de la lista es el que sale a luchar. En MOCHILA, la poción se usa eligiendo el dino en esa pantalla, **sin la pregunta SÍ/NO** de antes. Con los PS llenos o un dino debilitado sale "No tendrá ningún efecto." y la poción no se gasta. En combate, los objetos también piden elegir al dino y pueden curar a uno del banco. |
+| 9 | Textos redactados para el juego: la explicación del tutorial "DINOS: aparece tu equipo. Puedes cambiar de dino, pero cambiar gasta tu turno." (reemplaza la de HUIR), "¿En qué dino usarás X?", "Elige un dino." y "¡X recuperó N PS!". |
+| 9 | `EstadoJuego` suma `agregar_dino` (máximo `Balance.MAX_EQUIPO` = 5), `equipo_lleno`, `intercambiar_dinos` y `equipo_puede_luchar`. La **versión del guardado no cambia** (sigue en 1, aunque la sección 14 decía "versión 2") porque el equipo ya se guardaba como lista y las partidas anteriores se cargan igual. Al cargar, un equipo de más de 5 dinos se recorta. |
+| 9 | Con equipos de 1, 2 y 3 dinos y cambios voluntarios al azar, los 100 combates simulados terminan todos. Los 1 contra 1 duran de media **4.9 turnos** (mediana 5), dentro del objetivo de 4 a 7. |
 
 ---
 
@@ -854,3 +868,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-02 | Decisiones de los Hitos 0 a 7 anotadas en la sección 15.1, incluidas la pantalla fija, las cartas de dinos y el arte de referencia del autor. |
 | 2026-12-02 | Hito 8: cambios de balance del autor (potencias, −15 monedas y golpe crítico) y decisiones del Nivel 1 anotados en la sección 15.1. |
 | 2026-12-02 | **GDD v2**, ampliado por pedido del autor ("amplía el GDD para que incluya todo lo nuevo"), por eso esta vez se editaron también las secciones 1 a 14: historia completa (Niveles 2 a 5 y los dos finales), NPC nuevos con su arte de referencia, equipo de hasta 5 dinos, **Dinos en lugar de Huir** con cambio de dino que gasta el turno, salidas que avanzan siempre hacia arriba, equipos de los rivales, economía (−15, crítico, tabla 10.6 al día) y nuevos micro-hitos 9 a 16. Corrección de datos: Corte volcánico 15 por golpe. |
+| 2026-12-02 | Hito 9: decisiones del equipo y del cambio de dino (pantalla del equipo, cambio obligado, puntos del equipo, textos del entrenador entre dinos, MOVER en el menú de pausa) anotadas en la sección 15.1. |

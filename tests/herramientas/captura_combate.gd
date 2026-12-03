@@ -17,7 +17,7 @@ const GUION: Array = [
 	[430, "aceptar", ""], [480, "aceptar", ""],
 	[520, "", "06_turno2"],
 	[530, "mover_derecha", ""], [540, "aceptar", ""],
-	[560, "", "07_mochila"],
+	[560, "", "07_equipo"],
 ]
 
 
@@ -32,8 +32,8 @@ func _initialize() -> void:
 	estado.dino_principal().ps_actual -= 30
 	var pantalla: Node = (load("res://scenes/combate/pantalla_combate.tscn") as PackedScene).instantiate()
 	root.add_child(pantalla)
-	pantalla.combatir(estado.dino_principal(), [estado.crear_dino(&"brontopress")] as Array[DinoInstancia],
-		{"modo_ia": "suave", "puede_huir": false}, rng)
+	pantalla.combatir(estado.equipo, [estado.crear_dino(&"brontopress")] as Array[DinoInstancia],
+		{"modo_ia": "suave"}, rng)
 	var cuadro: int = 0
 	var pendientes: Array = GUION.duplicate()
 	while not pendientes.is_empty():
