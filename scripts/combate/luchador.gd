@@ -14,7 +14,7 @@ var etiqueta: String
 var etapas: Dictionary[String, int] = {}
 var quemadura_turnos: int = 0
 var debe_recargar: bool = false
-## Retrocedió: pierde su turno (este o, si ya actuó, el siguiente).
+## Retrocedió: pierde este turno, si aún no actuó.
 var retrocedio: bool = false
 ## Abrazo de oso: no puede moverse este turno.
 var abrazado: bool = false

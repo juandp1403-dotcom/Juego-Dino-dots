@@ -5,7 +5,7 @@ extends Resource
 ## Formato de `efectos` (cada efecto es un Dictionary con la clave "efecto"):
 ##   {"efecto":"quemar", "prob":15}
 ##   {"efecto":"etapa", "objetivo":"rival"|"usuario", "stat":"def", "cambio":-1, "prob":100}
-##   {"efecto":"retroceso", "prob":10}             (el rival pierde su turno: este o, si ya actuó, el siguiente)
+##   {"efecto":"retroceso", "prob":10}             (el rival pierde este turno, si aún no actuó)
 ##   {"efecto":"robo_vida", "porcentaje":40}
 ##   {"efecto":"multigolpe", "min":3, "max":6}
 ##   {"efecto":"recarga"}
@@ -74,8 +74,8 @@ func describir() -> String:
 						NOMBRES_STAT.get(e["stat"], ""), " del rival" if e["objetivo"] == OBJETIVO_RIVAL else " de tu dino"]
 				frases.append(frase + (" (%d %%)." % int(e["prob"]) if int(e.get("prob", 100)) < 100 else "."))
 			EFECTO_RETROCESO:
-				frases.append("Lo hace retroceder: pierde su turno." if int(e["prob"]) >= 100 \
-						else "Puede hacerlo retroceder: pierde su turno (%d %%)." % int(e["prob"]))
+				frases.append("Si aún no atacó, pierde su turno." if int(e["prob"]) >= 100 \
+						else "Si aún no atacó, puede perder su turno (%d %%)." % int(e["prob"]))
 			EFECTO_PRIORIDAD:
 				frases.append("Actúa primero.")
 			EFECTO_ABRAZO:
@@ -85,9 +85,9 @@ func describir() -> String:
 			EFECTO_MULTIGOLPE:
 				frases.append("Golpea de %d a %d veces." % [int(e["min"]), int(e["max"])])
 			EFECTO_RECARGA:
-				frases.append("Después, tu dino descansa un turno.")
+				frases.append("Si acierta, tu dino descansa un turno.")
 			EFECTO_NO_CONSECUTIVO:
-				frases.append("No se puede usar dos turnos seguidos.")
+				frases.append("Si acierta, no se puede usar seguido.")
 			EFECTO_RETROCESO_AL_FALLAR:
 				frases.append("Si falla, tu dino se hace daño.")
 			EFECTO_CURAR:

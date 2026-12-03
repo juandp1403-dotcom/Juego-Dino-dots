@@ -183,14 +183,13 @@ func _prueba_retroceso() -> void:
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
 	comprobar(_usos(MotorCombate.RIVAL) == 0, "Retroceso: el rival más lento pierde su acción")
 	comprobar(_hay_mensaje("retrocedió"), "Mensaje de retroceso")
-	# El usuario actúa segundo: el rival pierde el turno siguiente (solo uno).
+	# El usuario actúa segundo: no tiene efecto.
 	var rapido2: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(80, 50, 50, 50, 50, 99))
 	var lento2: DinoInstancia = _dino(_especie(&"veloraz", [pirico]), _stats(80, 50, 50, 20, 50, 10))
 	motor = _motor(lento2, [rapido2] as Array[DinoInstancia])
 	for i: int in 3:
 		motor.elegir_accion({"tipo": "movimiento", "indice": 0})
-	comprobar(_usos(MotorCombate.RIVAL) == 1, "Retroceso: si el rival ya actuó, pierde el turno siguiente")
-	comprobar(_hay_mensaje("perdió su turno"), "Mensaje de retroceso en el turno siguiente")
+	comprobar(_usos(MotorCombate.RIVAL) == 3 and not _hay_mensaje("perdió su turno"), "Retroceso: si el rival ya actuó, no pierde ningún turno")
 
 
 func _prueba_recarga() -> void:
@@ -210,6 +209,9 @@ func _prueba_recarga() -> void:
 	comprobar(not motor.jugador_debe_recargar(), "La recarga dura un solo turno")
 	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
 	comprobar(_usos(MotorCombate.JUGADOR) == 1, "Tras recargar vuelve a atacar")
+	fragua.precision = 0
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(_hay_mensaje("falló") and not motor.jugador_debe_recargar(), "Si Fragua viva falla, no hay que descansar")
 
 
 func _prueba_no_consecutivo() -> void:
@@ -294,7 +296,16 @@ func _prueba_arctodus() -> void:
 	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
 	comprobar(_usos(MotorCombate.RIVAL) == 1, "El abrazo dura un solo turno")
 
-	# RompeHuesos: hace retroceder; un rival que ya actuó pierde su siguiente turno.
+	# Si falla, se puede repetir hasta que acierte.
+	j.especie.movimientos[0].precision = 0
+	for i: int in 2:
+		motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+		comprobar(motor.movimiento_seleccionable(motor.jugador, 0), "Si Abrazo de oso falla, se puede volver a usar")
+	j.especie.movimientos[0].precision = 100
+	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
+	comprobar(not motor.movimiento_seleccionable(motor.jugador, 0), "Cuando acierta, ya no se puede repetir")
+
+	# RompeHuesos: el retroceso solo cuenta en el turno del ataque.
 	var golpe: Movimiento = _mov(&"rompehuesos", {"potencia": 5, "efectos": [{"efecto": "retroceso", "prob": 100}] as Array[Dictionary]})
 	j = _dino(_especie(&"arctodus", [golpe, _mov(&"meneo")]), _stats(100, 50, 50, 50, 50, 5))
 	r = _dino(_especie(&"mozza", ["mordisco"]), _stats(100, 50, 50, 50, 50, 99))
@@ -302,9 +313,7 @@ func _prueba_arctodus() -> void:
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
 	comprobar(_usos(MotorCombate.RIVAL) == 1 and not _hay_mensaje("retrocedió"), "RompeHuesos golpea a un rival que ya actuó")
 	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
-	comprobar(_usos(MotorCombate.RIVAL) == 1 and _hay_mensaje("retrocedió"), "El rival retrocede y pierde su siguiente turno")
-	motor.elegir_accion({"tipo": "movimiento", "indice": 1})
-	comprobar(_usos(MotorCombate.RIVAL) == 2, "Después vuelve a moverse")
+	comprobar(_usos(MotorCombate.RIVAL) == 2 and not _hay_mensaje("retrocedió"), "En el turno siguiente se mueve con normalidad")
 
 
 func _prueba_objetos() -> void:

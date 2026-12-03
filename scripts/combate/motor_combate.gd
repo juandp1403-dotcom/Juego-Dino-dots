@@ -284,11 +284,9 @@ func _ejecutar(luchador: Luchador, accion: Dictionary) -> void:
 	var objetivo: Luchador = rival if luchador == jugador else jugador
 	match accion["tipo"]:
 		ACCION_RECARGAR:
-			luchador.retrocedio = false   # ya está perdiendo el turno
 			luchador.debe_recargar = false
 			mensaje.emit("¡%s necesita descansar!" % luchador.etiqueta)
 		ACCION_OBJETO:
-			luchador.retrocedio = false
 			_usar_objeto(StringName(accion["id"]), int(accion.get("objetivo", indice_activo)), int(accion.get("ataque", 0)))
 		ACCION_CAMBIO:
 			_cambiar_jugador(int(accion["indice"]))
@@ -311,7 +309,6 @@ func _no_puede_moverse(luchador: Luchador) -> bool:
 		mensaje.emit("¡%s retrocedió y perdió su turno!" % luchador.etiqueta)
 	else:
 		return false
-	luchador.retrocedio = false
 	return true
 
 
@@ -360,11 +357,6 @@ func _usar_movimiento(usuario: Luchador, objetivo: Luchador, mov: Movimiento, in
 		usuario.dino.pa_actuales[indice] = maxi(0, usuario.dino.pa_actuales[indice] - 1)
 	mensaje.emit("¡%s usó %s!" % [usuario.etiqueta, mov.nombre.to_upper()])
 	movimiento_usado.emit(usuario.lado, mov)
-	if mov.tiene_efecto(Movimiento.EFECTO_NO_CONSECUTIVO):
-		usuario.no_consecutivo_este_turno = mov.id
-	if mov.tiene_efecto(Movimiento.EFECTO_RECARGA):
-		usuario.debe_recargar = true
-
 	if not _acierta(mov):
 		mensaje.emit("¡El ataque de %s falló!" % usuario.etiqueta)
 		var al_fallar: Dictionary = mov.obtener_efecto(Movimiento.EFECTO_RETROCESO_AL_FALLAR)
@@ -374,6 +366,11 @@ func _usar_movimiento(usuario: Luchador, objetivo: Luchador, mov: Movimiento, in
 			_aplicar_golpe(usuario, dano)
 		return
 
+	# Solo si acierta (regla del autor, GDD 15.1).
+	if mov.tiene_efecto(Movimiento.EFECTO_NO_CONSECUTIVO):
+		usuario.no_consecutivo_este_turno = mov.id
+	if mov.tiene_efecto(Movimiento.EFECTO_RECARGA):
+		usuario.debe_recargar = true
 	match mov.categoria:
 		Movimiento.CATEGORIA_ESTADO:
 			_aplicar_etapas(usuario, objetivo, mov)
@@ -435,7 +432,6 @@ func _ataque_con_dano(usuario: Luchador, objetivo: Luchador, mov: Movimiento) ->
 			_intentar_quemar(objetivo)
 		var retroceso_efecto: Dictionary = mov.obtener_efecto(Movimiento.EFECTO_RETROCESO)
 		if not retroceso_efecto.is_empty() and _probabilidad(int(retroceso_efecto["prob"])):
-			# Si el objetivo ya actuó en este turno, pierde el siguiente (regla del autor, GDD 15.1).
 			objetivo.retrocedio = true
 	_aplicar_etapas(usuario, objetivo, mov)
 
@@ -557,6 +553,7 @@ func _fin_de_turno() -> void:
 
 	for luchador: Luchador in [jugador, rival]:
 		luchador.abrazado = false
+		luchador.retrocedio = false
 		luchador.bloqueado = luchador.no_consecutivo_este_turno
 		luchador.no_consecutivo_este_turno = &""
 
