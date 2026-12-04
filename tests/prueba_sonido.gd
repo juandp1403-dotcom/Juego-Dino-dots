@@ -112,7 +112,7 @@ func _prueba_hoja() -> void:
 	await process_frame
 
 
-## Rival, luego jugador; al caer el rival, su grito de dolor; y después el que entra.
+## Jugador, luego rival; al caer el rival, su grito de dolor; y después el que entra.
 func _prueba_combate() -> void:
 	_oidos.clear()
 	_sonido.musica(&"aldea")
@@ -144,7 +144,7 @@ func _prueba_combate() -> void:
 			await process_frame
 	Engine.time_scale = 1.0
 	comprobar(resultado[0] == MotorCombate.Resultado.VICTORIA and hubo_victoria[0], "Al ganar suena la música de victoria")
-	comprobar(str(_oidos) == str(["trice", "t_rey", "trice herido", "parasiphon", "parasiphon herido"]), "Orden de los gritos: %s" % [_oidos])
+	comprobar(str(_oidos) == str(["t_rey", "trice", "trice herido", "parasiphon", "parasiphon herido"]), "Orden de los gritos: %s" % [_oidos])
 	comprobar(_sonido.musica_actual == &"aldea", "Después vuelve la música del mapa")
 	pantalla.queue_free()
 	await process_frame

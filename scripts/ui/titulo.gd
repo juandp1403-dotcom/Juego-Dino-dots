@@ -50,6 +50,9 @@ func _ready() -> void:
 	_crear_menu()
 	_crear_guia_teclas()
 	_bucle_menu()
+	if await EstadoJuego.recuperar_partida() and is_inside_tree():
+		_hay_partida = true
+		_llenar_menu()
 
 
 func _crear_titulo() -> void:
@@ -65,17 +68,22 @@ func _crear_menu() -> void:
 	_menu.ancho_columna = 94.0
 	_menu.permite_cancelar = false
 	panel.add_child(_menu)
+	var caja_ayuda: Panel = _panel(Rect2(4, 113, 232, 17))
+	_ayuda = _etiqueta("", Vector2(6, 2), caja_ayuda)
+	_menu.seleccion_cambiada.connect(_al_cambiar_seleccion)
+	_llenar_menu()
+
+
+func _llenar_menu() -> void:
 	var textos: PackedStringArray = []
 	var habilitadas: Array[bool] = []
 	for opcion: Opcion in _opciones:
 		textos.append(OPCIONES[opcion])
 		habilitadas.append(opcion != Opcion.CONTINUAR or _hay_partida)
-	_menu.configurar(textos, 1, habilitadas)
-	var caja_ayuda: Panel = _panel(Rect2(4, 113, 232, 17))
-	_ayuda = _etiqueta("", Vector2(6, 2), caja_ayuda)
-	_menu.seleccion_cambiada.connect(_al_cambiar_seleccion)
 	if _hay_partida:
 		_menu.indice = _opciones.find(Opcion.CONTINUAR)
+	_menu.configurar(textos, 1, habilitadas)
+	_al_cambiar_seleccion(_menu.indice)
 
 
 func _al_cambiar_seleccion(indice: int) -> void:

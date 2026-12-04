@@ -18,45 +18,45 @@ const SALIDA_SUBORDINADO: Dictionary[Vector2i, Array] = {
 	Vector2i(8, 2): [4, 1],
 }
 
-## Textos copiados tal cual de la historia.
-const TEXTO_CONTRAPARTE_LLAMA: String = "Oye!"
+## Textos de la historia, con la ortografía corregida.
+const TEXTO_CONTRAPARTE_LLAMA: String = "¡Oye!"
 const TEXTOS_CONTRAPARTE: Array[String] = [
-	"Escuche que venciste a Steller, que orgullo!!!",
-	"Por esta hazaña te recompensare con lo siguiente:",
+	"Escuché que venciste a Steller, ¡¡¡qué orgullo!!!",
+	"Por esta hazaña te recompensaré con lo siguiente:",
 ]
 const TEXTOS_CONTRAPARTE_ADIOS: Array[String] = [
-	"Bien, cuídalo este es un dino valioso.",
-	"Pues bueno, me piro vampiro!!",
+	"Bien, cuídalo, este es un dino valioso.",
+	"Pues bueno, ¡¡me piro, vampiro!!",
 ]
 const TEXTOS_SUBORDINADOS: Array[String] = [
-	"Si quieres pasar habla con el Jefe",
+	"Si quieres pasar, habla con el Jefe",
 	"Aunque no es de muchas palabras",
 	"Jajajajaja",
 ]
 const TEXTOS_ALBEIRO: Array[String] = [
-	"Sabias que existen dos bestias mas poderosas que el resto, pero no son dinosaurios",
-	"Que loco no?",
+	"¿Sabías que existen dos bestias más poderosas que el resto, pero no son dinosaurios?",
+	"Qué loco, ¿no?",
 ]
 const TEXTOS_ROSENDO_SALUDO: Array[String] = [
-	"Hola Stunky, a donde tan feo hoy?",
-	"Que? Quieres pasar? Jajajajaja",
-	"Para ello tendrás que vencerme, crees poder hacerlo?",
-	"Meh, ni para que me desgasto, guardias el que quiera venga y patee fuera del mapa a este perdedor.",
+	"Hola, Stunky, ¿a dónde tan feo hoy?",
+	"¿Qué? ¿Quieres pasar? Jajajajaja",
+	"Para ello tendrás que vencerme, ¿crees poder hacerlo?",
+	"Meh, ni para qué me desgasto. Guardias, el que quiera venga y patee fuera del mapa a este perdedor.",
 ]
 const TEXTOS_SUBORDINADO_RETO: Array[String] = [
-	"Jajajaja con que quieres retar al jefe?",
-	"Bueno primero prueba a luchar conmigo.",
+	"Jajajaja, ¿conque quieres retar al jefe?",
+	"Bueno, primero prueba a luchar conmigo.",
 ]
-const TEXTOS_SUBORDINADO_GANA: Array[String] = ["Espabila tonto, así no podrás con ninguno de nosotros jajajaja"]
-const TEXTOS_SUBORDINADO_PIERDE: Array[String] = ["Pero que?", "Oh no! El jefe me castigara por esto."]
+const TEXTOS_SUBORDINADO_GANA: Array[String] = ["Espabila, tonto, así no podrás con ninguno de nosotros, jajajaja"]
+const TEXTOS_SUBORDINADO_PIERDE: Array[String] = ["¿Pero qué?", "¡Oh, no! El jefe me castigará por esto."]
 const TEXTOS_ROSENDO_RETO: Array[String] = [
-	"A ver, a ver, a ver, ¿enserio derrotaste a mi subordinado?",
+	"A ver, a ver, a ver, ¿en serio derrotaste a mi subordinado?",
 	"Pareces ser mejor de lo que pensaba…",
 	"Pues prepárate porque esto hasta ahora empieza",
 ]
-const TEXTOS_ROSENDO_ENTRE_DINOS: Array[String] = ["Con que ya venciste a uno eh?", "A ver si esto es de tu talla"]
-const TEXTOS_ROSENDO_GANA: Array[String] = ["Jajajaja aun te falta", "Ve a entrenar y no me molestes"]
-const TEXTOS_ROSENDO_PIERDE: Array[String] = ["Imposible", "Yo nunca pierdoooo!!!!"]
+const TEXTOS_ROSENDO_ENTRE_DINOS: Array[String] = ["Conque ya venciste a uno, ¿eh?", "A ver si esto es de tu talla"]
+const TEXTOS_ROSENDO_GANA: Array[String] = ["Jajajaja, aún te falta", "Ve a entrenar y no me molestes"]
+const TEXTOS_ROSENDO_PIERDE: Array[String] = ["Imposible", "¡¡¡¡Yo nunca pierdoooo!!!!"]
 ## Textos redactados para el juego (GDD 15.1).
 const TEXTO_ALBEIRO_PRESENTACION: String = "¡Hola! Soy Albeiro, viajero y buscador de leyendas."
 const TEXTO_ROSENDO_PRESENTACION: String = "Soy el Jefe Rosendo, líder de la tribu de los Tesos."

@@ -14,32 +14,32 @@ const FILA_BOCA: int = 4
 ## Las bestias se dibujan subidas a su roca: esto las baja al suelo.
 const BAJO_LA_ROCA: Vector2 = Vector2(0, 14)
 
-## Textos copiados tal cual de la historia.
+## Textos de la historia, con la ortografía corregida.
 const TEXTO_SEKITA_INICIO: String = "Vaya, vaya, vaya…"
 const TEXTOS_SEKITA: Array[String] = [
-	"Que lejos llegaste y sin ser científico, como yo…",
+	"Qué lejos llegaste, y sin ser científico como yo…",
 	"Parece que los dinos nos dan muchas salidas",
 	"¿No lo crees?",
 	"…",
-	"Sabes estos de aquí no son dinos…",
+	"Sabes, estos de aquí no son dinos…",
 	"Se les llama mamíferos, son dos bestias legendarias, destinadas a reinar después de los dinos",
-	"¿Curioso no?",
+	"Curioso, ¿no?",
 	"…",
 	"Te propongo algo, elige a uno y yo elegiré al otro",
-	"Si me ganas en un combate yo dejare libre al mamífero que escoja, pero…",
-	"¡Si yo gano, tomare tu mamífero y gobernare toda la era Cenozoica!",
+	"Si me ganas en un combate, yo dejaré libre al mamífero que escoja, pero…",
+	"¡Si yo gano, tomaré tu mamífero y gobernaré toda la era Cenozoica!",
 ]
 const TEXTOS_SEKITA_PIERDE: Array[String] = [
-	"Wow!! Haz avanzado bastante…",
-	"Quien diría que dejar olvidados esos dinos en el cadáver de mi mejor amigo resultaría así…",
+	"¡¡Wow!! Has avanzado bastante…",
+	"Quién diría que dejar olvidados esos dinos en el cadáver de mi mejor amigo resultaría así…",
 	"Pues bien, me has derrotado",
-	"Cumpliré con mi promesa y dejare este mundo en paz…",
+	"Cumpliré con mi promesa y dejaré este mundo en paz…",
 	"Adiós al trabajo de toda una vida.",
 ]
 const TEXTOS_SEKITA_GANA: Array[String] = [
-	"Jajajajajaja enserio perdiste?",
-	"¿Sabes lo que hiciste? Condenaste a este mundo jajajajaja",
-	"Y no, no hay segundas oportunidades esto acaba aquí y ahora…",
+	"Jajajajajaja, ¿en serio perdiste?",
+	"¿Sabes lo que hiciste? Condenaste a este mundo, jajajajaja",
+	"Y no, no hay segundas oportunidades, esto acaba aquí y ahora…",
 ]
 ## Textos redactados para el juego (GDD 15.1).
 const TEXTO_SEKITA_PRESENTACION: String = "Soy el Profesor Sekita, investigador de dinos."

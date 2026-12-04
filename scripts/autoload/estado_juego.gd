@@ -6,6 +6,21 @@ signal mochila_cambiada()
 
 const RUTA_GUARDADO_POR_DEFECTO: String = "user://save.json"
 const VERSION_GUARDADO: int = 1
+## En el navegador, la partida también se guarda en la base de datos (despliegue/servidor.mjs).
+const RUTA_SERVIDOR: String = "/api/partida"
+const ESPERA_SERVIDOR: float = 10.0
+## Columna `escenario` de la base de datos: el nivel y con quién se encuentra el jugador.
+const ESCENARIOS: Dictionary[String, String] = {
+	"nivel_0_prado": "0 Prado",
+	"nivel_1_guanaco": "1 Steller",
+	"nivel_2_tesos": "2 Jefe Rosendo",
+	"nivel_3_ladera": "3 Kelvin",
+	"nivel_4_cueva": "4 Albeiro",
+	"nivel_5_cima": "5 Profesor Sekita",
+	"final": "6 Final",
+	"postgame": "7 Postgame",
+	"nivel_5_postgame": "7 Arctodus",
+}
 
 const PERSONAJE_HOMBRE: String = "hombre"
 const PERSONAJE_MUJER: String = "mujer"
@@ -55,6 +70,8 @@ const MAX_SORTEOS: int = 100
 ## Se puede cambiar en las pruebas para no tocar la partida real.
 var ruta_guardado: String = RUTA_GUARDADO_POR_DEFECTO
 
+## Distinto en cada partida nueva: dos jugadores con el mismo nombre nunca se mezclan.
+var id_partida: String = ""
 var personaje: String = PERSONAJE_HOMBRE
 var nombre_jugador: String = ""
 var monedas: int = 0
@@ -88,6 +105,7 @@ func nueva_partida(p_personaje: String, p_nombre: String, rng: RandomNumberGener
 	# La última que se jugó, aunque no se guardara.
 	var anterior: Dictionary = a_diccionario() if partida_iniciada else _leer_guardado()
 	reiniciar()
+	id_partida = _id_nuevo()
 	personaje = p_personaje
 	nombre_jugador = limpiar_nombre(p_nombre, p_personaje)
 	monedas = Balance.MONEDAS_INICIALES
@@ -109,6 +127,7 @@ func nueva_partida(p_personaje: String, p_nombre: String, rng: RandomNumberGener
 
 ## Deja el estado vacío (como al abrir el juego).
 func reiniciar() -> void:
+	id_partida = ""
 	personaje = PERSONAJE_HOMBRE
 	nombre_jugador = ""
 	monedas = 0
@@ -415,6 +434,7 @@ func a_diccionario() -> Dictionary:
 		banderas_datos[String(nombre)] = banderas[nombre]
 	return {
 		"version": VERSION_GUARDADO,
+		"id_partida": id_partida,
 		"personaje": personaje,
 		"nombre_jugador": nombre_jugador,
 		"monedas": monedas,
@@ -442,7 +462,54 @@ func guardar() -> Error:
 		return err
 	archivo.store_string(JSON.stringify(a_diccionario(), "\t"))
 	archivo.close()
+	if OS.has_feature("web"):
+		_pedir_al_servidor(HTTPClient.METHOD_POST, JSON.stringify(a_ficha()))
 	return OK
+
+
+## Lo que recibe la base de datos: sus columnas y, en `avance`, la partida completa.
+func a_ficha() -> Dictionary:
+	return {
+		"id": id_partida,
+		"nombre": nombre_jugador,
+		"escenario": ESCENARIOS.get(escena_actual.get_file().get_basename(), "0 Prado"),
+		"dinos": equipo.map(func(dino: DinoInstancia) -> int: return dino.especie.numero),
+		"pocion": cantidad_objeto(Objetos.POCION),
+		"hierba_med": cantidad_objeto(Objetos.HIERBA),
+		"superpocion": cantidad_objeto(Objetos.SUPERPOCION),
+		"dinero": monedas,
+		"avance": a_diccionario(),
+	}
+
+
+## Si el navegador perdió el archivo de su partida, lo trae de la base de datos. True si lo recuperó.
+func recuperar_partida() -> bool:
+	if not OS.has_feature("web") or existe_partida():
+		return false
+	var respuesta: Array = await _pedir_al_servidor(HTTPClient.METHOD_GET).request_completed
+	# Mientras llegaba, el jugador pudo empezar otra.
+	if respuesta[1] != HTTPClient.RESPONSE_OK or partida_iniciada or existe_partida():
+		return false
+	var archivo: FileAccess = FileAccess.open(ruta_guardado, FileAccess.WRITE)
+	if archivo == null:
+		return false
+	archivo.store_buffer(respuesta[3])
+	return true
+
+
+## Sin esperar: si el servidor no responde, el juego sigue con la partida guardada en el navegador.
+func _pedir_al_servidor(metodo: HTTPClient.Method, cuerpo: String = "") -> HTTPRequest:
+	var peticion: HTTPRequest = HTTPRequest.new()
+	peticion.timeout = ESPERA_SERVIDOR
+	add_child(peticion)
+	peticion.request_completed.connect(peticion.queue_free.unbind(4))
+	var origen: String = JavaScriptBridge.eval("location.origin")
+	peticion.request(origen + RUTA_SERVIDOR, ["Content-Type: application/json"], metodo, cuerpo)
+	return peticion
+
+
+func _id_nuevo() -> String:
+	return Crypto.new().generate_random_bytes(16).hex_encode()
 
 
 ## Carga la partida. Devuelve false (sin cambiar el estado) si no existe o está dañada.
@@ -495,6 +562,9 @@ func desde_diccionario(datos: Dictionary) -> bool:
 			equipo_leido.append(dino)
 
 	reiniciar()
+	id_partida = datos.get("id_partida", "")
+	if id_partida.is_empty():  # partidas guardadas antes de la base de datos
+		id_partida = _id_nuevo()
 	personaje = datos.get("personaje", PERSONAJE_HOMBRE)
 	nombre_jugador = datos.get("nombre_jugador", "")
 	monedas = int(datos.get("monedas", 0))

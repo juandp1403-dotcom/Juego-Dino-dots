@@ -11,14 +11,14 @@ const NARANJA: Texture2D = preload("res://assets/sprites/cinematica/final_naranj
 const RENACER: Texture2D = preload("res://assets/sprites/cinematica/final_renacer.png")
 const RUINA: Texture2D = preload("res://assets/sprites/cinematica/final_ruina.png")
 
-## Textos copiados tal cual de la historia.
+## Textos de la historia, con la ortografía corregida.
 const TEXTO_GRACIAS: String = "GRACIAS POR JUGAR ESTA AVENTURA"
 const TEXTO_VIVE: String = "Ahora ve y vive la tuya"
-const TEXTO_CAYO: String = "El MUNDO CAYO"
-const TEXTOS_CAYO: String = "Sekita se adueño de todo y lo destrozo…\nSuerte en el próximo intento."
+const TEXTO_CAYO: String = "EL MUNDO CAYÓ"
+const TEXTOS_CAYO: String = "Sekita se adueñó de todo y lo destrozó…\nSuerte en el próximo intento."
 const TEXTO_HASTA_EL_FINAL: String = "Gracias por seguir hasta el final"
-const TEXTO_MUCHA_SUERTE: String = "¡Mucha suerte %s!"
-const TEXTOS_RENACER: Array[String] = ["Al final si salvaste al mundo…", "Solo hizo falta intentarlo otra vez."]
+const TEXTO_MUCHA_SUERTE: String = "¡Mucha suerte, %s!"
+const TEXTOS_RENACER: Array[String] = ["Al final sí salvaste al mundo…", "Solo hizo falta intentarlo otra vez."]
 const TEXTOS_RUINA: Array[String] = ["Cada vez se ve peor…", "Este mundo ya no tiene salvación…"]
 
 const TINTE_TARDE: Color = Color(1.0, 0.7, 0.52)

@@ -8,22 +8,22 @@ const CASILLA_ALBEIRO_DESPUES: Vector2i = Vector2i(8, 1)
 ## Desde aquí (frente a la entrada de la cima), Albeiro empieza a hablar.
 const CASILLAS_LLEGADA: Array[Vector2i] = [Vector2i(7, 2), Vector2i(6, 1), Vector2i(8, 1)]
 
-## Textos copiados tal cual de la historia.
+## Textos de la historia, con la ortografía corregida.
 const TEXTOS_ALBEIRO: Array[String] = [
-	"Bien ya estamos aquí, más adelante estarán las leyendas que rigen este mundo",
+	"Bien, ya estamos aquí, más adelante estarán las leyendas que rigen este mundo",
 	"¡¡¡¡Vamos, hazte con uno de ellos!!!!",
 ]
 const TEXTOS_ALBEIRO_POSTGAME: Array[String] = [
-	"Hola %s, tiempo sin verte",
+	"Hola, %s, tiempo sin verte",
 	"¿Vienes a visitar a las leyendas?",
 	"…",
 	"¿Qué?",
 	"¿Otro legendario?",
 	"…",
-	"Eso explica por que el también volvió…",
+	"Eso explica por qué él también volvió…",
 ]
 const TEXTO_ALBEIRO_SUERTE: String = "Suerte…"
-const TEXTOS_ALBEIRO_FRIO: Array[String] = ["Ya esta frio…", "(Obtuviste superpocion)", "…"]
+const TEXTOS_ALBEIRO_FRIO: Array[String] = ["Llegué tarde…", "Ya está frío…", "(Obtuviste una superpoción)", "…"]
 ## Textos redactados para el juego (GDD 15.1).
 const TEXTO_SUPERPOCION: String = "¡Recibiste una SUPERPOCIÓN!"
 const TEXTO_NO_VOLVER: String = "Atrás solo queda un mundo destrozado. ¡Hay que detener a Sekita!"
@@ -65,13 +65,13 @@ func _tender_a_albeiro() -> void:
 func _revisar_a_albeiro(_jugador: Node) -> void:
 	var quien: String = EstadoJuego.nombre_visible()
 	if EstadoJuego.bandera(_bandera_albeiro):
-		await Dialogo.decir(TEXTOS_ALBEIRO_FRIO[2], quien)
+		await Dialogo.decir(TEXTOS_ALBEIRO_FRIO[3], quien)
 		return
 	EstadoJuego.poner_bandera(_bandera_albeiro)
-	await Dialogo.decir(TEXTOS_ALBEIRO_FRIO[0], quien)
+	await Dialogo.decir(TEXTOS_ALBEIRO_FRIO.slice(0, 2), quien)
 	EstadoJuego.agregar_objeto(Objetos.SUPERPOCION)
-	await Dialogo.decir(TEXTOS_ALBEIRO_FRIO[1])
-	await Dialogo.decir(TEXTOS_ALBEIRO_FRIO[2], quien)
+	await Dialogo.decir(TEXTOS_ALBEIRO_FRIO[2])
+	await Dialogo.decir(TEXTOS_ALBEIRO_FRIO[3], quien)
 
 
 func _al_terminar_paso(casilla: Vector2i) -> void:

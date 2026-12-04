@@ -45,9 +45,9 @@ func _bucle() -> void:
 				await _combate(EstadoJuego.crear_equipo_steller(), {
 					"nombre_entrenador": "Steller", "modo_ia": IaRival.MODO_LIDER,
 					"retrato_entrenador": load("res://assets/sprites/personajes/retratos/steller.png"),
-					"premios_victoria": ["Wow si que eres fuerte, de seguro eres un líder nato.",
-						"Jajajaja he perdido, por eso te entrego esto: Super pocion",
-						{"objeto": Objetos.SUPERPOCION}, "Suerte en tu viaje guerrero.",
+					"premios_victoria": ["Wow, sí que eres fuerte, de seguro eres un líder nato.",
+						"Jajajaja, he perdido, por eso te entrego esto: Superpoción",
+						{"objeto": Objetos.SUPERPOCION}, "Suerte en tu viaje, guerrero.",
 						{"monedas": Balance.MONEDAS_LIDER}]})
 			4:
 				var ids: Array[StringName] = Catalogo.ids_especies()

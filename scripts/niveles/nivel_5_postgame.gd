@@ -24,55 +24,55 @@ const JUNTO_AL_JUGADOR: Vector2 = Vector2(164, 112)
 const BOCA: Vector2 = Vector2(-22, -24)
 const PARTE_PS_BOCA: float = 0.75
 
-## Textos copiados tal cual de la historia. Final bueno:
+## Textos de la historia, con la ortografía corregida. Final bueno:
 const TEXTOS_CALMA: Array[String] = [
-	"Cuanto tiempo eh?",
-	"¿Qué?, ¿qué hago aquí?",
-	"Nada solo vengo a disfrutar de la calma, tal vez mi mundo fuera peor jajaja que equivocado estaba…",
+	"Cuánto tiempo, ¿eh?",
+	"¿Qué? ¿Qué hago aquí?",
+	"Nada, solo vengo a disfrutar de la calma. Tal vez mi mundo fuera peor, jajaja, qué equivocado estaba…",
 	"…",
 	"¿Otro legendario?",
 	"Vaya…",
-	"Ese cabron llego más lejos que yo…",
-	"Jajajajaja que orgullo!!!!",
+	"Ese cabrón llegó más lejos que yo…",
+	"Jajajajaja, ¡¡¡¡qué orgullo!!!!",
 	"…",
 ]
-const TEXTOS_SORPRESA: Array[String] = ["¡¿¿Que??!!!!!!!", "¡¡¿Que es esto?!!", "Cual es esta bestia…."]
-const TEXTOS_ARCTODUS: Array[String] = ["…", "¡¿ARCTODUS?!!", "Jamas lo había escuchado…"]
-const TEXTO_COMPROBAR: String = "Bien vamos a comprobar la fuerza de este Arctodus"
-const TEXTO_PREPARATE: String = "Preparate %s!!"
-const TEXTOS_VUELVE_A_LA_CIENCIA: Array[String] = ["Bueno parece que aun hay muchos dinos por descubrir…", "Volvere a la ciencia mejor jajaja"]
-const TEXTO_SUERTE: String = "¡¡¡Suerte %s!!!"
+const TEXTOS_SORPRESA: Array[String] = ["¡¡¡¿¿Qué??!!!", "¡¡¿Qué es esto?!!", "¿Cuál es esta bestia…?"]
+const TEXTOS_ARCTODUS: Array[String] = ["…", "¡¡¿ARCTODUS?!!", "Jamás lo había escuchado…"]
+const TEXTO_COMPROBAR: String = "Bien, vamos a comprobar la fuerza de este Arctodus"
+const TEXTO_PREPARATE: String = "¡¡Prepárate, %s!!"
+const TEXTOS_VUELVE_A_LA_CIENCIA: Array[String] = ["Bueno, parece que aún hay muchos dinos por descubrir…", "Volveré a la ciencia mejor, jajaja"]
+const TEXTO_SUERTE: String = "¡¡¡Suerte, %s!!!"
 ## Final malo:
 const TEXTOS_TRONO: Array[String] = [
-	"¿Tu? Jajajajaja",
-	"Crees que si %s no pudo conmigo…",
-	"¿Tu si podrás? Jajajajaja",
+	"¿Tú? Jajajajaja",
+	"Crees que, si %s no pudo conmigo…",
+	"¿Tú sí podrás? Jajajajaja",
 	"Ven y decepciónate",
 	"…",
 ]
-const TEXTOS_QUE_PASA: Array[String] = ["¡¿Que pasa?!", "…"]
+const TEXTOS_QUE_PASA: Array[String] = ["¡¿Qué pasa?!", "…"]
 const TEXTOS_BOCA: Array[String] = [
-	"¡¡¡¿Que es esta bestia y que tare en la boca?!!!",
+	"¡¡¡¿Qué es esta bestia y qué trae en la boca?!!!",
 	"¡¿Acaso es un %s?!",
 	"…",
 	"Parece que alguien no está contento…",
-	"¡¡¡Bueno vengan tontos, no tengo miedo!!!",
+	"¡¡¡Bueno, vengan, tontos, no tengo miedo!!!",
 ]
-const TEXTO_REVANCHA: String = "Que revancha?"
+const TEXTO_REVANCHA: String = "¿Qué revancha?"
 const TEXTOS_TRONO_GANA: Array[String] = [
-	"Jajajajaja ni con una bestia aparecida de la nada puedes conmigo",
-	"Soy demasiado para este mundo por eso, lo hare mio.",
+	"Jajajajaja, ni con una bestia aparecida de la nada puedes conmigo",
+	"Soy demasiado para este mundo, por eso lo haré mío.",
 ]
 const TEXTOS_TRONO_PIERDE: Array[String] = [
-	"¡¿Que?!",
-	"Perdi?",
+	"¡¿Qué?!",
+	"¿Perdí?",
 	"¿Con las dos leyendas? ¡¡¡No puede ser!!!",
-	"Que?...",
+	"¿Qué?…",
 	"No…",
 	"Por favor no…",
 ]
 const TEXTOS_LIBRE: Array[String] = [
-	"Al fin %s!!!",
+	"¡¡¡Al fin, %s!!!",
 	"Al fin nuestro mundo es libre",
 	"Gracias a tu sacrificio y a tus dinos…",
 	"Descansa en paz…",

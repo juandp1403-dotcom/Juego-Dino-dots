@@ -1,4 +1,8 @@
-FROM nginx:1-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY web /usr/share/nginx/html
-RUN gzip -k /usr/share/nginx/html/*.wasm /usr/share/nginx/html/*.pck /usr/share/nginx/html/*.js
+FROM node:24-alpine
+WORKDIR /juego
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY servidor.mjs ./
+COPY web web
+RUN gzip -k web/*.wasm web/*.pck web/*.js
+CMD ["node", "servidor.mjs"]

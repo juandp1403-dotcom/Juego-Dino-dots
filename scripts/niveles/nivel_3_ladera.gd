@@ -29,52 +29,52 @@ const ALTURA_PIEDRA: float = 34.0
 ## Donde cae: el suelo despejado a la derecha del camino.
 const CAIDA_PIEDRA: Vector2 = Vector2(156, 78)
 
-## Textos copiados tal cual de la historia.
-const TEXTO_CONTRAPARTE_SOLA: String = "Que bendito loco, me da un poco de lastima…"
+## Textos de la historia, con la ortografía corregida.
+const TEXTO_CONTRAPARTE_SOLA: String = "Qué bendito loco, me da un poco de lástima…"
 const TEXTOS_CONTRAPARTE: Array[String] = [
-	"Ey! ¿A que hora llegaste?",
-	"¡¡¿Le ganaste al jefe Rosendo?!! WOW!!!",
-	"Eso merece un premio, sabes que escoge:",
+	"¡Ey! ¿A qué hora llegaste?",
+	"¡¡¿Le ganaste al Jefe Rosendo?!! ¡¡¡WOW!!!",
+	"Eso merece un premio, ¿sabes qué? Escoge:",
 ]
-const TEXTO_CONTRAPARTE_CALMA: String = "Oye si puedes calma a ese loco"
+const TEXTO_CONTRAPARTE_CALMA: String = "Oye, si puedes, calma a ese loco"
 const TEXTOS_CONTRAPARTE_ADIOS: Array[String] = [
-	"Bien, ahora si puedes seguir tranquilo",
+	"Bien, ahora sí puedes seguir tranquilo",
 	TEXTO_CONTRAPARTE_CALMA,
-	"Ahora ya sabes si hablas con josefina ella te curara los dinos.",
+	"Ahora ya sabes: si hablas con Josefina, ella te curará los dinos.",
 ]
 const TEXTO_DETENTE: String = "¡DETENTE!"
 const TEXTO_LUCIA_1: String = "¿No estarás pensando en interrumpir a nuestro amigo?"
-const TEXTO_ALFI_1: String = "Parece que si, jmmm….."
-const TEXTO_LUCIA_2: String = "Bien decidamos esto como adultos responsables"
-const TEXTO_ALFI_2: String = "Arrojemos esta piedra si cae cara voy yo si cae cruz vas tu"
-const TEXTOS_ALFI_RETO: Array[String] = ["Jejejeje nos toca luchar? Pues bueno"]
-const TEXTOS_ALFI_GANA: Array[String] = ["¿Y así quieres enfrentar a ese loco?", "Pierdete jajajaja"]
-const TEXTOS_ALFI_PIERDE: Array[String] = ["Que? Ganaste?", "Bueno es hora de que te midas de verdad."]
-const TEXTOS_LUCIA_RETO: Array[String] = ["Uy jajajaja", "Parece que tu y yo vamos a bailar", "¡¡¡¡Bien empecemos!!!!"]
-const TEXTOS_LUCIA_GANA: Array[String] = ["Jajajaja ay no bailas super mal", "Mejor ve y practica un rato"]
-const TEXTOS_LUCIA_PIERDE: Array[String] = ["Wow me sorpendiste", "Que buenos movimientos, mejor pruébate con alguien de tu calaña."]
+const TEXTO_ALFI_1: String = "Parece que sí, jmmm…"
+const TEXTO_LUCIA_2: String = "Bien, decidamos esto como adultos responsables"
+const TEXTO_ALFI_2: String = "Arrojemos esta piedra: si cae cara voy yo, si cae cruz vas tú"
+const TEXTOS_ALFI_RETO: Array[String] = ["Jejejeje, ¿nos toca luchar? Pues bueno"]
+const TEXTOS_ALFI_GANA: Array[String] = ["¿Y así quieres enfrentar a ese loco?", "Piérdete, jajajaja"]
+const TEXTOS_ALFI_PIERDE: Array[String] = ["¿Qué? ¿Ganaste?", "Bueno, es hora de que te midas de verdad."]
+const TEXTOS_LUCIA_RETO: Array[String] = ["Uy, jajajaja", "Parece que tú y yo vamos a bailar", "¡¡¡¡Bien, empecemos!!!!"]
+const TEXTOS_LUCIA_GANA: Array[String] = ["Jajajaja, ay no, bailas súper mal", "Mejor ve y practica un rato"]
+const TEXTOS_LUCIA_PIERDE: Array[String] = ["Wow, me sorprendiste", "Qué buenos movimientos, mejor pruébate con alguien de tu calaña."]
 const TEXTOS_KELVIN_SOLO: Array[String] = [
-	"¡¡¡¡Jajajajaja esooo ARDEEEEEE!!!!",
+	"¡¡¡¡Jajajajaja, esooo, ARDEEEEEE!!!!",
 	"¡¡¡Esto es tan lindo, sigue DracoBeast!!!",
-	"Jajajajaja….",
+	"Jajajajaja…",
 ]
 const TEXTOS_KELVIN_RETO: Array[String] = [
 	"Eh…",
-	"Que…",
-	"¿Que pare? ¿Acaso estas imbécil?",
-	"¿No ves como esto nos divierte?",
+	"¿Qué…?",
+	"¿Que pare? ¿Acaso estás imbécil?",
+	"¿No ves cómo esto nos divierte?",
 	"Pues tendré que divertirme contigo entonces…",
 ]
 const TEXTOS_KELVIN_ULTIMO_DINO: Array[String] = [
-	"¿Que pasa? Este inútil me va ganar? ¡¡¡¡No puede ser!!!!",
+	"¿Qué pasa? ¿Este inútil me va a ganar? ¡¡¡¡No puede ser!!!!",
 	"¡¡¡Vamos con todo Dracooooo!!!",
 ]
-const TEXTOS_KELVIN_GANA: Array[String] = ["Jajajaja déjame en paz inútil", "Tengo que divertirme un buen rato", "JAJAJAJAJAJAJA"]
+const TEXTOS_KELVIN_GANA: Array[String] = ["Jajajaja, déjame en paz, inútil", "Tengo que divertirme un buen rato", "JAJAJAJAJAJAJA"]
 const TEXTOS_KELVIN_PIERDE: Array[String] = [
-	"¿Pero qué? Que raro esto nunca pasa",
+	"¿Pero qué? Qué raro, esto nunca pasa",
 	"Pues parece que esto es perder…",
 	"¿Y qué hago ahora?",
-	"Me voy, aun quedan platos por quemar",
+	"Me voy, aún quedan platos por quemar",
 ]
 ## Textos redactados para el juego (GDD 15.1).
 const TEXTO_LUCIA_PRESENTACION: String = "Yo soy Lucía \"La Tatacoa\" Márquez."

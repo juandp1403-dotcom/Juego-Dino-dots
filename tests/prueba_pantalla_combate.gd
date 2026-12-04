@@ -82,9 +82,9 @@ func _prueba_cambio_por_teclado(juego_rng: RandomNumberGenerator) -> void:
 	_abrir([rival], {"modo_ia": IaRival.MODO_LIDER}, juego_rng)
 	comprobar(_pantalla.menu_acciones.get("_opciones") == PackedStringArray(["LUCHAR", "DINOS", "MOCHILA"]),
 		"Las acciones son LUCHAR, DINOS y MOCHILA (sin HUIR)")
+	await _hasta(func() -> bool: return _pantalla.menu_acciones.activo)
 	comprobar(_pantalla.puntos_jugador.estados() == ([true, true] as Array[bool]) and _pantalla.puntos_rival.estados() == ([true] as Array[bool]),
 		"Puntos del equipo: 2 del jugador y 1 del rival")
-	await _hasta(func() -> bool: return _pantalla.menu_acciones.activo)
 
 	# DINOS → MOZZA → CAMBIAR.
 	await _tocar(&"mover_derecha")

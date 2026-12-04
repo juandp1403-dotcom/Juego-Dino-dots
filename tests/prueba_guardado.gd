@@ -71,6 +71,19 @@ func ejecutar() -> void:
 	comprobar(JSON.stringify(nuevo.stats_especies) == JSON.stringify(estado.stats_especies), "Stats de especies tras cargar")
 	nuevo.free()
 
+	# --- Base de datos: cada partida tiene su id, aunque se repita el nombre ---
+	var ficha: Dictionary = estado.a_ficha()
+	comprobar(ficha["escenario"] == "1 Steller" and ficha["dinos"] == [3], "La ficha lleva el escenario y los dinos: %s %s" % [ficha["escenario"], ficha["dinos"]])
+	comprobar(ficha["pocion"] == 6 and ficha["superpocion"] == 1 and ficha["dinero"] == 100, "La ficha lleva la mochila y el dinero")
+	var tocayo: Node = (load(SCRIPT_ESTADO) as GDScript).new()
+	tocayo.ruta_guardado = RUTA_PRUEBA
+	tocayo.nueva_partida(estado.PERSONAJE_MUJER, estado.nombre_jugador)
+	comprobar(tocayo.nombre_jugador == estado.nombre_jugador and tocayo.id_partida.length() == 32, "Otra partida con el mismo nombre")
+	comprobar(tocayo.id_partida != estado.id_partida, "Dos partidas con el mismo nombre tienen id distinto")
+	tocayo.free()
+	for escena: String in DirAccess.get_files_at("res://scenes/niveles"):
+		comprobar(escena.get_extension() != "tscn" or estado.ESCENARIOS.has(escena.get_basename()), "%s tiene nombre en la base de datos" % escena)
+
 	# --- Equipo de hasta 5 dinos (GDD 8.5) ---
 	for id: StringName in [&"trice", &"t_rey", &"veloraz"]:
 		comprobar(estado.agregar_dino(id), "Se agrega %s al equipo" % id)

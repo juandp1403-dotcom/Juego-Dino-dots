@@ -9,11 +9,11 @@ const ESCENA_CUEVA: String = "res://scenes/niveles/nivel_4_cueva.tscn"
 const DIBUJO: Texture2D = preload("res://assets/sprites/mapas/efectos/arctodus.png")
 const SITIO: Vector2 = Vector2(120, 90)
 
-## Textos copiados tal cual de la historia.
-const TEXTO_NOTA: String = "Nueva especie de dino legendario: ¡¡¡¡ARCTODUS!!!!\nUn oso de tipo tierra capaz de hacer rendir a los dos legendarios\nMamuthus y SaberBeast!!!!"
-const TEXTO_PRECAUCION: String = "PRECAUCION!!!!\n¡¡¡NO INTENTE ATRAPARLO!!!"
-const TEXTOS_CONTRAPARTE: Array[String] = ["Oh no…", "Esto no puede quedarse así, no lo permitire…"]
-const TEXTO_YA_ACABAMOS: String = "Ya acabamos mejor presiona aceptar dos veces y veamos la cinemática final"
+## Textos de la historia, con la ortografía corregida.
+const TEXTO_NOTA: String = "Nueva especie de dino legendario: ¡¡¡¡ARCTODUS!!!!\nUn oso de tipo tierra capaz de hacer rendir a los dos legendarios:\n¡¡¡¡Mamuthus y SaberBeast!!!!"
+const TEXTO_PRECAUCION: String = "¡¡¡¡PRECAUCIÓN!!!!\n¡¡¡NO INTENTE ATRAPARLO!!!"
+const TEXTOS_CONTRAPARTE: Array[String] = ["Oh, no…", "Esto no puede quedarse así, no lo permitiré…"]
+const TEXTO_YA_ACABAMOS: String = "Ya acabamos, mejor presiona Aceptar dos veces y veamos la cinemática final"
 ## Textos redactados para el juego (GDD 15.1).
 const TEXTOS_MOCHILA: Array[String] = ["Revisaste la mochila del esqueleto…", "¡Había una nota que no viste la primera vez!"]
 const TEXTO_TOMA_EQUIPO: String = "%s tomó el equipo de dinos de %s."

@@ -9,14 +9,14 @@ extends NivelTribu
 const CASILLA_STELLER: Vector2i = Vector2i(7, 1)
 const CASILLA_STELLER_APARTADO: Vector2i = Vector2i(6, 1)
 
-## Textos de Steller: copiados tal cual de la historia.
+## Textos de Steller en la historia, con la ortografía corregida.
 const TEXTOS_STELLER_RETO: Array[String] = [
 	"Soy Steller líder de la tribu Guanaco, me especializo en el tipo planta.",
-	"Que dices estas listo para probar tu fuerza? Pues adelante!!!!!!",
+	"¿Qué dices, estás listo para probar tu fuerza? ¡¡¡¡¡¡Pues adelante!!!!!!",
 ]
-const TEXTO_STELLER_VICTORIA_1: String = "Wow si que eres fuerte, de seguro eres un líder nato."
-const TEXTO_STELLER_VICTORIA_2: String = "Jajajaja he perdido, por eso te entrego esto: Super pocion"
-const TEXTO_STELLER_SUERTE: String = "Suerte en tu viaje guerrero."
+const TEXTO_STELLER_VICTORIA_1: String = "Wow, sí que eres fuerte, de seguro eres un líder nato."
+const TEXTO_STELLER_VICTORIA_2: String = "Jajajaja, he perdido, por eso te entrego esto: Superpoción"
+const TEXTO_STELLER_SUERTE: String = "Suerte en tu viaje, guerrero."
 const RETRATO_STELLER: Texture2D = preload("res://assets/sprites/personajes/retratos/steller.png")
 const TEXTOS_CARTEL: Array[String] = ["TRIBU GUANACO", "Al norte: tierras sin explorar."]
 

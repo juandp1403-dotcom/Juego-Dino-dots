@@ -1,7 +1,11 @@
 services:
   juego:
     build: ./despliegue
+    init: true
     restart: unless-stopped
+    environment:
+      # Se escribe en Coolify (Environment Variables), nunca aquí.
+      DATABASE_URL: ${DATABASE_URL:-}
     expose:
       - "80"
     healthcheck:

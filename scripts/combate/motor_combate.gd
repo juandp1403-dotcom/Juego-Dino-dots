@@ -102,16 +102,15 @@ func _init(dinos_jugador: Array[DinoInstancia], p_dinos_rivales: Array[DinoInsta
 ## Emite los mensajes de entrada y deja el motor listo para la primera acción.
 func iniciar() -> void:
 	estado = Estado.INTRO
-	if nombre_entrenador.is_empty():
-		mensaje.emit("¡%s te desafía!" % rival.dino.nombre_mayusculas())
-	else:
-		mensaje.emit("¡%s quiere luchar!" % nombre_entrenador)
-		mensaje.emit("¡%s envía a %s!" % [nombre_entrenador, rival.dino.nombre_mayusculas()])
 	if jugador.esta_debilitado():
 		push_error("MotorCombate: el jugador no tiene dinos que puedan luchar")
 		_terminar(Resultado.DERROTA)
 		return
 	mensaje.emit("¡Adelante, %s!" % jugador.etiqueta)
+	if nombre_entrenador.is_empty():
+		mensaje.emit("¡%s te desafía!" % rival.dino.nombre_mayusculas())
+	else:
+		mensaje.emit("¡%s envía a %s!" % [nombre_entrenador, rival.dino.nombre_mayusculas()])
 	estado = Estado.ELEGIR_ACCION
 
 

@@ -145,12 +145,12 @@ func combatir(equipo: Array[DinoInstancia], rivales: Array[DinoInstancia], opcio
 	motor = MotorCombate.new(equipo, rivales, opciones, rng)
 	_conectar_motor()
 	_preparar_interfaz()
-	await _fundir(0.0)
+	await _presentar_rival()
 
 	motor.iniciar()
-	# Primero ruge el rival, al presentarse; luego, el del jugador, con "¡Adelante…!".
-	_cola.insert(_cola.size() - 1, {"tipo": "grito", "lado": MotorCombate.JUGADOR})
-	_cola.insert(_cola.size() - 3, {"tipo": "grito", "lado": MotorCombate.RIVAL})
+	# Primero sale el dino del jugador y luego el del rival, cada uno con su texto.
+	_cola.insert(1, {"tipo": "enviado", "luchador": motor.jugador, "ps": -1})
+	_cola.append({"tipo": "rival", "dino": motor.rival.dino})
 	await _procesar_cola()
 	for texto: String in opciones.get("mensajes_primer_turno", []):
 		await caja_texto.mostrar(texto)
@@ -192,17 +192,31 @@ func _conectar_motor() -> void:
 	motor.combate_terminado.connect(func(r: int) -> void: resultado = r)
 
 
+## El campo empieza vacío: cada recuadro aparece con su dino.
 func _preparar_interfaz() -> void:
-	_mostrar_dino_rival(motor.rival.dino)
-	_mostrar_dino_jugador(motor.jugador)
-	_actualizar_puntos()
+	for nodo: Control in [sprite_rival, $CajaRival, puntos_rival, sprite_jugador, $CajaJugador, puntos_jugador]:
+		nodo.visible = false
 	caja_texto.limpiar()
+
+
+func _presentar_rival() -> void:
+	caja_texto.visible = false
+	var presentacion: PresentacionRival = PresentacionRival.new()
+	add_child(presentacion)
+	move_child(fundido, -1)
+	await _fundir(0.0)
+	var especie: DinoEspecie = motor.rival.dino.especie
+	await presentacion.mostrar(_opciones.get("nombre_entrenador", especie.nombre), _opciones.get("retrato_entrenador", especie.sprite_frente))
+	presentacion.queue_free()
+	caja_texto.visible = true
 
 
 ## `ps` es el de cuando el dino salió (el turno ya está resuelto al reproducirse).
 func _mostrar_dino_jugador(luchador: Luchador, ps: int = -1) -> void:
 	var dino: DinoInstancia = luchador.dino
 	sprite_jugador.mostrar_especie(dino.especie)
+	$CajaJugador.visible = true
+	puntos_jugador.visible = true
 	nombre_jugador.text = dino.nombre_mayusculas()
 	barra_jugador.fijar(dino.ps_actual if ps < 0 else ps, dino.ps_max())
 	quemado_jugador.visible = luchador.esta_quemado()
@@ -215,6 +229,8 @@ func _actualizar_puntos() -> void:
 
 func _mostrar_dino_rival(dino: DinoInstancia) -> void:
 	sprite_rival.mostrar_especie(dino.especie)
+	$CajaRival.visible = true
+	puntos_rival.visible = true
 	nombre_rival.text = dino.nombre_mayusculas()
 	barra_rival.fijar(dino.ps_actual, dino.ps_max())
 	quemado_rival.visible = false
@@ -398,20 +414,14 @@ func _procesar_cola() -> void:
 		match evento["tipo"]:
 			"mensaje":
 				var auto: bool = not _cola.is_empty() and _cola[0]["tipo"] in ["movimiento", "golpe", "ps", "retirada", "enviado"]
-				if not _cola.is_empty() and _cola[0]["tipo"] == "enviado":
+				if not _cola.is_empty() and _cola[0]["tipo"] in ["enviado", "rival"]:
 					# "¡Adelante, X!": el dino y su recuadro aparecen junto con el texto.
-					var enviado: Dictionary = _cola.pop_front()
-					_mostrar_dino_jugador(enviado["luchador"], enviado["ps"])
-					_actualizar_puntos()
-					_gritar(sprite_jugador)
-					var aparicion: Tween = _aparecer_tween(sprite_jugador)
+					var aparicion: Tween = _sacar_dino(_cola.pop_front())
 					await caja_texto.mostrar(evento["texto"], 0.0, auto)
 					if aparicion.is_running():
 						await aparicion.finished
 				else:
 					await caja_texto.mostrar(evento["texto"], 0.0, auto)
-			"grito":
-				_gritar(_sprite(evento["lado"]))
 			"objeto":
 				Sonido.efecto(&"curar")
 			"movimiento":
@@ -441,18 +451,10 @@ func _procesar_cola() -> void:
 				_gritar(_sprite(evento["lado"]), true)
 				await _caer(evento["lado"])
 				_actualizar_puntos()
-			"rival":
-				_mostrar_dino_rival(evento["dino"])
-				_actualizar_puntos()
-				_gritar(sprite_rival)
-				await _aparecer(sprite_rival)
 			"retirada":
 				await _retirar(sprite_jugador)
-			"enviado":
-				_mostrar_dino_jugador(evento["luchador"], evento["ps"])
-				_actualizar_puntos()
-				_gritar(sprite_jugador)
-				await _aparecer(sprite_jugador)
+			"enviado", "rival":
+				await _sacar_dino(evento).finished
 			"entrenador":
 				await _hablar_entrenador(evento["textos"])
 
@@ -562,13 +564,16 @@ func _mostrar_retrato(visible_: bool) -> void:
 	retrato.visible = visible_
 
 
-func _aparecer(sprite: SpriteDino) -> void:
-	await _aparecer_tween(sprite).finished
-
-
-func _aparecer_tween(sprite: SpriteDino) -> Tween:
+## Un dino entra al campo (evento "enviado" o "rival"). Devuelve su aparición, para esperarla.
+func _sacar_dino(evento: Dictionary) -> Tween:
+	var sprite: SpriteDino = sprite_rival if evento["tipo"] == "rival" else sprite_jugador
+	if sprite == sprite_rival:
+		_mostrar_dino_rival(evento["dino"])
+	else:
+		_mostrar_dino_jugador(evento["luchador"], evento["ps"])
+	_actualizar_puntos()
+	_gritar(sprite)
 	sprite.modulate.a = 0.0
-	sprite.visible = true
 	var tween: Tween = create_tween()
 	tween.tween_property(sprite, "modulate:a", 1.0, SEGUNDOS_DEBILITADO)
 	return tween

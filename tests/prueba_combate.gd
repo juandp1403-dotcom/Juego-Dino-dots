@@ -479,6 +479,7 @@ func _prueba_cambio_de_rival() -> void:
 	var motor: MotorCombate = _motor(j, [r1, r2] as Array[DinoInstancia], {"nombre_entrenador": "Steller"})
 	motor.rival_enviado.connect(func(l: Luchador) -> void: enviados.append(l.dino.especie.id))
 	comprobar(_hay_mensaje("¡Steller envía a TRICE!"), "Mensaje de entrada del líder")
+	comprobar(mensajes[0].begins_with("¡Adelante, ") and mensajes[1] == "¡Steller envía a TRICE!", "Primero sale el dino del jugador: %s" % [mensajes.slice(0, 2)])
 	var guardia: int = 0
 	while not motor.ha_terminado() and guardia < 10:
 		motor.elegir_accion({"tipo": "movimiento", "indice": 0})

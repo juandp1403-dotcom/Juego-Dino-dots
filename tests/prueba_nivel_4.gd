@@ -27,7 +27,7 @@ func ejecutar() -> void:
 		await _andar(tramo[0], tramo[1])
 	comprobar(jugador.casilla == Vector2i(7, 2), "el camino en zigzag llega a la entrada de la cima (%s)" % jugador.casilla)
 	await _esperar(func() -> bool: return dialogo.activo)
-	comprobar("Bien ya estamos" in _texto_dialogo().replace("\n", " ") and "Albeiro:" in _texto_dialogo(), "Albeiro habla al llegar frente a él")
+	comprobar("Bien, ya estamos" in _texto_dialogo().replace("\n", " ") and "Albeiro:" in _texto_dialogo(), "Albeiro habla al llegar frente a él")
 	await _pasar(func() -> bool: return not jugador.bloqueado)
 	comprobar(nivel.albeiro.casilla == Vector2i(8, 1) and jugador.casilla_libre(Vector2i(7, 1)), "Albeiro se aparta")
 

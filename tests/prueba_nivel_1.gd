@@ -204,12 +204,12 @@ func _prueba_victoria() -> void:
 	comprobar(nivel.steller.casilla == STELLER_APARTADO, "Steller se corre una casilla a la izquierda (%s)" % nivel.steller.casilla)
 	comprobar(nivel.steller.position.is_equal_approx(Vector2(STELLER_APARTADO * 16) + Vector2(8, 8)), "Steller queda alineado en su casilla")
 	comprobar(jugador.casilla_libre(STELLER), "la casilla de Steller queda libre")
-	# Hablarle otra vez: "Suerte en tu viaje guerrero." y no hay otro combate.
+	# Hablarle otra vez: "Suerte en tu viaje, guerrero." y no hay otro combate.
 	jugador.colocar(STELLER, Vector2i.LEFT)
 	await _tocar(&"aceptar")
 	await _fisica(6)
 	await _hasta_ultimo_texto()
-	comprobar("Suerte en tu viaje guerrero." in _texto_dialogo(), "después, Steller dice «Suerte en tu viaje guerrero.»")
+	comprobar("Suerte en tu viaje, guerrero." in _texto_dialogo(), "después, Steller dice «Suerte en tu viaje, guerrero.»")
 	await _cerrar_dialogo()
 	comprobar(nivel.resultados_steller.size() == 2, "no hay otro combate tras vencerlo")
 
