@@ -198,6 +198,7 @@ func _prueba_victoria() -> void:
 	await _hablar_con(STELLER)
 	var resultado: Array[int] = await _jugar_combate(&"resultados_steller")
 	comprobar(resultado == [MotorCombate.Resultado.VICTORIA], "gana contra Steller (%s)" % [resultado])
+	comprobar(estado.ultima_visita().begins_with("En la última visita, %s derrotó a Steller con ayuda de su " % estado.nombre_jugador), estado.ultima_visita())
 	comprobar(estado.monedas == monedas + 100, "vencer a Steller da 100 monedas en lugar de 25 (%d → %d)" % [monedas, estado.monedas])
 	comprobar(estado.cantidad_objeto(&"superpocion") == superpociones + 1, "Steller entrega 1 Superpoción")
 	comprobar(estado.bandera(estado.BANDERA_STELLER_VENCIDO), "bandera steller_vencido")

@@ -5,13 +5,14 @@ extends RefCounted
 ## Al terminar el combate este objeto se descarta, así que las etapas se reinician y la
 ## quemadura se cura (GDD 10.4 y 10.8).
 
-const STATS_CON_ETAPA: Array[String] = ["atq", "def", "atqe", "defe", "vel"]
+const STATS_CON_ETAPA: Array[String] = ["atq", "def", "atqe", "defe", "vel", "prec"]
 
 var dino: DinoInstancia
 var lado: int
 ## Nombre que se muestra en los mensajes ("T-REY" o "TRICE rival").
 var etiqueta: String
-var etapas: Dictionary[String, int] = {}
+## "prec" es la precisión de sus ataques. Puede cambiar de medio en medio punto.
+var etapas: Dictionary[String, float] = {}
 var quemadura_turnos: int = 0
 var debe_recargar: bool = false
 ## Retrocedió: pierde este turno, si aún no actuó.
@@ -30,11 +31,11 @@ func _init(p_dino: DinoInstancia, p_lado: int, p_etiqueta: String) -> void:
 	lado = p_lado
 	etiqueta = p_etiqueta
 	for stat: String in STATS_CON_ETAPA:
-		etapas[stat] = 0
+		etapas[stat] = 0.0
 
 
 ## Multiplicador de una etapa (GDD 10.4): (2+n)/2 si sube y 2/(2−n) si baja.
-static func multiplicador_etapa(etapa: int) -> float:
+static func multiplicador_etapa(etapa: float) -> float:
 	if etapa >= 0:
 		return (2.0 + etapa) / 2.0
 	return 2.0 / (2.0 - etapa)

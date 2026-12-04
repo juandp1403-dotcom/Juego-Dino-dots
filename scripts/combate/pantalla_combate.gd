@@ -141,7 +141,9 @@ func combatir(equipo: Array[DinoInstancia], rivales: Array[DinoInstancia], opcio
 	if not opciones.has("forcejeo"):
 		opciones["forcejeo"] = Catalogo.movimiento_forcejeo()
 	var musica_anterior: StringName = Sonido.musica_actual
+	var ambiente_anterior: StringName = Sonido.ambiente_actual
 	Sonido.musica(&"combate")
+	Sonido.ambiente(&"")   # sin pájaros ni viento
 	motor = MotorCombate.new(equipo, rivales, opciones, rng)
 	_conectar_motor()
 	_preparar_interfaz()
@@ -167,10 +169,13 @@ func combatir(equipo: Array[DinoInstancia], rivales: Array[DinoInstancia], opcio
 		motor.elegir_accion(accion)
 		await _procesar_cola()
 
+	if resultado == MotorCombate.Resultado.VICTORIA:
+		EstadoJuego.ultimo_rival = _nombre_rival()
 	await _mostrar_final()
 	await _fundir(1.0)
 	Sonido.callar_gritos()
 	Sonido.musica(musica_anterior)
+	Sonido.ambiente(ambiente_anterior)
 	combate_finalizado.emit(resultado)
 	return resultado
 
@@ -205,10 +210,14 @@ func _presentar_rival() -> void:
 	add_child(presentacion)
 	move_child(fundido, -1)
 	await _fundir(0.0)
-	var especie: DinoEspecie = motor.rival.dino.especie
-	await presentacion.mostrar(_opciones.get("nombre_entrenador", especie.nombre), _opciones.get("retrato_entrenador", especie.sprite_frente))
+	await presentacion.mostrar(_nombre_rival(), _opciones.get("retrato_entrenador", motor.rival.dino.especie.sprite_frente))
 	presentacion.queue_free()
 	caja_texto.visible = true
+
+
+## El entrenador, o el dino si lucha solo.
+func _nombre_rival() -> String:
+	return _opciones.get("nombre_entrenador", motor.rival.dino.especie.nombre)
 
 
 ## `ps` es el de cuando el dino salió (el turno ya está resuelto al reproducirse).

@@ -89,6 +89,8 @@ func _prueba_final(carta: int, gana: bool) -> void:
 	estado.reiniciar()
 	await _fisica(6)
 	await _tocar(&"aceptar")
+	await _fisica(6)
+	await _tocar(&"aceptar")   # la partida de la lista
 	for i: int in 600:
 		if current_scene != null and current_scene.scene_file_path == estado.ESCENA_POSTGAME and not transicion.ocupada:
 			break

@@ -9,7 +9,7 @@ nombre = "Embestida de calor"
 tipo = "Fuego"
 categoria = "Dano"
 potencia = 75
-pa_max = 7
+pa_max = 5
 efectos = Array[Dictionary]([{
 "cambio": 1,
 "efecto": "etapa",

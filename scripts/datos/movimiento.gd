@@ -12,6 +12,8 @@ extends Resource
 ##   {"efecto":"no_consecutivo"}
 ##   {"efecto":"retroceso_al_fallar", "potencia":30}
 ##   {"efecto":"curar", "cantidad":40}
+##   {"efecto":"infalible"}                        (nunca falla)
+##   {"efecto":"potencia_por_vida", "porcentaje":15}  (suma a la potencia esa parte de la Vida del usuario)
 ##   {"efecto":"prioridad"}                        (actúa antes, sin importar la Velocidad)
 ##   {"efecto":"abrazo"}                           (el rival no puede moverse este turno)
 ##   {"efecto":"autodano", "fraccion":0.25}        (Forcejeo: el usuario recibe esa fracción del daño causado)
@@ -38,6 +40,8 @@ const EFECTO_CURAR: String = "curar"
 const EFECTO_PRIORIDAD: String = "prioridad"
 const EFECTO_ABRAZO: String = "abrazo"
 const EFECTO_AUTODANO: String = "autodano"
+const EFECTO_INFALIBLE: String = "infalible"
+const EFECTO_POTENCIA_POR_VIDA: String = "potencia_por_vida"
 
 const OBJETIVO_RIVAL: String = "rival"
 const OBJETIVO_USUARIO: String = "usuario"
@@ -56,6 +60,7 @@ const OBJETIVO_USUARIO: String = "usuario"
 ## Nombre de cada estadística en las descripciones.
 const NOMBRES_STAT: Dictionary[String, String] = {
 	"atq": "el Ataque", "def": "la Defensa", "atqe": "el Ataque especial", "defe": "la Defensa especial", "vel": "la Velocidad",
+	"prec": "la Precisión",
 }
 
 
@@ -69,8 +74,8 @@ func describir() -> String:
 			EFECTO_QUEMAR:
 				frases.append("Puede quemarlo (%d %%)." % int(e["prob"]))
 			EFECTO_ETAPA:
-				var cambio: int = int(e["cambio"])
-				var frase: String = "%s %d punto%s %s%s" % ["Sube" if cambio > 0 else "Baja", absi(cambio), "" if absi(cambio) == 1 else "s",
+				var cambio: float = float(e["cambio"])
+				var frase: String = "%s %s punto%s %s%s" % ["Sube" if cambio > 0 else "Baja", str(snappedf(absf(cambio), 0.1)).trim_suffix(".0").replace(".", ","), "" if absf(cambio) <= 1.0 else "s",
 						NOMBRES_STAT.get(e["stat"], ""), " del rival" if e["objetivo"] == OBJETIVO_RIVAL else " de tu dino"]
 				frases.append(frase + (" (%d %%)." % int(e["prob"]) if int(e.get("prob", 100)) < 100 else "."))
 			EFECTO_RETROCESO:
@@ -90,6 +95,10 @@ func describir() -> String:
 				frases.append("Si acierta, no se puede usar seguido.")
 			EFECTO_RETROCESO_AL_FALLAR:
 				frases.append("Si falla, tu dino se hace daño.")
+			EFECTO_INFALIBLE:
+				frases.append("Nunca falla.")
+			EFECTO_POTENCIA_POR_VIDA:
+				frases.append("Suma a su potencia el %d %% de la Vida de tu dino." % int(e["porcentaje"]))
 			EFECTO_CURAR:
 				frases.append("Tu dino recupera %d PS." % int(e["cantidad"]))
 	return " ".join(frases)
@@ -97,6 +106,11 @@ func describir() -> String:
 
 func es_de_dano() -> bool:
 	return categoria == CATEGORIA_DANO
+
+
+## Daño o cambios de estadística al rival (no curas ni mejoras propias).
+func apunta_al_rival() -> bool:
+	return es_de_dano() or efectos.any(func(e: Dictionary) -> bool: return e.get("objetivo", "") == OBJETIVO_RIVAL)
 
 
 func tiene_efecto(nombre_efecto: String) -> bool:

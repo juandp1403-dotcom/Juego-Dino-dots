@@ -142,8 +142,8 @@ def volcan() -> Cancion:
 
 
 def combate() -> Cancion:
-	"""Las batallas: tambores a toda velocidad, cuerno de mamut y gritos."""
-	c = Cancion(156, 36)
+	"""Las batallas: tambores a toda velocidad, bajo al galope, cuerno de mamut y gritos. Sin flauta: sonaba a pájaro."""
+	c = Cancion(172, 36)
 	galope = dict(bombo="x..xx..xx..xx.x.", grave="..x...x...x...x.", palos="x.x.x.x.x.x.x.x.", sonajero="o.o.x.o.o.o.x.o.", palmas="....x.......x...")
 	c.ritmo(0, 3, bombo="x.x.x.x.x.x.x.x.", grave="x...x...x...x...", medio="..xx..xx..xx..xx", uh="x...............")
 	c.ritmo(3, 1, bombo="x...x...x...x...", grave="xxxx............", medio="....xxxx........", agudo="........xxxxxxxx")
@@ -153,7 +153,8 @@ def combate() -> Cancion:
 	c.ritmo(27, 1, bombo="x...x...x...x...", grave="xxxx............", medio="....xxxx........", agudo="........xxxxxxxx")
 	c.ritmo(28, 7, **galope)
 	c.ritmo(35, 1, bombo="x.......x.......", grave="x.x.x.x.x.x.....", agudo="..........xxxxxx", uh="............x...")
-	la, sol, fa, mi = ("%s:2 %s:1 %s:1 " % (n, n, n) * 4 + "|" for n in ("A2", "G2", "F2", "E2"))
+	la, sol, fa, mi = (("{0}:2 {0}:1 {1}:1 {0}:1 {0}:1 {2}:1 {0}:1 " * 2 + "|").format(*notas)
+		for notas in (("A2", "A3", "E3"), ("G2", "G3", "D3"), ("F2", "F3", "C3"), ("E2", "E3", "B2")))
 	c.voz(chip.cuerda, 0.8, 0, la * 4 + (la * 2 + sol + la + la * 2 + fa + mi) * 2 + (fa + sol + la * 2) * 2 + la * 2 + sol + la + la * 2 + fa + mi)
 	tema = """A4:3 A4:1 C5:2 D5:2 E5:6 D5:2 | C5:2 D5:2 C5:2 A4:2 G4:4 A4:4 | B4:3 B4:1 D5:2 E5:2 G5:6 E5:2 | D5:2 E5:2 D5:2 C5:2 A4:8 |
 		A4:3 A4:1 C5:2 D5:2 E5:6 G5:2 | A5:6 G5:2 E5:4 D5:4 | F5:4 E5:2 D5:2 C5:4 D5:4 | E5:8 B4:4 E5:4 |"""
@@ -162,9 +163,9 @@ def combate() -> Cancion:
 	c.voz(chip.cuerno, 0.22, 12, tema, 0, -1)
 	c.voz(chip.cuerno, 0.46, 28, tema, 0.22)
 	c.voz(chip.coro, 0.55, 20, """F3:3 .:1 F3:3 .:1 A3:6 .:2 | G3:3 .:1 G3:3 .:1 B3:6 .:2 | A3:3 .:1 A3:3 .:1 C4:6 .:2 | C4:3 .:1 B3:3 .:1 A3:6 .:2 |""" * 2)
-	c.voz(chip.flauta, 0.36, 24, "A5:4 G5:2 F5:2 C5:8 | B5:4 A5:2 G5:2 D5:8 | C6:4 A5:2 G5:2 E5:8 | A5:12 .:4", 0.3)
-	c.voz(chip.hueso, 0.34, 4, ("A4:2 E5:2 A4:2 E5:2 A4:2 E5:2 C5:2 E5:2 |" * 2 + "G4:2 D5:2 G4:2 D5:2 G4:2 D5:2 B4:2 D5:2 |" + "A4:2 E5:2 A4:2 E5:2 A4:2 E5:2 C5:2 E5:2 |"
-		+ "A4:2 E5:2 A4:2 E5:2 A4:2 E5:2 C5:2 E5:2 |" * 2 + "F4:2 C5:2 F4:2 C5:2 F4:2 C5:2 A4:2 C5:2 | E4:2 B4:2 E4:2 B4:2 E4:2 B4:2 G4:2 B4:2 |") * 2)
+	c.voz(chip.cuerno, 0.4, 24, "A4:2 A4:1 A4:1 G4:2 F4:2 C4:4 F4:4 | B4:2 B4:1 B4:1 A4:2 G4:2 D4:4 G4:4 | C5:2 C5:1 C5:1 A4:2 G4:2 E4:4 A4:4 | A4:2 C5:2 D5:2 E5:2 A4:8", 0.22)
+	c.voz(chip.hueso, 0.34, 4, ("A3:2 E4:2 A3:2 E4:2 A3:2 E4:2 C4:2 E4:2 |" * 2 + "G3:2 D4:2 G3:2 D4:2 G3:2 D4:2 B3:2 D4:2 |" + "A3:2 E4:2 A3:2 E4:2 A3:2 E4:2 C4:2 E4:2 |"
+		+ "A3:2 E4:2 A3:2 E4:2 A3:2 E4:2 C4:2 E4:2 |" * 2 + "F3:2 C4:2 F3:2 C4:2 F3:2 C4:2 A3:2 C4:2 | E3:2 B3:2 E3:2 B3:2 E3:2 B3:2 G3:2 B3:2 |") * 2)
 	return c
 
 

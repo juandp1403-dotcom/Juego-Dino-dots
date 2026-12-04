@@ -1,5 +1,5 @@
 extends PruebaBase
-## Hito 1: el catálogo tiene las 15 especies con sus 4 movimientos y los 39 movimientos
+## Hito 1: el catálogo tiene las 15 especies con sus 4 movimientos y los 40 movimientos
 ## coinciden con el GDD (8.2, 8.3 y 10.6) y los cambios de balance del diseño (GDD 15.1).
 
 # id: [tipo, categoria, potencia, pa_max, precision, efectos esperados]
@@ -14,25 +14,26 @@ const MOVIMIENTOS_GDD: Dictionary = {
 	"mordisco_pirico": ["Fuego", "Dano", 30, 12, 100, ["retroceso"]],
 	"corte_volcanico": ["Fuego", "Dano", 15, 10, 100, ["multigolpe"]],
 	"garrazo": ["Normal", "Dano", 30, 10, 80, []],
-	"embestida_de_calor": ["Fuego", "Dano", 75, 7, 100, ["etapa"]],
+	"embestida_de_calor": ["Fuego", "Dano", 75, 5, 100, ["etapa"]],
 	"grito_dragon": ["Normal", "Estado", 0, 10, 100, ["etapa", "etapa", "no_consecutivo"]],
 	"lanzallamas": ["Fuego", "Dano", 40, 10, 100, ["quemar"]],
 	"fragua_viva": ["Fuego", "Dano", 90, 3, 75, ["recarga"]],
 	"mordisco": ["Normal", "Dano", 30, 10, 100, []],
 	"chapoteo": ["Normal", "Estado", 0, 10, 100, ["etapa"]],
 	"geiser": ["Agua", "Dano", 45, 7, 100, ["quemar"]],
-	"agua_control": ["Agua", "Dano", 35, 15, 100, []],
+	"tintazo": ["Agua", "Dano", 75, 10, 100, ["etapa"]],
+	"agua_control": ["Agua", "Dano", 40, 15, 100, []],
 	"pulsochorro": ["Agua", "Dano", 70, 7, 75, []],
-	"tsunami": ["Agua", "Dano", 30, 10, 100, []],
+	"tsunami": ["Agua", "Dano", 30, 10, 100, ["infalible"]],
 	"guillotina": ["Agua", "Dano", 80, 5, 70, ["retroceso"]],
-	"atadura": ["Normal", "Dano", 15, 10, 100, ["etapa"]],
+	"atadura": ["Normal", "Dano", 20, 10, 100, ["etapa"]],
 	"octocontrol": ["Normal", "Estado", 0, 10, 100, ["etapa", "etapa", "no_consecutivo"]],
-	"embestida": ["Normal", "Dano", 35, 15, 100, []],
+	"embestida": ["Normal", "Dano", 35, 15, 100, ["potencia_por_vida"]],
 	"fotosintesis": ["Planta", "Curacion", 0, 10, 85, ["curar"]],
 	"golpe_otonal": ["Planta", "Dano", 40, 15, 100, []],
 	"hojas_vibrantes": ["Planta", "Dano", 40, 15, 100, []],
 	"llamado_aurora": ["Planta", "Dano", 55, 10, 100, ["etapa"]],
-	"cuello_hoja": ["Planta", "Dano", 60, 10, 80, ["retroceso_al_fallar"]],
+	"cuello_hoja": ["Planta", "Dano", 80, 10, 80, ["retroceso_al_fallar"]],
 	"placas_vitales": ["Planta", "Dano", 50, 10, 100, ["robo_vida"]],
 	"sables_de_historia": ["Tierra", "Dano", 30, 20, 100, ["robo_vida"]],
 	"mordida_certera": ["Tierra", "Dano", 90, 5, 75, ["robo_vida", "etapa"]],
@@ -62,7 +63,7 @@ const ESPECIES_GDD: Dictionary = {
 	"dunkletipus": ["Agua", 300, ["atq", "def", "vel"], ["ps", "defe"], ["atqe"],
 		["mordisco", "meneo", "pulsochorro", "guillotina"], false],
 	"spirokraken": ["Agua", 360, ["atq", "def", "vel"], ["ps", "defe"], ["atqe"],
-		["atadura", "octocontrol", "agua_control", "geiser"], false],
+		["atadura", "octocontrol", "tintazo", "geiser"], false],
 	"trice": ["Planta", 300, ["ps", "def", "vel"], ["atq", "defe"], ["atqe"],
 		["embestida", "meneo", "fotosintesis", "golpe_otonal"], true],
 	"parasiphon": ["Planta", 320, ["atq", "def", "vel"], ["ps"], ["atqe", "defe"],
@@ -87,7 +88,7 @@ func ejecutar() -> void:
 
 	# --- Movimientos ---
 	var ids_mov: Array[StringName] = catalogo.ids_movimientos()
-	comprobar(ids_mov.size() == 39, "Se esperaban 39 movimientos, hay %d" % ids_mov.size())
+	comprobar(ids_mov.size() == 40, "Se esperaban 40 movimientos, hay %d" % ids_mov.size())
 	for id: String in MOVIMIENTOS_GDD:
 		var mov: Movimiento = catalogo.obtener_movimiento(StringName(id))
 		if not comprobar(mov != null, "Falta el movimiento '%s'" % id):

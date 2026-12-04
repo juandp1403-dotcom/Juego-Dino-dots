@@ -22,6 +22,8 @@ const ESCENARIOS: Dictionary[String, String] = {
 	"nivel_5_postgame": "7 Arctodus",
 }
 
+const ULTIMO_NIVEL: int = 5
+
 const PERSONAJE_HOMBRE: String = "hombre"
 const PERSONAJE_MUJER: String = "mujer"
 const NOMBRE_POR_DEFECTO: Dictionary[String, String] = {PERSONAJE_HOMBRE: "Kum", PERSONAJE_MUJER: "Ara"}
@@ -46,6 +48,13 @@ const BANDERA_ALBEIRO_POSTGAME: StringName = &"albeiro_postgame"
 const BANDERA_ARCTODUS: StringName = &"arctodus"
 const BANDERA_POSTGAME_GANADO: StringName = &"postgame_ganado"
 const BANDERA_REVANCHA_PERDIDA: StringName = &"revancha_perdida"
+## En el orden de la historia.
+const LIDERES: Dictionary[StringName, String] = {
+	BANDERA_STELLER_VENCIDO: "Steller",
+	BANDERA_ROSENDO_VENCIDO: "El Jefe Rosendo",
+	BANDERA_KELVIN_VENCIDO: "Kelvin",
+	BANDERA_FINAL_BUENO: "Profesor Sekita",
+}
 const ESCENA_POSTGAME: String = "res://scenes/cinematicas/postgame.tscn"
 const ESCENA_CIMA_POSTGAME: String = "res://scenes/niveles/nivel_5_postgame.tscn"
 
@@ -92,6 +101,8 @@ var banderas: Dictionary[StringName, bool] = {}
 var escena_actual: String = ""
 var posicion_jugador: Vector2i = Vector2i.ZERO
 var direccion_jugador: Vector2i = Vector2i.DOWN
+## El último al que venció el jugador (se lee al continuar la partida).
+var ultimo_rival: String = ""
 var partida_iniciada: bool = false
 ## Marcador (Marker2D en Puntos) donde aparece el jugador al entrar a un nivel por una salida.
 ## No se guarda: vacío = usar la posición guardada (o el punto Inicio).
@@ -144,6 +155,7 @@ func reiniciar() -> void:
 	escena_actual = ""
 	posicion_jugador = Vector2i.ZERO
 	direccion_jugador = Vector2i.DOWN
+	ultimo_rival = ""
 	partida_iniciada = false
 	punto_entrada = &""
 
@@ -451,6 +463,7 @@ func a_diccionario() -> Dictionary:
 		"escena_actual": escena_actual,
 		"posicion_jugador": [posicion_jugador.x, posicion_jugador.y],
 		"direccion_jugador": [direccion_jugador.x, direccion_jugador.y],
+		"ultimo_rival": ultimo_rival,
 	}
 
 
@@ -472,7 +485,7 @@ func a_ficha() -> Dictionary:
 	return {
 		"id": id_partida,
 		"nombre": nombre_jugador,
-		"escenario": ESCENARIOS.get(escena_actual.get_file().get_basename(), "0 Prado"),
+		"escenario": _escenario(escena_actual),
 		"dinos": equipo.map(func(dino: DinoInstancia) -> int: return dino.especie.numero),
 		"pocion": cantidad_objeto(Objetos.POCION),
 		"hierba_med": cantidad_objeto(Objetos.HIERBA),
@@ -521,6 +534,38 @@ func cargar() -> bool:
 		push_warning("EstadoJuego: el guardado está dañado (%s)" % ruta_guardado)
 		return false
 	return desde_diccionario(datos)
+
+
+## Lo que muestra la lista de "Continuar": {nombre, nivel, dinos (ids)}. Vacío si no hay partida o está dañada.
+func partida_guardada() -> Dictionary:
+	var datos: Dictionary = _leer_guardado()
+	if datos.is_empty():
+		return {}
+	var escenario: String = _escenario(datos.get("escena_actual", ""))
+	return {
+		"nombre": datos.get("nombre_jugador", ""),
+		"nivel": "Nivel " + escenario[0] if int(escenario[0]) <= ULTIMO_NIVEL else "Postgame",
+		"dinos": datos.get("equipo", []).map(func(dino: Dictionary) -> String: return dino.get("especie", "")),
+	}
+
+
+## Lo que se lee al volver a una partida.
+func ultima_visita() -> String:
+	if equipo.is_empty():
+		return "En la última visita, %s empezó su aventura." % nombre_jugador
+	var dino: String = equipo.pick_random().especie.nombre
+	if ultimo_rival.is_empty():
+		return "En la última visita, %s llegó hasta aquí con ayuda de su %s." % [nombre_jugador, dino]
+	var rival: String = "a " + ultimo_rival
+	if ultimo_rival.begins_with("El "):
+		rival = "al " + ultimo_rival.trim_prefix("El ")
+	elif ultimo_rival.begins_with("Profesor "):
+		rival = "al " + ultimo_rival
+	return "En la última visita, %s derrotó %s con ayuda de su %s." % [nombre_jugador, rival, dino]
+
+
+func _escenario(escena: String) -> String:
+	return ESCENARIOS.get(escena.get_file().get_basename(), "0 Prado")
 
 
 ## Contenido del archivo guardado, o vacío si no hay o está dañado.
@@ -589,6 +634,11 @@ func desde_diccionario(datos: Dictionary) -> bool:
 	posicion_jugador = Vector2i(int(pos[0]), int(pos[1]))
 	var dir: Array = datos.get("direccion_jugador", [0, 1])
 	direccion_jugador = Vector2i(int(dir[0]), int(dir[1]))
+	ultimo_rival = datos.get("ultimo_rival", "")
+	if ultimo_rival.is_empty():  # partidas guardadas antes de este dato
+		for lider: StringName in LIDERES:
+			if bandera(lider):
+				ultimo_rival = LIDERES[lider]
 	partida_iniciada = true
 	monedas_cambiadas.emit(monedas)
 	mochila_cambiada.emit()

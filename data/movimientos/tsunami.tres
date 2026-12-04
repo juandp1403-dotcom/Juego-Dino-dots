@@ -9,3 +9,6 @@ nombre = "Tsunami"
 tipo = "Agua"
 categoria = "Dano"
 potencia = 30
+efectos = Array[Dictionary]([{
+"efecto": "infalible"
+}])

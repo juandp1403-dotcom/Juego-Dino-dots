@@ -24,6 +24,7 @@ PULPO = ("#24123E", "#5A2C96", "#8450C4", "#C49CF0")
 PLACA = ("#7A2410", "#D8581C", "#F88E2C", "#FFD06A")
 OTONO = ("#6A2410", "#C85418", "#F09030", "#FFD878")
 HOJA = ("#163E22", "#2E8234", "#62B844", "#D0F484")
+TINTA = ("#08040E", "#1C1030", "#3A2260", "#6E4CA8")
 BLANCO = ("#6A6488", "#D8D4F0", "#FFFFFF", "#FFFFFF")
 
 
@@ -108,6 +109,58 @@ def mandibula(tonos):
 	encia = mascara(48, 26, lambda d: ovalo(d, 24, 1, 22, 8)) & m
 	img[encia] = sombreada(encia, tonos)[encia]
 	return img
+
+
+def mandibula_oso():
+	"""Media boca del oso: colmillos enormes delante y muelas que trituran."""
+	def dientes(d):
+		for x, ancho, largo in ((6, 3.5, 7), (15, 5, 17), (26, 3, 6), (34, 3, 6), (45, 5, 17), (54, 3.5, 7)):
+			poli(d, [(x - ancho, 15), (x + ancho, 15), (x + 0.7, 16 + largo), (x - 0.7, 16 + largo)])
+	m = mascara(60, 35, dientes)
+	img = sombreada(m, MARFIL)
+	labio = mascara(60, 35, lambda d: (ovalo(d, 30, 10, 29, 9.5), [poli(d, [(x - 3, 15), (x + 3, 15), (x + 1, 21)]) for x in (3.5, 22, 30, 38, 56.5)]))
+	img[labio] = sombreada(labio, PELO)[labio]
+	encia = mascara(60, 35, lambda d: ovalo(d, 30, 15, 22, 3.4))
+	img[encia] = sombreada(encia, ("#4A1018", "#A83444", "#D05C68", "#F0949C"))[encia]
+	return img
+
+
+def femur(roto):
+	"""Hueso grande; roto, solo su mitad izquierda, astillada."""
+	def d_(d):
+		poli(d, [(7, 6), (43, 6), (43, 13), (7, 13)])
+		for x in (6, 44):
+			for y in (5, 13.5):
+				ovalo(d, x, y, 5, 4.6)
+		if roto:
+			poli(d, [(24, 0), (50, 0), (50, 19), (22, 19), (26, 15), (20, 12), (27, 9), (21, 6)], 0)
+	return sombreada(mascara(50, 19, d_), ("#5A6470", "#A8B4C0", "#DCE6EC", "#FFFFFF"))
+
+
+def colmillos():
+	"""Los dos colmillos del mamut: salen de la cabeza (izquierda), bajan y se curvan hacia arriba."""
+	img = np.zeros((46, 64, 4), np.uint8)
+	for dx, dy, tonos in ((9, -5, ("#3A2818", "#8C7450", "#B89C6C", "#DCC490")), (0, 0, MARFIL)):
+		pts = []
+		for i in range(31):
+			t = i / 30
+			p = [(3, 12), (8, 46), (50, 50), (51, 8)]
+			c = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3)
+			pts.append((sum(a * q[0] for a, q in zip(c, p)) + dx, sum(a * q[1] for a, q in zip(c, p)) + dy))
+		m = mascara(64, 46, lambda d: poli(d, curva(pts, lambda t: 4.9 * (1 - t) ** 0.6 + 0.4)))
+		img[m] = sombreada(m, tonos)[m]
+	return img
+
+
+def mancha(k):
+	"""Tinta pegada al rival, que chorrea."""
+	def d_(d):
+		for x, y, r in ((28, 20, 13), (15, 16, 7), (42, 17, 8), (21, 29, 8), (37, 28, 8), (8, 8, 3), (50, 7, 3.4), (30, 4, 3)):
+			ovalo(d, x, y, r, r * 0.9)
+		for x, largo in ((16, 8), (23, 13), (31, 10), (39, 15)):
+			poli(d, [(x - 2, 26), (x + 2, 26), (x + 1.4, 34 + largo * k * 0.5), (x - 1.4, 34 + largo * k * 0.5)])
+			ovalo(d, x, 34 + largo * k * 0.5, 2.3, 2.6)
+	return sombreada(mascara(56, 50, d_), TINTA)
 
 
 def llama(tonos, s, k=0):
@@ -360,7 +413,7 @@ if __name__ == "__main__":
 	guardar("fuego", *[llama(FUEGO, 15, k) for k in (-1, 1)])
 	guardar("bola", *[llama(FUEGO, 26, k) for k in (-1, 1)])
 	guardar("alma", *[alma(k) for k in (-1, 1)])
-	for nombre, tonos in (("explosion", FUEGO), ("explosion_alma", ALMA), ("explosion_agua", AGUA), ("explosion_polvo", ("#6E5238", "#B08C62", "#D4B48A", "#F6E6C8"))):
+	for nombre, tonos in (("explosion", FUEGO), ("explosion_alma", ALMA), ("explosion_agua", AGUA), ("explosion_tinta", TINTA), ("explosion_polvo", ("#6E5238", "#B08C62", "#D4B48A", "#F6E6C8"))):
 		guardar(nombre, *[explosion(tonos, t) for t in (0, 0.25, 0.5, 0.75, 1)])
 	for nombre, tonos in (("aro", FUEGO), ("aro_tierra", TRONCO), ("aro_blanco", BLANCO)):
 		guardar(nombre, *[aro(tonos, r) for r in (9, 15, 22, 30)])
@@ -372,6 +425,12 @@ if __name__ == "__main__":
 	guardar("placa", placa())
 	guardar("hueso", hueso())
 	guardar("zarpa", zarpa())
+	guardar("mandibula_oso", mandibula_oso())
+	guardar("femur", femur(False))
+	guardar("femur_roto", femur(True))
+	guardar("colmillos", colmillos())
+	guardar("mancha", *[mancha(k) for k in (0, 1, 2)])
+	guardar("tinta", sombreada(mascara(15, 15, lambda d: ovalo(d, 7.5, 7.5, 6.8, 6.2)), TINTA))
 	guardar("lazo", lazo())
 	guardar("tentaculo", *[tentaculo(k) for k in (0, 1.5, 3)])
 	guardar("trompa", trompa())

@@ -46,7 +46,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 ## Autoloads
 - `Catalogo` (`scripts/autoload/catalogo.gd`): carga `data/especies` y `data/movimientos` con `ResourceLoader.list_directory`. API: `obtener_especie(id)`, `obtener_movimiento(id)`, `ids_especies()`, `especies_de_tipo(tipo)`, `movimiento_forcejeo()`.
 - `EstadoJuego` (`scripts/autoload/estado_juego.gd`): personaje, nombre, monedas, mochila, equipo (`Array[DinoInstancia]`), `stats_especies`, `equipo_steller`, `equipo_rosendo`, `equipo_kelvin`, `equipo_sekita`, banderas (`bolsa_abierta`, `tutorial_hecho`, `steller_vencido`, `regalo_nivel_2`, `subordinado_vencido`, `rosendo_vencido`, `regalo_nivel_3`, `amigos_vencidos`, `kelvin_vencido`, `albeiro_cueva`, `final_bueno`, `final_malo`), escena, posición y dirección. API: `nueva_partida()`, `dar_dino_inicial()`, `crear_dino()`, `crear_equipo_steller()`, `crear_equipo_rosendo()`, `crear_equipo_subordinado()`, `crear_equipo_kelvin()`, `crear_equipo_sekita(bestia)`, `crear_equipo_de_tipos(tipos, excluidas)` (Alfi y Lucía), `agregar_dino(id) -> bool` (máximo `Balance.MAX_EQUIPO` = 5), `equipo_lleno()`, `intercambiar_dinos(a, b)`, `equipo_puede_luchar()`, `curar_equipo()`, `sumar_monedas()`/`restar_monedas()` (mínimo 0), `comprar()`, `quitar_objeto()`, `bandera()`/`poner_bandera()`, `guardar()`/`cargar()`/`existe_partida()`. Señales: `monedas_cambiadas` y `mochila_cambiada`. `ruta_guardado` se puede cambiar en las pruebas. `nueva_partida()` lee el guardado anterior para no repetir los equipos de los líderes (`MAX_REPETIDOS`) ni los regalos (`regalos_ofrecidos`, `regalos_anteriores`).
-- `Transicion` (`scripts/autoload/transicion.gd`, capa 100): `await cambiar_escena(ruta)` (fundido a negro de 0.3 s), `a_negro()`, `desde_negro()`. `ocupada` es true durante el cambio.
+- `Transicion` (`scripts/autoload/transicion.gd`, capa 100): `await cambiar_escena(ruta, resumen)` (se cierra en un círculo sobre el jugador, o con un fundido si no hay; `resumen` se lee sobre la escena nueva), `a_negro()`, `desde_negro()`. `ocupada` es true durante el cambio.
 - `Dialogo` (`scripts/autoload/dialogo.gd`, capa 20): `await decir(texto o [textos], quien)`, `await preguntar(texto, opciones, permite_cancelar, quien) -> int` (−1 = cancelado) y `await subtitulo(texto)` (texto centrado sobre la pantalla oscurecida). `activo` es true mientras está abierto.
 - `Sonido` (`scripts/autoload/sonido.gd`): `escena(nombre)` (tabla `ESCENAS`), `musica(id)`, `ambiente(id)`, `grito(especie, herido)` (en cola: nunca se mezclan), `efecto(id)` y `suceso(id, segundos)`. Los volúmenes están en los canales de `default_bus_layout.tres` (Ambiente al 75 %; Musica baja sola con los gritos).
 - Orden de los autoloads: Sonido → Catalogo → EstadoJuego → Transicion → Dialogo.
@@ -59,7 +59,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `scripts/datos/generador_stats.gd` (`GeneradorStats`): `generar(especie, rng)`, `generar_todas()`, `es_valido()`, `cumple_perfil()` y `ps_maximos()` (= PS + 30).
 - `scripts/datos/dino_instancia.gd` (`DinoInstancia`): especie, nivel, stats, `ps_actual` y `pa_actuales`, con `a_diccionario()` y `desde_diccionario()`.
 - `scripts/datos/objetos.gd` (`Objetos`): `POCION` y `SUPERPOCION` (nombre y cura).
-- 39 movimientos en `data/movimientos/` y 15 especies en `data/especies/`. Ids en snake_case sin tildes (`t_rey`, `golpe_otonal`).
+- 40 movimientos en `data/movimientos/` y 15 especies en `data/especies/`. Ids en snake_case sin tildes (`t_rey`, `golpe_otonal`).
 
 ## Combate (scripts/combate/)
 - `tabla_tipos.gd` (`TablaTipos`): `efectividad()`, `ataque_efectivo()` y `defensa_efectiva()` (9.2, con etapas).
@@ -87,7 +87,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - `scripts/combate/sprite_dino.gd` (`SpriteDino`): dibuja `sprite_frente` a tamaño real (52 a 92 px), apoyado abajo. Con `de_espaldas`, usa `sprite_espalda` o el frente reflejado. Sin imagen, dibuja la caja de color.
 
 ## Sonido
-- Todo se sintetiza con Python (numpy y scipy), sin grabaciones: `python tests/herramientas/generar_musica.py [canción]` (partituras en texto) y `generar_sonidos.py` (gritos, efectos y ambiente). `chip.py` tiene los instrumentos. Salida: WAV de 8 bits en `assets/audio/`; los bucles llevan su marca dentro del archivo.
+- Todo se sintetiza con Python (numpy y scipy), sin grabaciones: `python tests/herramientas/generar_musica.py [canción]` (partituras en texto) y `generar_sonidos.py [ataque…]` (gritos, efectos y ambiente). `chip.py` tiene los instrumentos. Salida: WAV de 8 bits en `assets/audio/`; los bucles llevan su marca dentro del archivo.
 - Una especie nueva necesita `assets/audio/gritos/<id>.wav` y `assets/sprites/dinos/mini/<id>.png`.
 - Para ejecutar capturas sin que suenen: `--audio-driver Dummy`.
 
@@ -100,7 +100,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Todas: `bash tests/ejecutar_pruebas.sh [filtro]` (importa y ejecuta `tests/prueba_*.gd`; falla si hay errores o advertencias).
 - En los scripts `-s`, los autoloads NO existen como identificadores globales al compilar: usa `autoload("Nombre")` de `PruebaBase`.
 - `tests/prueba_base.gd` (`PruebaBase`): base con `comprobar()`. Sale con código 1 si algo falla.
-- `tests/prueba_catalogo.gd`: comprueba los 39 movimientos y las 15 especies contra el GDD.
+- `tests/prueba_catalogo.gd`: comprueba los 40 movimientos y las 15 especies contra el GDD.
 - `tests/prueba_generador_stats.gd`: 1000 generaciones por especie (suma, mínimo y perfil).
 - `tests/prueba_guardado.gd`: guardar, instancia nueva, cargar y comparar; equipo de 5 (límite, orden e intercambio); monedas ≥ 0; guardado dañado.
 - `tests/prueba_tabla_tipos.gd`: tabla 9.1, estadísticas por tipo (9.2) y etapas.
@@ -118,7 +118,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Capturas del equipo (3 contra 3 con Steller): `captura_equipo.gd -- <carpeta>`.
 
 ## Escenas principales
-- `scenes/ui/titulo.tscn`: escena principal (F5). Nueva partida → cinemática → elegir personaje → Nivel 0; Continuar, Probar combate (→ `tests/escenas/prueba_pantalla_combate.tscn`) y Salir. Guía de teclas que se iluminan.
+- `scenes/ui/titulo.tscn`: escena principal (F5). Nueva partida → cinemática → elegir personaje → Nivel 0; Continuar (lista con la última partida, `EstadoJuego.partida_guardada()`, y después `ultima_visita()` sobre el nivel), Probar combate (→ `tests/escenas/prueba_pantalla_combate.tscn`) y Salir. Guía de teclas que se iluminan.
 - `scenes/cinematicas/intro.tscn` (`scripts/cinematicas/intro.gd`): 4 imágenes de 272×112 con desplazamiento y una animación de 4 capas con partículas; subtítulos en la franja negra. Imágenes: `python tests/herramientas/pintar_cinematica.py`.
 - `scenes/cinematicas/final.tscn` (`scripts/cinematicas/final.gd`, `CinematicaFinal`): los 5 finales (`tipo`: BUENO, MALO, POSTGAME, RENACER, RUINA) según las banderas; `aceptar` acorta las esperas. Al terminar guarda en `escena_actual` por dónde sigue "Continuar" y vuelve al título. Fondos: `python tests/herramientas/pintar_finales.py`. Capturas: `captura_finales.gd -- <carpeta> [dinos…]`.
 - `scripts/cinematicas/cinematica.gd` (`Cinematica`): base de los finales y del inicio del postgame (fondo, objetos, personajes, letreros y tiempo).

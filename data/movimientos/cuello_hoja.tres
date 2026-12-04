@@ -8,7 +8,7 @@ id = &"cuello_hoja"
 nombre = "Cuello hoja"
 tipo = "Planta"
 categoria = "Dano"
-potencia = 60
+potencia = 80
 precision = 80
 efectos = Array[Dictionary]([{
 "efecto": "retroceso_al_fallar",

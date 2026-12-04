@@ -56,8 +56,10 @@ func _hablar_con_josefina(_jugador: Node) -> void:
 		await josefina.decir(TEXTO_JOSEFINA_SIN_DINOS)
 		return
 	await josefina.decir(TEXTOS_JOSEFINA_CURA[0])
-	EstadoJuego.curar_equipo()
-	Sonido.efecto(&"curar")
+	var curacion: Curacion = Curacion.new()
+	add_child(curacion)
+	await curacion.curar()
+	curacion.queue_free()
 	await josefina.decir([TEXTOS_JOSEFINA_CURA[1], TEXTO_JOSEFINA_ADIOS])
 
 

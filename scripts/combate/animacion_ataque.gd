@@ -9,7 +9,7 @@ const RUTA: String = "res://assets/sprites/ui/ataques/%s.png"
 const CUADROS: Dictionary[String, int] = {
 	"tajo": 3, "tajo_lava": 3, "tajo_tierra": 3, "barrido": 3, "barrido_agua": 3, "barrido_hoja": 3,
 	"fuego": 2, "bola": 2, "alma": 2, "explosion": 5, "explosion_alma": 5, "explosion_agua": 5,
-	"explosion_polvo": 5, "aro": 4, "aro_tierra": 4, "aro_blanco": 4, "columna": 4, "columna_lava": 4,
+	"explosion_polvo": 5, "explosion_tinta": 5, "mancha": 3, "aro": 4, "aro_tierra": 4, "aro_blanco": 4, "columna": 4, "columna_lava": 4,
 	"ola": 3, "tentaculo": 3, "polvo": 3, "brillo": 2, "aurora": 3,
 }
 ## Se animan en cada golpe, no una sola vez.
@@ -126,16 +126,44 @@ func _mordida_certera() -> void:
 
 
 func _rompehuesos() -> void:
-	_embestir(0.4, 0.3, 0.3)
-	var zarpa: Sprite2D = _pieza("zarpa", _rival + Vector2(-_dir * 18, -58))
-	zarpa.rotation = _dir * 1.1
-	await _espera(0.18)
-	await _volar(zarpa, _rival + Vector2(-_dir * 8, -6), 0.12)
+	# El oso se abalanza, muerde, aprieta y el hueso se parte entre sus colmillos.
+	await _ir(_usuario, (_rival - _yo) * 0.42, 0.2)
+	var dientes: Array[Sprite2D] = []
+	for lado: float in [-1.0, 1.0]:
+		var mandibula: Sprite2D = _pieza("mandibula_oso", _rival + Vector2(0, lado * 50))
+		mandibula.flip_v = lado > 0.0
+		dientes.append(mandibula)
+	var femur: Sprite2D = _pieza("femur", _rival)
+	await _espera(0.12)
+	for apreton: int in 3:
+		_cerrar_boca(dientes, 18.0 - apreton * 2.0, 0.07)
+		await _espera(0.07)
+		_terremoto(0.1)
+		_sacudir(_objetivo, 0.12)
+		await _espera(0.14)
+		if apreton < 2:
+			_cerrar_boca(dientes, 30.0 - apreton * 3.0, 0.07)
+			await _espera(0.07)
+	# ¡Crac!
+	femur.visible = false
+	_cerrar_boca(dientes, 11.0, 0.05)
+	for lado: float in [-1.0, 1.0]:
+		var mitad: Sprite2D = _pieza("femur_roto", _rival)
+		mitad.flip_h = lado > 0.0
+		mitad.create_tween().tween_property(mitad, "rotation", lado * 2.4, 0.4)
+		_volar(mitad, _rival + Vector2(lado * 52, 26), 0.4, 30.0, true)
+	_saltan("hueso", _rival, 9, 85.0, 200.0, 500.0)
 	_terremoto(0.35)
-	_saltan("hueso", _rival, 9, 80.0, 200.0, 500.0)
-	_estallar("explosion_polvo", _rival)
-	await _espera(0.45)
+	await _espera(0.4)
+	for mandibula: Sprite2D in dientes:
+		mandibula.visible = false
+	_volver(0.25)
 	await _absorber()
+
+
+func _cerrar_boca(dientes: Array[Sprite2D], abertura: float, segundos: float) -> void:
+	for i: int in dientes.size():
+		_volar(dientes[i], _rival + Vector2(0, abertura * (i * 2 - 1)), segundos)
 
 
 func _coletazo() -> void:
@@ -202,19 +230,37 @@ func _embestida_de_calor() -> void:
 
 
 func _carga_pesada() -> void:
-	# Tres pisotones y toda la mole encima.
-	for i: int in 3:
-		await _ir(_usuario, Vector2(0, -5), 0.07)
-		await _ir(_usuario, Vector2.ZERO, 0.05)
+	# El mamut escarba el suelo, carga con los colmillos por delante y levanta al rival con ellos.
+	var colmillos: Sprite2D = _pieza("colmillos", _yo)
+	colmillos.visible = false   # solo se ven al embestir
+	var cabeceo: Array[Vector2] = [Vector2.ZERO]   # lo cambian los tweens: por eso va en una lista
+	var seguir: Callable = func(_t: float) -> void:
+		colmillos.position = (_centro(_usuario) + Vector2(_dir * 46, 6) + cabeceo[0]).round()
+	seguir.call(0.0)
+	_tween().tween_method(seguir, 0.0, 1.0, 3.0)
+	for i: int in 2:
+		await _ir(_usuario, Vector2(-_dir * 8, 0), 0.12)
 		_polvareda(_usuario)
 		_terremoto(0.1)
-		await _espera(0.06)
-	await _ir(_usuario, (_rival - _yo) * 0.68, 0.16)
+		await _ir(_usuario, Vector2(-_dir * 3, 0), 0.08)
+	await _ir(_usuario, Vector2(-_dir * 12, 2), 0.16)
+	_polvareda(_usuario)
+	colmillos.visible = true
+	await _ir(_usuario, (_rival - _yo) * 0.5, 0.17)
+	# Clava los colmillos y los alza.
 	_terremoto(0.5)
-	_estallar("explosion_polvo", _rival)
+	_estallar("explosion_polvo", _rival + Vector2(0, 10))
+	colmillos.create_tween().tween_property(colmillos, "rotation", -_dir * 0.6, 0.12)
+	create_tween().tween_method(func(y: float) -> void: cabeceo[0] = Vector2(0, y), 0.0, -14.0, 0.12)
+	await _ir(_objetivo, Vector2(_dir * 8, -26), 0.14)
 	_saltan("polvo", _rival + Vector2(0, 20), 8, 70.0, 60.0)
-	await _espera(0.2)
-	await _volver(0.35)
+	await _espera(0.1)
+	await _ir(_objetivo, Vector2.ZERO, 0.14)
+	_terremoto(0.25)
+	_polvareda(_objetivo)
+	_apagar(colmillos, 0.12)
+	await _espera(0.12)
+	await _volver(0.3)
 
 
 func _plancha_terrestre() -> void:
@@ -443,6 +489,29 @@ func _pulsochorro() -> void:
 		_estallar("explosion_agua", _rival)
 		_sacudir(_objetivo, 0.12)
 	await _espera(0.2)
+
+
+func _tintazo() -> void:
+	# Un chorro de tinta seguido que le cubre la cara.
+	_tenir(_usuario, Color(0.7, 0.6, 0.9), 0.4)
+	await _ir(_usuario, Vector2(-_dir * 7, 0), 0.2)
+	_ir(_usuario, Vector2(_dir * 5, 0), 0.08)
+	_rafaga("tinta", 34, 0.2, 0.016, 3.0)
+	await _espera(0.22)
+	var mancha: Sprite2D = _pieza("mancha", _rival + Vector2(0, 2))
+	mancha.scale = Vector2(0.5, 0.5)
+	_estallar("explosion_tinta", _rival)
+	_tenir(_objetivo, Color(0.35, 0.28, 0.5), 1.4)
+	_sacudir(_objetivo, 0.5)
+	await _espera(0.16)
+	mancha.scale = Vector2.ONE
+	await _espera(0.3)
+	_saltan("tinta", _rival, 7, 70.0, 220.0)
+	for cuadro: int in [1, 2]:
+		mancha.frame = cuadro
+		await _espera(0.18)
+	_apagar(mancha, 0.25)
+	await _volver(0.25)
 
 
 func _tsunami() -> void:

@@ -8,7 +8,7 @@ id = &"atadura"
 nombre = "Atadura"
 tipo = "Normal"
 categoria = "Dano"
-potencia = 15
+potencia = 20
 efectos = Array[Dictionary]([{
 "cambio": -1,
 "efecto": "etapa",

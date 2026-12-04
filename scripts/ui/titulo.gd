@@ -1,9 +1,10 @@
 extends Control
 ## Pantalla de título (GDD 3): Nueva partida → cinemática → elegir personaje → Nivel 0,
-## o Continuar. Abajo, la guía de teclas (cada una se ilumina al pulsarla).
+## o Continuar → la última partida guardada → el escenario donde quedó. Abajo, la guía de teclas (cada una se ilumina al pulsarla).
 
 const ESCENA_INTRO: String = "res://scenes/cinematicas/intro.tscn"
 const ESCENA_NIVEL_0: String = "res://scenes/niveles/nivel_0_prado.tscn"
+const CARPETA_NIVELES: String = "res://scenes/niveles/"
 const ESCENA_PRUEBA_COMBATE: String = "res://tests/escenas/prueba_pantalla_combate.tscn"
 
 const FONDO: Texture2D = preload("res://assets/sprites/ui/titulo_fondo.png")
@@ -28,11 +29,17 @@ const TECLAS: Array = [
 	["Flechas", "Mover", [&"mover_arriba", &"mover_abajo", &"mover_izquierda", &"mover_derecha"]],
 	["Esc", "Menú", [&"menu"]],
 ]
+const RUTA_MINI: String = "res://assets/sprites/dinos/mini/%s.png"
+const RECT_PARTIDA: Rect2 = Rect2(4, 47, 232, 58)
+const ANCHO_MINI: float = 42.0
 const RECT_TECLAS: Rect2 = Rect2(4, 132, 232, 26)
 
 ## En el juego exportado no están las pruebas, y en el navegador no hay nada que cerrar: esas opciones no salen.
 var _opciones: Array[Opcion] = [Opcion.NUEVA, Opcion.CONTINUAR, Opcion.COMBATE, Opcion.SALIR]
 var _menu: MenuOpciones
+var _panel_menu: Panel
+## La lista de "Continuar" (null si está cerrada).
+var _lista_partidas: MenuOpciones = null
 var _ayuda: Label
 var _teclas: Array[Panel] = []
 var _tiempo: float = 0.0
@@ -62,12 +69,12 @@ func _crear_titulo() -> void:
 
 
 func _crear_menu() -> void:
-	var panel: Panel = _panel(Rect2(128, 47, 106, _opciones.size() * 13 + 10), &"Marco")
+	_panel_menu = _panel(Rect2(128, 47, 106, _opciones.size() * 13 + 10), &"Marco")
 	_menu = MenuOpciones.new()
 	_menu.position = Vector2(6, 5)
 	_menu.ancho_columna = 94.0
 	_menu.permite_cancelar = false
-	panel.add_child(_menu)
+	_panel_menu.add_child(_menu)
 	var caja_ayuda: Panel = _panel(Rect2(4, 113, 232, 17))
 	_ayuda = _etiqueta("", Vector2(6, 2), caja_ayuda)
 	_menu.seleccion_cambiada.connect(_al_cambiar_seleccion)
@@ -119,11 +126,12 @@ func _bucle_menu() -> void:
 				Transicion.cambiar_escena(ESCENA_INTRO)
 				return
 			Opcion.CONTINUAR:
-				if _hay_partida and EstadoJuego.cargar():
+				if _hay_partida and await _elegir_partida() and EstadoJuego.cargar():
 					var escena: String = EstadoJuego.escena_actual
 					if escena.is_empty() or not ResourceLoader.exists(escena):
 						escena = ESCENA_NIVEL_0
-					Transicion.cambiar_escena(escena)
+					# Las cinemáticas ya cuentan dónde quedó la historia.
+					Transicion.cambiar_escena(escena, EstadoJuego.ultima_visita() if escena.begins_with(CARPETA_NIVELES) else "")
 					return
 			Opcion.COMBATE:
 				Transicion.cambiar_escena(ESCENA_PRUEBA_COMBATE)
@@ -131,6 +139,40 @@ func _bucle_menu() -> void:
 			Opcion.SALIR:
 				Sonido.cerrar_juego()
 				return
+
+
+## Lista con la última partida guardada. True si el jugador la elige.
+func _elegir_partida() -> bool:
+	var partida: Dictionary = EstadoJuego.partida_guardada()
+	if partida.is_empty():
+		_hay_partida = false   # está dañada
+		_llenar_menu()
+		return false
+	var dinos: Array = partida["dinos"]
+	_panel_menu.visible = false
+	var panel: Panel = _panel(RECT_PARTIDA, &"Marco")
+	_lista_partidas = MenuOpciones.new()
+	_lista_partidas.position = Vector2(8, 7)
+	panel.add_child(_lista_partidas)
+	_lista_partidas.configurar([partida["nombre"]])
+	_etiqueta(partida["nivel"], Vector2(98, 7), panel)
+	var cuantos: Label = _etiqueta("1 dino" if dinos.size() == 1 else "%d dinos" % dinos.size(), Vector2(160, 7), panel)
+	cuantos.size.x = RECT_PARTIDA.size.x - 168.0
+	cuantos.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for i: int in dinos.size():
+		var ruta: String = RUTA_MINI % dinos[i]
+		if ResourceLoader.exists(ruta):
+			var dibujo: TextureRect = TextureRect.new()
+			dibujo.texture = load(ruta)
+			dibujo.position = Vector2(roundf(12.0 + (i + 0.5) * ANCHO_MINI - dibujo.texture.get_width() / 2.0), RECT_PARTIDA.size.y - 9.0 - dibujo.texture.get_height())
+			panel.add_child(dibujo)
+	_ayuda.text = "Tu última partida guardada."
+	var elegida: bool = await _lista_partidas.elegir() == 0
+	if not elegida:
+		_lista_partidas = null
+		panel.queue_free()
+		_panel_menu.visible = true
+	return elegida
 
 
 func _process(delta: float) -> void:

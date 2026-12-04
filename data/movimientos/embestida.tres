@@ -10,3 +10,7 @@ tipo = "Normal"
 categoria = "Dano"
 potencia = 35
 pa_max = 15
+efectos = Array[Dictionary]([{
+"efecto": "potencia_por_vida",
+"porcentaje": 15
+}])

@@ -49,9 +49,12 @@ func ejecutar() -> void:
 	estado.escena_actual = "res://scenes/niveles/nivel_1_guanaco.tscn"
 	estado.posicion_jugador = Vector2i(7, 12)
 	estado.direccion_jugador = Vector2i.LEFT
+	estado.ultimo_rival = "El Jefe Rosendo"
 	var antes: String = JSON.stringify(estado.a_diccionario())
 
 	comprobar(estado.guardar() == OK, "guardar() devuelve OK")
+	var lista: Dictionary = estado.partida_guardada()
+	comprobar(lista["nombre"] == "Nombrela" and lista["nivel"].begins_with("Nivel ") and lista["dinos"] == ["mozza"], "La lista de Continuar muestra nombre, nivel y dinos: %s" % lista)
 	comprobar(estado.existe_partida(), "El archivo de guardado existe")
 
 	# --- "Cerrar" el juego: instancia nueva y vacía que lee el archivo ---
@@ -59,6 +62,7 @@ func ejecutar() -> void:
 	nuevo.ruta_guardado = RUTA_PRUEBA
 	comprobar(nuevo.monedas == 0 and nuevo.equipo.is_empty(), "La instancia nueva empieza vacía")
 	comprobar(nuevo.cargar(), "cargar() devuelve true")
+	comprobar(nuevo.ultima_visita() == "En la última visita, Nombrela derrotó al Jefe Rosendo con ayuda de su Mozza.", nuevo.ultima_visita())
 	var despues: String = JSON.stringify(nuevo.a_diccionario())
 	comprobar(antes == despues, "El estado cargado es idéntico al guardado")
 	comprobar(nuevo.monedas == 100, "Monedas tras cargar = 100")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Movimiento" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos/movimiento.gd" id="1_tinta"]
+
+[resource]
+script = ExtResource("1_tinta")
+id = &"tintazo"
+nombre = "Tintazo"
+tipo = "Agua"
+categoria = "Dano"
+potencia = 75
+efectos = Array[Dictionary]([{
+"cambio": -0.5,
+"efecto": "etapa",
+"objetivo": "rival",
+"prob": 10,
+"stat": "prec"
+}])

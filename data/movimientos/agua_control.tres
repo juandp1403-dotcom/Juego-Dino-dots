@@ -8,5 +8,5 @@ id = &"agua_control"
 nombre = "Agua control"
 tipo = "Agua"
 categoria = "Dano"
-potencia = 35
+potencia = 40
 pa_max = 15

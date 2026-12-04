@@ -33,6 +33,8 @@ func ejecutar() -> void:
 	_prueba_equipo()
 	_prueba_textos_entre_dinos()
 	_prueba_etapas()
+	_prueba_precision()
+	_prueba_embestida()
 	_prueba_cambio_de_rival()
 	_prueba_curacion()
 	_prueba_criticos()
@@ -469,6 +471,31 @@ func _prueba_etapas() -> void:
 	comprobar(_hay_mensaje("no puede subir más"), "Mensaje de tope de etapa")
 	motor.cambiar_etapa(motor.rival, "def", 2)
 	comprobar(_hay_mensaje("subió mucho"), "Mensaje de +2")
+
+
+func _prueba_precision() -> void:
+	var j: DinoInstancia = _dino(_especie(&"spirokraken", [_mov(&"tintazo")]), _stats(900, 50, 50, 50, 50, 99))
+	var r: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(900, 50, 50, 50, 50, 10))
+	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	motor.cambiar_etapa(motor.jugador, "prec", -0.5)
+	comprobar(motor.jugador.etapas["prec"] == -0.5 and _hay_mensaje("¡La Precisión de SPIROKRAKEN bajó!"), "Tintazo: la Precisión baja 0,5 puntos")
+	var aciertos: Dictionary[String, int] = {"tintazo": 0, "tsunami": 0, "salto_agil": 0}
+	var movimientos: Dictionary = {"tintazo": _mov(&"tintazo", {"precision": 100}), "tsunami": _mov(&"tsunami"), "salto_agil": _mov(&"salto_agil")}
+	for i: int in 2000:
+		for id: String in aciertos:
+			aciertos[id] += int(motor._acierta(motor.jugador, movimientos[id]))
+	comprobar(absf(aciertos["tintazo"] / 2000.0 - 0.8) < 0.04, "Con −0,5 acierta 8 de cada 10 veces (%d de 2000)" % aciertos["tintazo"])
+	comprobar(aciertos["tsunami"] == 2000, "Tsunami nunca falla")
+	comprobar(aciertos["salto_agil"] == 2000, "Lo que el dino hace sobre sí mismo no falla")
+
+
+func _prueba_embestida() -> void:
+	var rival: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(900, 50, 50, 50, 50, 10))
+	var embestida: Movimiento = _mov(&"embestida")
+	for vida: int in [100, 300]:
+		var motor: MotorCombate = _motor(_dino(_especie(&"estegostrius", [embestida]), _stats(vida, 50, 50, 50, 50, 99)), [rival] as Array[DinoInstancia])
+		var esperado: int = motor.calcular_dano_bruto(embestida.potencia + vida * 0.15, embestida.tipo, motor.jugador, motor.rival, 1.0)
+		comprobar(motor.calcular_dano(motor.jugador, motor.rival, embestida, 1.0) == esperado, "Embestida suma el 15 %% de %d de Vida a su potencia" % vida)
 
 
 func _prueba_cambio_de_rival() -> void:

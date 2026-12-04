@@ -1,9 +1,10 @@
 """Crea los gritos de los dinos, los efectos y los ruidos de ambiente en 8 bits (GDD 15.1).
 
-Uso (desde la raíz del proyecto):  python tests/herramientas/generar_sonidos.py
+Uso (desde la raíz del proyecto):  python tests/herramientas/generar_sonidos.py [ataque…]   (sin nada, todos)
 Salida: assets/audio/gritos/<id de la especie>.wav, assets/audio/efectos/*.wav y
 assets/audio/ambiente/*.wav (en bucle).
 """
+import sys
 import numpy as np
 import chip
 from chip import SRX, agudo, azar, banda, bajar, comprimir, curva, escalones, fase, grave, guardar, pulso, ruido, tambor, tiempo, triangulo
@@ -391,14 +392,17 @@ ATAQUES = {
 	"mordisco": lambda: juntar(*mordida()),
 	"mordisco_pirico": lambda: juntar((0, llamarada(0.85, [(0, 0.2), (0.3, 1), (1, 0)]), 0.7), *mordida()),
 	"mordida_certera": lambda: juntar((0.18, chip.palos(), 0.8), (0.33, chip.palos(), 1), (0.45, chispas("A5:1"), 0.4), (0.59, chispas("A5:1"), 0.5), *mordida(0.85), (0.86, crujido(0.2, 6), 0.8), (0.86, pisoton(), 1), (1.15, vida_robada(), 0.5)),
-	"rompehuesos": lambda: juntar((0.12, silbar(0.18, [350, 900]), 0.7), (0.3, choque(1.4), 1.2), (0.31, crujido(0.42, 16, 1000), 1.4), (0.8, vida_robada(), 0.5)),
+	"rompehuesos": lambda: juntar((0, voz(0.3, [80, 120], [0.3, 1, 0.4], [(430, 1.4), (920, 1)], 0.6, 23, 0.3), 0.7), *[(0.39 + i * 0.28, dentellada(), 1.4) for i in range(3)], *[(0.4 + i * 0.28, crujido(0.14, 5 + i * 2, 700), 1.1) for i in range(3)],
+		(1.1, chip.palos(), 2.2), (1.1, choque(1.3), 1.2), (1.11, crujido(0.35, 18, 1100), 1.6), (1.55, vida_robada(), 0.5)),
 	"coletazo": lambda: juntar((0.12, latigo(), 1)),
 	"coletazo_marino": lambda: juntar((0.12, latigo(500), 1), (0.34, salpicon(0.6), 1.1)),
 	"cuello_hoja": lambda: juntar((0, estirar(0.2, 90, 130), 0.5), (0.24, rasgon(0.2, 1500), 1), (0.32, rasgon(0.22, 1900), 1), (0.4, hojarasca(0.4), 0.8)),
 	"trompada": lambda: juntar((0, silbar(0.2, [300, 700]), 0.7), (0.2, choque(1.2), 1.2), (0.2, voz(0.22, [420, 560, 380], [1, 0.7, 0], [(1000, 1.2), (1900, 0.8)], 0.2, 46, 0.2), 0.5)),
 	"embestida": lambda: juntar((0.06, pisoton(), 0.5), (0.15, pisoton(), 0.6), (0.22, pisoton(), 0.7), (0.3, choque(1.2), 1.2)),
 	"embestida_de_calor": lambda: juntar((0, llamarada(0.72, [0.1, 0.9, 1]), 0.8), (0.52, pisoton(), 0.6), (0.64, explosion(0.6), 1)),
-	"carga_pesada": lambda: juntar(*[(0.1 + i * 0.18, pisoton(), 1) for i in range(3)], (0.56, pisoton(), 0.7), (0.62, pisoton(), 0.8), (0.7, explosion(0.8), 1.3), (0.7, choque(1.2), 1)),
+	"carga_pesada": lambda: juntar(*[(0.1 + i * 0.2, pisoton(), 0.9) for i in range(2)], *[(0.02 + i * 0.2, soplo(0.12, 300, 1500, [0, 1, 0], 6000), 0.7) for i in range(3)], *[(0.5 + i * 0.065, pisoton(), 0.8) for i in range(4)],
+		(0.72, rasgon(0.14, 900), 0.9), (0.73, explosion(0.8), 1.2), (0.73, choque(1.4), 1.2), (0.76, voz(0.35, [420, 640, 480], [1, 0.8, 0], [(1000, 1.2), (1900, 0.8)], 0.2, 46, 0.2), 0.5), (1.1, pisoton(), 1.2)),
+	"tintazo": lambda: juntar((0, burbujas(0.2, 5, 150, 380), 0.9), (0.2, chorro(0.75), 1.2), (0.2, voz(0.5, [150, 90], [1, 0.7, 0], [(380, 1.2), (800, 0.5)], 0.5, 44, 0.3), 0.6), (0.42, salpicon(0.6), 1.3), (0.9, burbujas(0.5, 7, 120, 320), 0.8)),
 	"plancha_terrestre": lambda: juntar((0, silbar(0.28, [250, 700]), 0.6), (0.28, silbar(0.1, [900, 300], [0.4, 1]), 0.7), (0.37, explosion(0.7), 1.2), (0.42, crujido(0.35, 14, 400), 0.8)),
 	"forcejeo": lambda: juntar(*[(0.05 + i * 0.14, tambor(240, 110, 0.13, 0.9), 0.7) for i in range(3)], (0.42, choque(), 1)),
 	"abrazo_de_oso": lambda: juntar((0.2, silbar(0.2, [300, 600]), 0.6), (0.38, tambor(200, 70, 0.25, 0.7), 1), *[(0.42 + i * 0.13, estirar(0.14, 75 + i * 12, 60), 0.9) for i in range(3)], (0.5, crujido(0.35, 7, 600), 0.6)),
@@ -427,6 +431,10 @@ ATAQUES = {
 
 
 if __name__ == "__main__":
+	if len(sys.argv) > 1:
+		for nombre in sys.argv[1:]:
+			guardar(comprimir(bajar(ATAQUES[nombre]()), 0.2), "efectos/ataque_%s.wav" % nombre)
+		sys.exit()
 	for grito in GRITOS:
 		x = bajar(grito())
 		guardar(a_8_bits(comprimir(x, 0.24)), "gritos/%s.wav" % grito.__name__)

@@ -21,7 +21,7 @@ signal ps_cambiado(lado: int, ps_actual: int, ps_max: int)
 signal golpe_recibido(lado: int, dano: int, ps_antes: int, ps_despues: int, ps_max: int)
 signal movimiento_usado(lado: int, movimiento: Movimiento)
 signal estado_cambiado(lado: int, quemado: bool)
-signal etapa_cambiada(lado: int, stat: String, etapa: int)
+signal etapa_cambiada(lado: int, stat: String, etapa: float)
 signal dino_debilitado(lado: int)
 signal rival_enviado(luchador: Luchador)
 ## El dino del jugador vuelve (cambio voluntario; en el obligado ya estaba debilitado).
@@ -49,7 +49,7 @@ const ACCION_FORCEJEO: String = "forcejeo"
 
 const NOMBRES_STATS_LARGOS: Dictionary[String, String] = {
 	"atq": "el Ataque", "def": "la Defensa", "atqe": "el Ataque Especial",
-	"defe": "la Defensa Especial", "vel": "la Velocidad",
+	"defe": "la Defensa Especial", "vel": "la Velocidad", "prec": "la Precisión",
 }
 
 var estado: Estado = Estado.INTRO
@@ -356,7 +356,7 @@ func _usar_movimiento(usuario: Luchador, objetivo: Luchador, mov: Movimiento, in
 		usuario.dino.pa_actuales[indice] = maxi(0, usuario.dino.pa_actuales[indice] - 1)
 	mensaje.emit("¡%s usó %s!" % [usuario.etiqueta, mov.nombre.to_upper()])
 	movimiento_usado.emit(usuario.lado, mov)
-	if not _acierta(mov):
+	if not _acierta(usuario, mov):
 		mensaje.emit("¡El ataque de %s falló!" % usuario.etiqueta)
 		var al_fallar: Dictionary = mov.obtener_efecto(Movimiento.EFECTO_RETROCESO_AL_FALLAR)
 		if not al_fallar.is_empty():
@@ -379,8 +379,12 @@ func _usar_movimiento(usuario: Luchador, objetivo: Luchador, mov: Movimiento, in
 			_ataque_con_dano(usuario, objetivo, mov)
 
 
-func _acierta(mov: Movimiento) -> bool:
-	return rng.randf() * 100.0 < mov.precision
+func _acierta(usuario: Luchador, mov: Movimiento) -> bool:
+	if mov.tiene_efecto(Movimiento.EFECTO_INFALIBLE):
+		return true
+	# La precisión bajada no estorba a lo que el dino hace sobre sí mismo.
+	var factor: float = Luchador.multiplicador_etapa(usuario.etapas["prec"]) if mov.apunta_al_rival() else 1.0
+	return rng.randf() * 100.0 < mov.precision * factor
 
 
 func _ataque_con_dano(usuario: Luchador, objetivo: Luchador, mov: Movimiento) -> void:
@@ -453,12 +457,12 @@ func _aplicar_etapas(usuario: Luchador, objetivo: Luchador, mov: Movimiento) -> 
 			continue
 		if not _probabilidad(int(efecto.get("prob", 100))):
 			continue
-		cambiar_etapa(destino, efecto["stat"], int(efecto["cambio"]))
+		cambiar_etapa(destino, efecto["stat"], float(efecto["cambio"]))
 
 
-func cambiar_etapa(destino: Luchador, stat: String, cambio: int) -> void:
-	var actual: int = destino.etapas[stat]
-	var nueva: int = clampi(actual + cambio, Balance.ETAPA_MIN, Balance.ETAPA_MAX)
+func cambiar_etapa(destino: Luchador, stat: String, cambio: float) -> void:
+	var actual: float = destino.etapas[stat]
+	var nueva: float = clampf(actual + cambio, Balance.ETAPA_MIN, Balance.ETAPA_MAX)
 	var nombre_stat: String = NOMBRES_STATS_LARGOS[stat]
 	if nueva == actual:
 		mensaje.emit("¡%s de %s no puede %s más!" % [_primera_mayuscula(nombre_stat), destino.etiqueta, "subir" if cambio > 0 else "bajar"])
@@ -466,7 +470,7 @@ func cambiar_etapa(destino: Luchador, stat: String, cambio: int) -> void:
 	destino.etapas[stat] = nueva
 	etapa_cambiada.emit(destino.lado, stat, nueva)
 	var verbo: String = "subió" if cambio > 0 else "bajó"
-	if absi(nueva - actual) >= 2:
+	if absf(nueva - actual) >= 2.0:
 		verbo += " mucho"
 	mensaje.emit("¡%s de %s %s!" % [_primera_mayuscula(nombre_stat), destino.etiqueta, verbo])
 
@@ -496,10 +500,12 @@ func _probabilidad(porcentaje: int) -> bool:
 
 ## Daño de un movimiento (GDD 10.3). `factor_azar` < 0 sortea el azar 0.85–1.00.
 func calcular_dano(atacante: Luchador, defensor: Luchador, mov: Movimiento, factor_azar: float = -1.0) -> int:
-	return calcular_dano_bruto(mov.potencia, mov.tipo, atacante, defensor, factor_azar)
+	var por_vida: float = mov.obtener_efecto(Movimiento.EFECTO_POTENCIA_POR_VIDA).get("porcentaje", 0.0)
+	var potencia: float = mov.potencia + atacante.stat_efectiva("ps") * por_vida / 100.0
+	return calcular_dano_bruto(potencia, mov.tipo, atacante, defensor, factor_azar)
 
 
-func calcular_dano_bruto(potencia: int, tipo_mov: String, atacante: Luchador, defensor: Luchador, factor_azar: float) -> int:
+func calcular_dano_bruto(potencia: float, tipo_mov: String, atacante: Luchador, defensor: Luchador, factor_azar: float) -> int:
 	if factor_azar < 0.0:
 		factor_azar = rng.randf_range(Balance.AZAR_DANO_MIN, Balance.AZAR_DANO_MAX)
 	var a: float = TablaTipos.ataque_efectivo(tipo_mov, atacante)

@@ -75,7 +75,7 @@ static func _etapas_al_tope(mov: Movimiento, propio: Luchador, oponente: Luchado
 	if efectos.is_empty():
 		return false
 	for efecto: Dictionary in efectos:
-		var cambio: int = int(efecto["cambio"])
+		var cambio: float = float(efecto["cambio"])
 		if efecto["objetivo"] == Movimiento.OBJETIVO_USUARIO:
 			if cambio > 0 and propio.etapas[efecto["stat"]] < Balance.ETAPA_TOPE_IA:
 				return false

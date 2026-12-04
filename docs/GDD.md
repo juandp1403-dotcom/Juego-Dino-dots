@@ -932,6 +932,13 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Autor | **Textos:** los diálogos siguen la historia corregida por el autor (3 de diciembre) y, además, se corrigieron en el juego las tildes, los signos de apertura y las palabras mal escritas, sin cambiar lo que dice cada personaje. Albeiro tendido: se añade "Llegué tarde…". |
 | Producción | **Partidas en la base de datos:** cada partida nueva recibe un id propio al azar (columna `codigo`), así que dos jugadores con el mismo nombre nunca se mezclan. Al guardar, el juego envía la partida a `despliegue/servidor.mjs` (Node, que también entrega el juego en lugar de nginx), y este la escribe en PostgreSQL con la variable de entorno `DATABASE_URL`. Si el servidor no responde, la partida queda en el navegador; si el navegador pierde su archivo, la recupera de la base de datos. |
 | Autor | **Inicio del combate:** una cinemática corta muestra al rival con el texto "Lucharás contra …". Después sale el dino del jugador y luego el del rival, cada uno con su presentación. |
+| Autor | **Balance (docx de diseño, 3 de diciembre):** Embestida de calor 5 PA; Agua control potencia 40; Atadura 20; Cuello hoja 80; Tsunami nunca falla; Embestida suma a su potencia el 15 % de la Vida del dino; Spirokraken cambia Agua control por **Tintazo** (Agua, potencia 75, 10 PA, 10 % de bajar 0,5 puntos la Precisión del rival). |
+| Producción | **Precisión:** es una etapa más, como las otras estadísticas. Bajar 0,5 puntos multiplica la precisión por 0,8 y solo afecta a lo que apunta al rival. |
+| Autor | **Ataques:** Rompehuesos es un mordisco que aprieta hasta partir el hueso; Tintazo, un chorro de tinta; en Carga pesada el mamut embiste y levanta al rival con los colmillos. |
+| Autor | **Música de combate** más rápida, sin flauta y con los graves al galope; el tema del cuerno es el mismo. El ambiente del mapa (pájaros, viento) se calla durante el combate. |
+| Autor | **Josefina:** al curar, cada dino salta entre brillos mientras se llena su barra de PS. |
+| Autor | **De un escenario a otro**, la pantalla se cierra en un círculo sobre el jugador y se abre igual en el siguiente. |
+| Autor | **Continuar** muestra una lista con la última partida guardada (nombre, nivel y dinos). Al elegirla se ve el escenario donde quedó, con el texto "En la última visita, … derrotó a … con ayuda de su …" (un dino del equipo al azar). |
 
 ---
 
@@ -962,3 +969,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Preparación para producción (aleatoriedad, versión web y base de datos), a pedido del autor: anotada en la sección 15.1. |
 | 2026-12-03 | Reglas de retroceso, descanso y ataques no seguidos, a pedido del autor: anotadas en la sección 15.1. |
 | 2026-12-03 | Textos corregidos, partidas en la base de datos con id propio y presentación del rival antes del combate, a pedido del autor: anotados en la sección 15.1. |
+| 2026-12-03 | Balance, animaciones, música de combate, transición entre escenarios, curación y resumen al continuar, a pedido del autor: anotados en la sección 15.1. |
