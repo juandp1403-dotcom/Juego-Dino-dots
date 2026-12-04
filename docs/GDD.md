@@ -946,6 +946,8 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Autor | **Los dinos pequeños conservan todo su detalle** también en el menú del equipo, la curación de Josefina y las cartas, que ya no cortan a los dinos anchos. |
 | Autor | **Cinemática inicial animada:** las 6 escenas están vivas (los dinos respiran, caminan y reaccionan). En la captura, el Carnivex se resiste: arrastra a la gente, lanza a uno por los aires y rompe las cuerdas antes de rendirse. |
 | Autor | **Final de la cinemática:** SaberBeast y Mamuthus en la boca del volcán, entre rayos (Arctodus no sale). Para esta escena se reparte la última frase: "…en este mundo cambiante." Los mamuts y el dientes de sable ya no salen antes, para guardar la sorpresa. |
+| Autor | **Final malo animado:** cae el último dino ante Sekita y las bestias, el prado del comienzo de la historia arde y todos huyen, la aldea queda arrasada, y el jugador intenta levantarse junto al esqueleto hasta que la oscuridad se cierra sobre él. Los textos no cambian. `aceptar` pasa de escena. |
+| Autor | **Pantallas finales nuevas:** el equipo mira el sol junto a un lago que refleja el cielo. Cada dino tiene su propio sitio (nunca se tapan), los de agua nadan, y todo se mueve. Se ven con todo el detalle. |
 
 ---
 
@@ -981,3 +983,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-04 | Mozza y porcentaje en la pantalla de carga, y dinos con detalle en Continuar, a pedido del autor: anotados en la sección 15.1. |
 | 2026-12-04 | Nuevo diseño del Estegostrius y dinos con detalle en el menú del equipo, la curación y las cartas, a pedido del autor: anotados en la sección 15.1. |
 | 2026-12-04 | Cinemática inicial animada, con la resistencia de los dinos y los dos legendarios al final, a pedido del autor: anotada en la sección 15.1. |
+| 2026-12-04 | Final malo animado y pantallas finales nuevas, a pedido del autor: anotados en la sección 15.1. |

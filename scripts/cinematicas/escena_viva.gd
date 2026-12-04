@@ -1,19 +1,14 @@
-class_name EscenarioIntro
+class_name EscenaViva
 extends Node2D
-## Base de las escenas de la cinemática inicial: las capas del paisaje (paralaje), los actores, sus
+## Base de las escenas animadas (la cinemática inicial y los finales): las capas del paisaje (paralaje), los actores, sus
 ## movimientos y los efectos. Todo va con tweens de sus propios nodos: al borrar la escena, se detiene.
 
-const RUTA: String = "res://assets/sprites/cinematica/intro_%s.png"
+const RUTA: String = "res://assets/sprites/cinematica/%s.png"
 const RUTA_DINO: String = "res://assets/sprites/dinos/%s.png"
 const RUTA_PERSONA: String = "res://assets/sprites/personajes/%s.png"
 const RUTA_OBJETO: String = "res://assets/sprites/mapas/objetos/%s.png"
 const RUTA_EFECTO: String = "res://assets/sprites/ui/ataques/%s.png"
-const CAPAS: Array[Array] = [
-	["1_lejos", "1_cerca"], ["2_lejos", "2_cerca"], ["3_lejos", "3_cerca"], ["4_lejos", "4_cerca"],
-	["5_cielo", "5_lejos", "5_medio", "5_frente"], ["6_lejos", "6_cerca"],
-]
-## La escena de las leyendas: la cámara no se mueve.
-const FIJA: int = 5
+## Tamaño de la franja de las cinemáticas.
 const VENTANA: Vector2 = Vector2(240, 112)
 ## Filas de las hojas de personajes.
 const ABAJO: int = 0
@@ -23,23 +18,22 @@ const DERECHA: int = 3
 const PIES: Vector2 = Vector2(-12, -32)
 const SEGUNDOS_CUADRO: float = 0.14
 
-var indice: int
 ## Cada capa es el dibujo de su paisaje; los dinos y la gente son hijos suyos.
 var capas: Array[Sprite2D] = []
 
 
-func _init(p_indice: int) -> void:
-	indice = p_indice
-	for nombre: String in CAPAS[indice]:
+func _init(nombres: Array) -> void:
+	for nombre: String in nombres:
 		_capa(nombre)
+
+
+func con_ceniza() -> EscenaViva:
+	_ceniza()
+	return self
 
 
 ## `t` de 0 a 1: la cámara va de un lado al otro.
 func mover(t: float) -> void:
-	if indice == FIJA:
-		t = 0.5
-	elif indice % 2 == 1:
-		t = 1.0 - t
 	for capa: Sprite2D in capas:
 		capa.position.x = -roundf((capa.texture.get_width() - VENTANA.x) * t)
 
@@ -56,18 +50,18 @@ func _capa(nombre: String) -> void:
 
 ## Hojas oscuras muy cerca de la cámara.
 func _primer_plano() -> void:
-	_capa("primer_plano")
+	_capa("intro_primer_plano")
 
 
-func _dino(capa: Sprite2D, id: String, pies: Vector2, a_la_derecha: bool = false) -> ActorIntro:
-	return _con_sombra(capa, ActorIntro.new(load(RUTA_DINO % id), pies, a_la_derecha))
+func _dino(capa: Sprite2D, id: String, pies: Vector2, a_la_derecha: bool = false) -> DinoVivo:
+	return _con_sombra(capa, DinoVivo.new(load(RUTA_DINO % id), pies, a_la_derecha))
 
 
-func _lejano(capa: Sprite2D, id: String, pies: Vector2, a_la_derecha: bool = false) -> ActorIntro:
-	return _con_sombra(capa, ActorIntro.new(load(RUTA % ("lejos_" + id)), pies, a_la_derecha))
+func _lejano(capa: Sprite2D, id: String, pies: Vector2, a_la_derecha: bool = false) -> DinoVivo:
+	return _con_sombra(capa, DinoVivo.new(load(RUTA % ("intro_lejos_" + id)), pies, a_la_derecha))
 
 
-func _con_sombra(capa: Sprite2D, dino: ActorIntro) -> ActorIntro:
+func _con_sombra(capa: Sprite2D, dino: DinoVivo) -> DinoVivo:
 	var ancho: float = dino.texture.get_width()
 	var sombra: Polygon2D = _elipse(Vector2(0, -1), Vector2(ancho * 0.45, maxf(2.0, ancho / 18.0)), Color(0.09, 0.17, 0.1, 0.42))
 	sombra.show_behind_parent = true
@@ -99,27 +93,28 @@ func _persona(capa: Sprite2D, nombre: String, pies: Vector2, fila: int) -> Sprit
 	return persona
 
 
-func _objeto(capa: Sprite2D, nombre: String, pies: Vector2) -> void:
+func _objeto(capa: Sprite2D, nombre: String, pies: Vector2) -> Sprite2D:
 	var objeto: Sprite2D = Sprite2D.new()
 	objeto.texture = load(RUTA_OBJETO % nombre)
 	objeto.centered = false
 	objeto.position = pies - Vector2(floorf(objeto.texture.get_width() / 2.0), objeto.texture.get_height())
 	capa.add_child(objeto)
+	return objeto
 
 
 func _nubes(capa: Sprite2D, color: Color) -> void:
 	for sitio: Vector2 in [Vector2(20, 14), Vector2(128, 10), Vector2(206, 20)]:
 		var nube: Sprite2D = Sprite2D.new()
-		nube.texture = load(RUTA % "nube")
+		nube.texture = load(RUTA % "intro_nube")
 		nube.position = sitio
 		nube.self_modulate = color
 		capa.add_child(nube)
 		_cambiar(nube, "position:x", sitio.x + 30.0, 14.0)
 
 
-func _volador(capa: Sprite2D, desde: Vector2, distancia: float, segundos: float) -> void:
+func _volador(capa: Sprite2D, desde: Vector2, distancia: float, segundos: float) -> Sprite2D:
 	var volador: Sprite2D = Sprite2D.new()
-	volador.texture = load(RUTA % "volador")
+	volador.texture = load(RUTA % "intro_volador")
 	volador.hframes = 2
 	volador.position = desde
 	capa.add_child(volador)
@@ -127,6 +122,7 @@ func _volador(capa: Sprite2D, desde: Vector2, distancia: float, segundos: float)
 	var aleteo: Tween = volador.create_tween().set_loops()
 	aleteo.tween_interval(randf_range(0.18, 0.24))
 	aleteo.tween_callback(func() -> void: volador.frame = 1 - volador.frame)
+	return volador
 
 
 # ------------------------------------------------------------------ movimientos
@@ -141,7 +137,7 @@ func _cambiar(nodo: Node, propiedad: NodePath, valor: Variant, segundos: float) 
 	nodo.create_tween().tween_property(nodo, propiedad, valor, segundos)
 
 
-func _caminar(dino: ActorIntro, hasta: float, segundos: float) -> void:
+func _caminar(dino: DinoVivo, hasta: float, segundos: float) -> void:
 	dino.pasos = 3.0
 	var tween: Tween = dino.create_tween()
 	tween.tween_property(dino, "position:x", hasta, segundos)
@@ -169,6 +165,20 @@ func _saltar(nodo: Node2D, hasta: Vector2, altura: float, segundos: float) -> Tw
 	return tween
 
 
+## Sale despedido y cae tendido.
+func _tumbar(capa: Sprite2D, persona: Sprite2D, hasta: Vector2, altura: float) -> void:
+	persona.frame = ABAJO * 3
+	persona.offset = Vector2(-12, -16)
+	_cambiar(persona, "rotation", signf(hasta.x - persona.position.x) * PI / 2.0, 0.3)
+	_saltar(persona, hasta - Vector2(0, 8), altura, 0.5).tween_callback(_polvo.bind(capa, hasta))
+
+
+func _levantar(persona: Sprite2D, suelo: float) -> void:
+	persona.rotation = 0.0
+	persona.offset = PIES
+	persona.position.y = suelo
+
+
 func _festejar(persona: Sprite2D, saltos: int) -> void:
 	var retraso: float = randf() * 0.2
 	var suelo: Vector2 = persona.position
@@ -192,11 +202,29 @@ func _temblar(segundos: float, fuerza: float) -> void:
 func _destello(color: Color, alfa: float) -> void:
 	var velo: ColorRect = ColorRect.new()
 	velo.color = Color(color, alfa)
-	velo.size = VENTANA
+	velo.size = Vector2(VENTANA.x, 160)
 	add_child(velo)
 	var tween: Tween = velo.create_tween()
 	tween.tween_property(velo, "modulate:a", 0.0, 0.45)
 	tween.tween_callback(velo.queue_free)
+
+
+func _rayo(capa: Sprite2D, x: float) -> void:
+	Sonido.suceso(&"destello")
+	_destello(Color("#D8D0FF"), 0.45)
+	var puntos: PackedVector2Array = []
+	for i: int in 9:
+		puntos.append(Vector2(x + randf_range(-7, 7), i * 9))
+	for grosor: float in [4.0, 2.0]:
+		var rayo: Line2D = Line2D.new()
+		rayo.points = puntos
+		rayo.width = grosor
+		rayo.default_color = Color("#A898F0") if grosor > 2.0 else Color.WHITE
+		capa.add_child(rayo)
+		var tween: Tween = rayo.create_tween()
+		tween.tween_interval(0.15)
+		tween.tween_property(rayo, "modulate:a", 0.0, 0.3)
+		tween.tween_callback(rayo.queue_free)
 
 
 func _estallar(capa: Sprite2D, nombre: String, sitio: Vector2, segundos: float, cuadros: int = 5) -> void:
@@ -224,7 +252,7 @@ func _polvo(capa: Sprite2D, pies: Vector2) -> void:
 	p.color_ramp = _degradado(Color("#EADFB4"), Color(0.8, 0.72, 0.5, 0.0))
 
 
-func _polvo_al_correr(capa: Sprite2D, dino: ActorIntro, segundos: float, detras: float = 20.0) -> void:
+func _polvo_al_correr(capa: Sprite2D, dino: DinoVivo, segundos: float, detras: float = 20.0) -> void:
 	var tween: Tween = dino.create_tween().set_loops(int(segundos / 0.15))
 	tween.tween_interval(0.15)
 	tween.tween_callback(func() -> void: _polvo(capa, dino.position + Vector2(detras, 0)))
@@ -286,7 +314,7 @@ func _crater(capa: Sprite2D, sitio: Vector2) -> void:
 		p.emission_rect_extents = Vector2(5, 1)
 
 
-func _fuego(capa: Sprite2D, sitio: Vector2) -> void:
+func _fuego(capa: Node2D, sitio: Vector2) -> void:
 	var p: CPUParticles2D = _particulas(capa, sitio, 24, 1.4, Vector2(10, 30), Vector2(3, -8))
 	p.emission_rect_extents = Vector2(4, 1)
 	p.spread = 18.0

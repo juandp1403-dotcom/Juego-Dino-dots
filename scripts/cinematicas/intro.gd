@@ -1,5 +1,5 @@
 extends Control
-## Cinemática inicial (GDD 2.1): 6 escenas animadas (EscenaIntro) con subtítulos.
+## Cinemática inicial (GDD 2.1): 6 escenas animadas (`EscenaIntro`) con subtítulos.
 ## `aceptar` completa el subtítulo y pasa a la siguiente; mantenido (o `menu`) la salta entera.
 
 const ESCENA_SIGUIENTE: String = "res://scenes/ui/elegir_personaje.tscn"
@@ -11,7 +11,7 @@ const ESCENAS: Array[Dictionary] = [
 	{"ambiente": &"lava", "segundos": 9.0, "texto": "Ahora todos tienen su propio monstruo para luchar y defenderse…"},
 	{"ambiente": &"viento", "segundos": 10.5, "texto": "…en este mundo cambiante."},
 ]
-const VENTANA: Vector2 = EscenarioIntro.VENTANA
+const VENTANA: Vector2 = EscenaViva.VENTANA
 const COLOR_TEXTO: Color = Color("#F4EAD8")
 const LETRAS_POR_SEGUNDO: float = 32.0
 const SEGUNDOS_TRAS_TEXTO: float = 2.2

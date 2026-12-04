@@ -25,14 +25,17 @@ static var _en_pantalla: int = 0
 
 
 func _enter_tree() -> void:
-	_en_pantalla += 1
-	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	con_detalle(get_window(), true)
 
 
 func _exit_tree() -> void:
-	_en_pantalla -= 1
-	if _en_pantalla == 0:
-		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+	con_detalle(get_window(), false)
+
+
+## Quien muestre dinos achicados lo activa al entrar en pantalla y lo quita al salir.
+static func con_detalle(ventana: Window, activo: bool) -> void:
+	_en_pantalla += 1 if activo else -1
+	ventana.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if _en_pantalla > 0 else Window.CONTENT_SCALE_MODE_VIEWPORT
 
 
 ## `pies`: el centro de la base del dibujo. `caja`: lo llena sin pasar de su tamaño real; sin ella, todos van a ESCALA.

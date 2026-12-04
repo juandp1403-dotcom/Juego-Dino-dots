@@ -1,10 +1,11 @@
-"""Pinta los fondos de los dos finales (GDD 7.8) con las piezas del juego.
+"""Pinta los fondos de los finales (GDD 7.8) con las piezas del juego.
 
 Uso (desde la raíz del proyecto):  python tests/herramientas/pintar_finales.py
 Salida en assets/sprites/cinematica/:
-  final_{atardecer,naranja,renacer,ruina}.png   el prado del Nivel 0 visto de lado (240x160)
+  final_{atardecer,naranja,renacer,ruina}.png   el lago del prado, visto desde una loma (240x160)
   final_destrozado.png   el Nivel 0 arrasado, visto desde arriba (240x160)
 """
+import math
 import random
 import numpy as np
 from PIL import Image, ImageDraw
@@ -14,37 +15,39 @@ from pintar_mapas import quemar
 from referencias import reducida
 
 pc.ALTO = 160
-SOL = (120, 76)
-# Cada panorama: cielo (bandas, de arriba al horizonte), halo y disco del sol (o None), nubes, montañas,
-# matorral, hierba, tinte de los árboles y cuáles están quemados.
+SOL = (120, 80)
+HORIZONTE = 82
+ORILLA = 112
+# Cada panorama: cielo (de arriba al horizonte), disco del sol (halo, borde y centro, o None), nubes (luz y
+# sombra), montañas de lejos y de cerca (luz y sombra), tinte del agua, hierba, flores y tinte de los árboles.
 PANORAMAS = {
 	"atardecer": {
-		"cielo": ["3A2A5E", "543068", "78386A", "9E4262", "C45254", "E06A44", "F0883E", "F8A848", "FCC662"],
-		"sol": ("FED470", "FFE68C", "FFF6C4"), "nubes": ("F6A26A", "C06266"), "montes": ("9A5056", "6E3A52"),
-		"matorral": ["2C3230", "404A32", "646836", "B08C46"],
-		"hierba": [("7E7C3A", "5C5E34", "B49846"), ("586238", "424C34", "7E7C3C"), ("3A4636", "2C3630", "586238")],
-		"arboles": (0.86, 0.6, 0.56), "quemados": [],
+		"cielo": ["241C4A", "3A2A5E", "58306C", "7E3A6C", "A84662", "CC5856", "E8744A", "F69A48", "FCC068", "FEDC8C"],
+		"sol": ("FFD878", "FFE894", "FFF8D0"), "nubes": ("FFB27C", "B85A70"),
+		"montes": [("8E5270", "74406A"), ("6A3A5C", "4E2C50")], "agua": (0.82, 0.74, 0.92),
+		"hierba": [("6E7A40", "4E5C38", "C8B458"), ("4C6240", "3A4C38", "7E8C48"), ("344A3C", "283A34", "506648")],
+		"flores": ["FFD06A", "F08A7A", "FFF0C0"], "arboles": (0.8, 0.6, 0.64),
 	},
 	"naranja": {
-		"cielo": ["B23C2C", "C84A2C", "DC5C2C", "EA702E", "F48632", "FA9C38", "FEB044", "FFC254", "FFD26A"],
-		"sol": ("FFE07A", "FFEE9C", "FFFADC"), "nubes": ("FFC878", "E8883E"), "montes": ("B8583A", "8A3E36"),
-		"matorral": ["3C3A28", "58562C", "8A7C34", "D8A040"],
-		"hierba": [("A09440", "7A7036", "D0B04C"), ("788038", "5A6232", "A09440"), ("505C34", "3C482E", "788038")],
-		"arboles": (1.0, 0.74, 0.54), "quemados": [],
+		"cielo": ["A8342E", "C0402C", "D4522C", "E4662E", "F07C32", "F8923A", "FCA844", "FEBC54", "FFCE68", "FFE08A"],
+		"sol": ("FFE488", "FFF0A8", "FFFCE4"), "nubes": ("FFD08A", "E07A40"),
+		"montes": [("D0764A", "B45C42"), ("A84C3A", "82383A")], "agua": (0.92, 0.82, 0.78),
+		"hierba": [("98984A", "727A3C", "F0C860"), ("6E8444", "526838", "A8A44E"), ("4A6440", "3A5038", "6E8444")],
+		"flores": ["FFE27A", "FF8E5A", "FFF6D8"], "arboles": (1.0, 0.76, 0.58),
 	},
 	"renacer": {
-		"cielo": ["4E6496", "5C72A2", "6C82AE", "8092B6", "98A4BC", "B4B6C0", "D0C6C0", "E8D6BE", "FAE6C0"],
-		"sol": ("FFF0C8", "FFF4D4", "FFFCEE"), "nubes": ("BCB4C4", "9A98B0"), "montes": ("8C8494", "6A6478"),
-		"matorral": ["3A3438", "524848", "6E7048", "94A052"],
-		"hierba": [("7C7278", "625A62", "968C8E"), ("7A9A48", "5C7C3E", "A0BA5C"), ("5A5258", "464046", "7C7278")],
-		"arboles": (0.96, 0.98, 0.96), "quemados": [8, 208],
+		"cielo": ["3E6CB0", "4E7EBE", "6292CA", "7AA6D4", "94BADC", "B0CCE0", "CADCE0", "E2E8DC", "F6F0D4", "FFF6CC"],
+		"sol": ("FFF4C0", "FFF8D8", "FFFFF2"), "nubes": ("FFFFFF", "C6D2E4"),
+		"montes": [("A4B4C8", "8A9CB8"), ("7C98A0", "607E8C")], "agua": (0.78, 0.94, 0.98),
+		"hierba": [("8CC452", "68A046", "C8E678"), ("68A84C", "508C42", "96CC5C"), ("4A8848", "3C7040", "6CAC50")],
+		"flores": ["FF8EB0", "FFE66A", "FFFFFF", "B89CF0"], "arboles": (1.04, 1.06, 1.0),
 	},
 	"ruina": {
-		"cielo": ["1C1218", "2A161C", "3C1A20", "521E22", "6C2422", "882C22", "A63A24", "C24C28", "D8622E"],
-		"sol": None, "nubes": ("4A3236", "2C1E26"), "montes": ("4C2E34", "30202A"),
-		"matorral": ["1A1216", "2A1C20", "3C2828", "6E3426"],
-		"hierba": [("54484E", "3E343C", "6A5C60"), ("443A42", "322A32", "584C52"), ("342C34", "262028", "443A42")],
-		"arboles": (0.8, 0.7, 0.74), "quemados": [8, 234, 34, 208],
+		"cielo": ["120C14", "1C1018", "2A141C", "3C1A20", "522022", "6C2822", "8A3424", "AC4426", "CC582A", "E87434"],
+		"sol": None, "nubes": ("5A3A3C", "2A1C24"),
+		"montes": [("5E3234", "44262E"), ("3A2028", "28161E")], "agua": (0.74, 0.5, 0.52),
+		"hierba": [("544A50", "3C343C", "8A5A4A"), ("423A42", "302A32", "5A5056"), ("322C34", "241F28", "463E46")],
+		"flores": [], "arboles": (0.72, 0.6, 0.64),
 	},
 }
 
@@ -59,48 +62,92 @@ def tenir(img: Image.Image, color: tuple) -> Image.Image:
 	return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
+def orilla(x: int) -> int:
+	"""Altura del borde de la loma: sube hacia los lados y deja ver el agua en el centro."""
+	return ORILLA - round(((x - 120) / 120) ** 2 * 9 + math.sin(x / 17) * 1.2)
+
+
 def panorama(nombre: str) -> Image.Image:
-	"""El prado del Nivel 0 visto de lado."""
+	"""El lago del prado visto desde una loma, con el cielo reflejado en el agua."""
 	p = PANORAMAS[nombre]
 	rng = random.Random(3)
 	img = Image.new("RGBA", (240, 160), (*rgb(p["cielo"][-1]), 255))
 	d = ImageDraw.Draw(img)
+	alto = HORIZONTE / len(p["cielo"])
 	for i, color in enumerate(p["cielo"]):
-		d.rectangle([0, i * 9, 240, i * 9 + 9], fill=(*rgb(color), 255))
-	if p["sol"]:   # con un halo en escalones
+		y = round(i * alto)
+		d.rectangle([0, y, 240, HORIZONTE], fill=(*rgb(color), 255))
+		if i:   # las franjas se mezclan con líneas sueltas
+			d.line([0, y - 2, 240, y - 2], fill=(*rgb(color), 255))
+			d.line([0, y + 1, 240, y + 1], fill=(*rgb(p["cielo"][i - 1]), 255))
+	if nombre in ("atardecer", "ruina"):
+		for _ in range(34 if nombre == "atardecer" else 0):
+			d.point([rng.randrange(240), rng.randrange(26)], fill=rng.choice([(0xFF, 0xF0, 0xD0, 255), (0x8A, 0x74, 0xA8, 255)]))
+	if p["sol"]:
 		halo, disco, centro = (rgb(c) for c in p["sol"])
-		for r, mezcla in [(40, 0.18), (32, 0.35), (25, 0.6)]:
+		y, x = np.mgrid[0:160, 0:240]
+		for r, mezcla in [(52, 0.14), (40, 0.24), (30, 0.4)]:
 			a = np.array(img).astype(float)
-			y, x = np.mgrid[0:160, 0:240]
 			dentro = (x - SOL[0]) ** 2 + (y - SOL[1]) ** 2 <= r * r
 			a[dentro, :3] += (np.array(halo) - a[dentro, :3]) * mezcla
 			img = Image.fromarray(a.astype(np.uint8))
 		d = ImageDraw.Draw(img)
-		d.ellipse([SOL[0] - 18, SOL[1] - 18, SOL[0] + 18, SOL[1] + 18], fill=(*disco, 255))
-		d.ellipse([SOL[0] - 15, SOL[1] - 16, SOL[0] + 13, SOL[1] + 12], fill=(*centro, 255))
-	for (cx, base, ancho) in [(30, 58, 44), (214, 50, 40), (176, 66, 22)]:
-		pc.nube(img, cx, base, ancho, rng, rgb(p["nubes"][0]), rgb(p["nubes"][1]))
-	for (x, cima, pendiente) in [(12, 62, 1.2), (66, 68, 1.4), (178, 66, 1.3), (232, 60, 1.2)]:
-		pc.pico(img, x, cima, 88, pendiente, rgb(p["montes"][0]), rgb(p["montes"][1]), rng)
-	pc.espesura(img, 92, 12, rng, [rgb(c) for c in p["matorral"]])
-	pc.prado(img, 91, rng, [tuple(rgb(c) for c in tono) for tono in p["hierba"]])
-	for nombre_objeto, cx, base in [("roble", 8, 110), ("roble", 234, 108), ("arbol", 34, 100), ("arbol", 208, 99)]:
-		arbol = objeto(nombre_objeto)
-		sombra(img, cx, base, 11, 3)
-		poner(img, tenir(quemar(arbol) if cx in p["quemados"] else arbol, p["arboles"]), cx, base)
+		d.ellipse([SOL[0] - 20, SOL[1] - 20, SOL[0] + 20, SOL[1] + 20], fill=(*disco, 255))
+		d.ellipse([SOL[0] - 17, SOL[1] - 18, SOL[0] + 15, SOL[1] + 14], fill=(*centro, 255))
+	for (cx, y, ancho) in [(36, 46, 64), (206, 40, 70), (172, 58, 40), (66, 62, 34), (214, 66, 30)]:   # nubes finas y largas
+		for k, (dy, parte) in enumerate([(0, 0.6), (1, 1.0), (2, 0.8), (3, 0.4)]):
+			corre = rng.randrange(-4, 5)
+			d.line([cx + corre - ancho * parte / 2, y + dy, cx + corre + ancho * parte / 2, y + dy], fill=(*rgb(p["nubes"][0 if k < 2 else 1]), 255))
+	for (luz, sombra_), cimas in zip(p["montes"], [[(18, 50, 1.2), (62, 60, 1.3), (184, 58, 1.3), (226, 48, 1.2)], [(0, 60, 1.5), (42, 68, 1.8), (204, 67, 1.8), (240, 58, 1.5)]]):
+		for (x, cima, pendiente) in cimas:
+			pc.pico(img, x, cima, HORIZONTE, pendiente, rgb(luz), rgb(sombra_), rng)
+	if nombre == "ruina":   # el volcán, en erupción
+		v = tenir(pc.volcan(), (0.8, 0.56, 0.6))
+		poner(img, v, 120, HORIZONTE + 1)
+	# El lago: el cielo del revés, ondulado y con su tinte.
+	a = np.array(img).astype(float)
+	for y in range(HORIZONTE, 160):
+		fondo = y - HORIZONTE
+		fila = a[max(0, round(HORIZONTE - 1 - fondo * 1.7)), :, :3]
+		a[y, :, :3] = np.roll(fila, round(math.sin(y * 1.9) * (1 + fondo / 12)), axis=0) * np.array(p["agua"])
+		if fondo in (0, 1):
+			a[y, :, :3] = a[y, :, :3] * 0.4 + np.array(rgb(p["cielo"][-1])) * 0.6
+	img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+	# La loma, con el borde iluminado por detrás.
+	tonos = [tuple(rgb(c) for c in tono) for tono in p["hierba"]]
+	loma = Image.new("RGBA", img.size)
+	pc.prado(loma, 96, rng, tonos)
+	mascara = Image.new("L", img.size)
+	dm = ImageDraw.Draw(mascara)
+	for x in range(240):
+		dm.line([x, orilla(x), x, 160], fill=255)
+	img.paste(loma, (0, 0), mascara)
+	d = ImageDraw.Draw(img)
+	for x in range(240):
+		y = orilla(x)
+		d.point([x, y], fill=(*tonos[0][2], 255))
+		if x % 3 == 0 or rng.random() < 0.3:   # briznas contra la luz
+			d.line([x, y - rng.choice([1, 2, 2, 3]), x, y], fill=(*tonos[rng.choice([0, 0, 1])][2], 255))
+	for _ in range(46 if p["flores"] else 0):
+		x, y = rng.randrange(3, 237), rng.randrange(122, 158)
+		color = (*rgb(rng.choice(p["flores"])), 255)
+		d.line([x, y + 1, x, y + 2], fill=(*tonos[2][0], 255))
+		d.point([(x - 1, y), (x + 1, y), (x, y - 1), (x, y)], fill=color)
+	for cx, base in [(3, 106), (237, 106)]:
+		hojas = Image.new("RGBA", img.size)
+		if nombre == "ruina":
+			poner(hojas, quemar(objeto("roble")), cx, base + 6)
+		else:
+			pc.helecho(hojas, cx, base + 4, 34, 19, rng)
+		img.alpha_composite(tenir(hojas, p["arboles"]))
 	if nombre == "ruina":
-		d = ImageDraw.Draw(img)
-		for x, y, dx in [(16, 128, 1), (222, 126, -1), (96, 106, 1), (70, 154, 1), (160, 116, 1)]:
+		for x, y, dx in [(72, 150, 1), (166, 128, 1), (84, 124, -1), (196, 156, -1)]:
 			puntos = [(x, y)]
-			for _ in range(10):
+			for _ in range(9):
 				x, y = x + dx * rng.choice([2, 3]), y + rng.choice([-1, 0, 1])
 				puntos.append((x, y))
 			for color, grueso in [((0x1C, 0x10, 0x16, 255), 4), ((0xC8, 0x38, 0x1C, 255), 2), ((0xFF, 0xB0, 0x40, 255), 1)]:
 				d.line(puntos, fill=color, width=grueso)
-		for nombre_objeto, cx, base in [("tronco_ardiendo", 88, 98), ("hoguera", 150, 100)]:
-			poner(img, objeto(nombre_objeto), cx, base)
-	for nombre_objeto, cx, base in [("roca_grande", 14, 156), ("arbusto_quemado" if nombre == "ruina" else "mata", 226, 154)]:
-		poner(img, tenir(objeto(nombre_objeto), tuple(v * 1.08 for v in p["arboles"])), cx, base)
 	return img
 
 

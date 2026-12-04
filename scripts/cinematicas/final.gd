@@ -6,10 +6,19 @@ extends Cinematica
 enum Final { BUENO, MALO, POSTGAME, RENACER, RUINA }
 
 const ESCENA_TITULO: String = "res://scenes/ui/titulo.tscn"
-const ATARDECER: Texture2D = preload("res://assets/sprites/cinematica/final_atardecer.png")
-const NARANJA: Texture2D = preload("res://assets/sprites/cinematica/final_naranja.png")
-const RENACER: Texture2D = preload("res://assets/sprites/cinematica/final_renacer.png")
-const RUINA: Texture2D = preload("res://assets/sprites/cinematica/final_ruina.png")
+const LLAMA: Texture2D = preload("res://assets/sprites/mapas/efectos/llama.png")
+## Los fuegos del prado destrozado.
+const FUEGOS: Array[Vector2] = [Vector2(100, 44), Vector2(140, 52), Vector2(176, 56), Vector2(90, 120)]
+## La oscuridad que se cierra sobre el jugador caído, en píxeles del juego.
+const SHADER_OSCURIDAD: String = """
+shader_type canvas_item;
+uniform float radio = 200.0;
+uniform vec2 centro;
+void fragment() {
+	float lejos = distance(floor(UV * vec2(240.0, 160.0)), centro);
+	COLOR = vec4(0.0, 0.0, 0.0, floor(clamp((lejos - radio) / 24.0, 0.0, 1.0) * 4.0) / 4.0);
+}
+"""
 
 ## Textos de la historia, con la ortografía corregida.
 const TEXTO_GRACIAS: String = "GRACIAS POR JUGAR ESTA AVENTURA"
@@ -25,10 +34,6 @@ const TINTE_TARDE: Color = Color(1.0, 0.7, 0.52)
 const TINTE_DINOS: Color = Color(0.92, 0.74, 0.68)
 const TINTE_NARANJA: Color = Color(1.0, 0.82, 0.64)
 const TINTE_RUINA: Color = Color(0.72, 0.56, 0.58)
-## Sitio de cada dino en los panoramas: centro y base. Todos miran hacia el sol. Los que pasan
-## de CERCA quedan más lejos, a la mitad de tamaño, para no taparlo.
-const SITIOS: Array[Vector2] = [Vector2(42, 146), Vector2(198, 146), Vector2(92, 112), Vector2(154, 112), Vector2(122, 121)]
-const CERCA: int = 2
 
 ## [música, ambiente] de cada final.
 const SONIDOS: Dictionary[Final, Array] = {
@@ -38,6 +43,9 @@ const SONIDOS: Dictionary[Final, Array] = {
 	Final.RENACER: [&"final_feliz", &"pajaros"],
 	Final.RUINA: [&"final_triste", &"temblor"],
 }
+
+## El ruido de fondo de cada parte del final malo.
+const AMBIENTES_CAIDA: Array[StringName] = [&"lava", &"fuego", &"fuego"]
 
 ## Para las pruebas.
 var tipo: Final = Final.BUENO
@@ -52,7 +60,7 @@ func _ready() -> void:
 	match tipo:
 		Final.BUENO:
 			await _volver_al_prado()
-			await _panorama(ATARDECER, EstadoJuego.equipo, TINTE_DINOS)
+			await _panorama("atardecer", EstadoJuego.equipo, TINTE_DINOS)
 			await _textos(TEXTO_GRACIAS, TEXTO_VIVE)
 		Final.MALO:
 			await _final_malo()
@@ -61,14 +69,15 @@ func _ready() -> void:
 			# Los dos dinos nuevos, delante.
 			var equipo: Array[DinoInstancia] = EstadoJuego.equipo.duplicate()
 			equipo.reverse()
-			await _panorama(NARANJA, equipo, TINTE_NARANJA)
+			await _panorama("naranja", equipo, TINTE_NARANJA)
 			await _textos(TEXTO_HASTA_EL_FINAL, TEXTO_MUCHA_SUERTE % EstadoJuego.nombre_jugador)
 		Final.RENACER:
-			await _panorama(RENACER, _sin_bestias(), Color.WHITE)
+			await _panorama("renacer", _sin_bestias(), Color.WHITE)
 			await _textos(TEXTOS_RENACER[0], TEXTOS_RENACER[1])
 		Final.RUINA:
+			_detras_del_temblor()
 			_temblar()
-			await _panorama(RUINA, _sin_bestias(), TINTE_RUINA)
+			await _panorama("ruina", _sin_bestias(), TINTE_RUINA)
 			await _textos(TEXTOS_RUINA[0], TEXTOS_RUINA[1])
 	await _esperar_aceptar()
 	terminado = true
@@ -101,15 +110,10 @@ func _volver_al_prado() -> void:
 	_vaciar()
 
 
-## El prado visto de lado, con los dinos. Tras el final malo, es la contraparte quien se sienta,
+## El lago del prado, con los dinos. Tras el final malo, es la contraparte quien se sienta,
 ## junto al jugador caído.
-func _panorama(fondo: Texture2D, dinos: Array[DinoInstancia], tinte: Color) -> void:
-	_poner(fondo)
-	for i: int in range(mini(dinos.size(), SITIOS.size()) - 1, -1, -1):
-		var textura: Texture2D = dinos[i].especie.sprite_frente
-		var dino: Sprite2D = _objeto(textura if i < CERCA else _a_la_mitad(textura), SITIOS[i])
-		dino.flip_h = SITIOS[i].x < 120.0
-		dino.modulate = tinte
+func _panorama(paisaje: String, dinos: Array[DinoInstancia], tinte: Color) -> void:
+	_escena.add_child(PanoramaFinal.new(paisaje, dinos, tinte))
 	var malo: bool = EstadoJuego.bandera(EstadoJuego.BANDERA_FINAL_MALO)
 	_objeto(ESQUELETO, Vector2(136, 136) if malo else Vector2(136, 152)).modulate = tinte
 	var sentado: Sprite2D = _persona(FILA_ESPALDA, Vector2(104 if malo else 110, 152), EstadoJuego.personaje_visible())
@@ -132,18 +136,108 @@ func _sin_bestias() -> Array[DinoInstancia]:
 	return EstadoJuego.equipo.filter(func(d: DinoInstancia) -> bool: return d.tipo() != Movimiento.TIPO_TIERRA)
 
 
-## El prado destrozado, el personaje tendido junto al esqueleto y la oscuridad.
+## El mundo se hunde en el caos: la derrota, el volcán, la aldea y, al final, el jugador solo.
 func _final_malo() -> void:
-	_poner(DESTROZADO)
-	_objeto(ESQUELETO, BASE_ESQUELETO)
-	_tendido(CENTRO_CAIDO)
-	await _fundir(0.0, 1.6)
-	await _pausa(2.5)
-	await _fundir(1.0, 3.0)
-	await _pausa(0.6)
+	var franja: Control = Control.new()
+	franja.size = EscenaViva.VENTANA
+	franja.position.y = (160.0 - franja.size.y) / 2.0
+	franja.clip_contents = true
+	_escena.add_child(franja)
+	for parte: CaidaMundo.Parte in CaidaMundo.Parte.values():
+		Sonido.ambiente(AMBIENTES_CAIDA[parte])
+		var escena: CaidaMundo = CaidaMundo.new(parte)
+		franja.add_child(escena)
+		escena.mover(0.5)
+		await _fundir(0.0, 0.4)
+		await _pausa(CaidaMundo.SEGUNDOS[parte])
+		await _fundir(1.0, 0.4)
+		Sonido.callar_gritos()
+		escena.queue_free()
+	franja.queue_free()
+	Sonido.ambiente(&"fuego")
+	await _jugador_solo()
+	_vaciar()
+	Sonido.ambiente(&"viento")
+	_ojos_en_la_oscuridad()
 	await _mostrar(_letrero(TEXTO_CAYO, 50.0, 2))
 	await _pausa(0.8)
 	await _mostrar(_letrero(TEXTOS_CAYO, 82.0, 1))
+
+
+## Tendido en el prado destrozado, intenta levantarse. No puede, y la oscuridad se cierra sobre él.
+func _jugador_solo() -> void:
+	_poner(DESTROZADO)
+	_objeto(ESQUELETO, BASE_ESQUELETO)
+	for sitio: Vector2 in FUEGOS:
+		var llama: Llama = Llama.new()
+		llama.texture = LLAMA
+		llama.hframes = 4
+		llama.position = sitio
+		_escena.add_child(llama)
+	var caido: Sprite2D = _tendido(CENTRO_CAIDO)
+	var de_rodillas: Sprite2D = _persona(FILA_ABAJO, CENTRO_CAIDO + Vector2(0, 8))
+	de_rodillas.region_rect.size.y = ALTO_SENTADO
+	de_rodillas.offset.y = -ALTO_SENTADO
+	de_rodillas.visible = false
+	_escena.add_child(EscenaViva.new([]).con_ceniza())
+	var oscuridad: ColorRect = ColorRect.new()
+	oscuridad.size = Vector2(240, 160)
+	var sombra: ShaderMaterial = ShaderMaterial.new()
+	sombra.shader = Shader.new()
+	sombra.shader.code = SHADER_OSCURIDAD
+	sombra.set_shader_parameter(&"centro", CENTRO_CAIDO)
+	oscuridad.material = sombra
+	_escena.add_child(oscuridad)
+	await _fundir(0.0, 0.8)
+	await _pausa(1.4)
+	_agitar(caido)
+	await _pausa(0.9)
+	caido.visible = false
+	de_rodillas.visible = true
+	await _pausa(1.3)
+	_agitar(de_rodillas)
+	await _pausa(0.6)
+	Sonido.efecto(&"golpe")
+	caido.visible = true
+	de_rodillas.visible = false
+	await _pausa(0.8)
+	var cerrar: Tween = create_tween()
+	cerrar.tween_method(func(radio: float) -> void: sombra.set_shader_parameter(&"radio", radio), 170.0, 16.0, 1.8)
+	await _pausa(3.0)
+	await _fundir(1.0, 0.8)
+
+
+func _agitar(persona: Sprite2D) -> void:
+	var x: float = persona.position.x
+	var tween: Tween = persona.create_tween()
+	for i: int in 8:
+		tween.tween_property(persona, "position:x", x + (1.0 if i % 2 == 0 else -1.0), 0.05)
+	tween.tween_property(persona, "position:x", x, 0.05)
+
+
+## Ya no queda nada, salvo las bestias de Sekita.
+func _ojos_en_la_oscuridad() -> void:
+	var ceniza: EscenaViva = EscenaViva.new([]).con_ceniza()
+	add_child(ceniza)   # por encima de la cortina negra
+	for sitio: Vector2 in [Vector2(58, 26), Vector2(70, 26), Vector2(170, 24), Vector2(180, 25)]:
+		var ojo: ColorRect = ColorRect.new()
+		ojo.color = CaidaMundo.OJOS
+		ojo.size = Vector2(3, 2)
+		ojo.position = sitio
+		ceniza.add_child(ojo)
+		var parpadeo: Tween = ojo.create_tween().set_loops()
+		parpadeo.tween_interval(2.6 if sitio.x < 120.0 else 3.4)
+		parpadeo.tween_callback(ojo.hide)
+		parpadeo.tween_interval(0.14)
+		parpadeo.tween_callback(ojo.show)
+
+
+## Una copia quieta del paisaje, para que al temblar no se vea el borde.
+func _detras_del_temblor() -> void:
+	var paisaje: TextureRect = TextureRect.new()
+	paisaje.texture = load(EscenaViva.RUTA % "final_ruina")
+	add_child(paisaje)
+	move_child(paisaje, _escena.get_index())
 
 
 ## El mundo tiembla hasta el final de la escena.

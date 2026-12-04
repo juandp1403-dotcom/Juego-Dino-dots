@@ -29,6 +29,10 @@ var _adelantar: bool = false
 
 
 func _ready() -> void:
+	var negro: ColorRect = ColorRect.new()
+	negro.color = Color.BLACK
+	negro.size = Vector2(240, 160)
+	add_child(negro)
 	_escena = Node2D.new()
 	add_child(_escena)
 	_cortina = ColorRect.new()
@@ -59,21 +63,6 @@ func _objeto(textura: Texture2D, base: Vector2) -> Sprite2D:
 	sprite.position = base - Vector2(floorf(textura.get_width() / 2.0), textura.get_height())
 	_escena.add_child(sprite)
 	return sprite
-
-
-## Promedia los píxeles de 2 en 2 y deja el borde sin medios tonos.
-func _a_la_mitad(textura: Texture2D) -> Texture2D:
-	var imagen: Image = textura.get_image()
-	if imagen.is_compressed():
-		imagen.decompress()
-	imagen.convert(Image.FORMAT_RGBA8)
-	imagen.resize(imagen.get_width() / 2, imagen.get_height() / 2, Image.INTERPOLATE_BILINEAR)
-	for y: int in imagen.get_height():
-		for x: int in imagen.get_width():
-			var color: Color = imagen.get_pixel(x, y)
-			color.a = 1.0 if color.a > 0.45 else 0.0
-			imagen.set_pixel(x, y, color)
-	return ImageTexture.create_from_image(imagen)
 
 
 func _sombra(base: Vector2, medio: float) -> void:
