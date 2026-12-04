@@ -3,13 +3,15 @@
 Uso (desde la raíz del proyecto):  python tests/herramientas/pintar_carga.py
 Salida en despliegue/web/:
   carga.png     volcanes, montañas y río (480x200, animada): se recorta por los lados según la ventana
-  letrero.png   el letrero CARGANDO, con el hueco de la barra
+  letrero.png   el letrero CARGANDO, con el hueco del porcentaje y de la barra
+  numeros.png   0123456789% para el porcentaje, en celdas de 6x7
+(El Mozza del río lo pinta pintar_mozza.py.)
 """
 import math
 import random
 from PIL import Image, ImageDraw
 import pintar_cinematica as pc
-from generar_ui import TINTA, logo, marco
+from generar_ui import TINTA, escrito, logo, marco
 from pintar_cinematica import objeto, poner, sombra
 
 SALIDA = pc.RAIZ / "despliegue/web"
@@ -145,7 +147,7 @@ def cuadro(base: Image.Image, lava: list, f: int) -> Image.Image:
 def letrero() -> Image.Image:
 	"""El marco de madera de los menús, el texto como el logo y el hueco de la barra."""
 	texto = logo("CARGANDO")
-	w, h = texto.width + 30, texto.height + 35
+	w, h = texto.width + 30, texto.height + 45
 	m, e = marco(), 12   # las esquinas no se estiran
 	img = Image.new("RGBA", (w, h))
 	xs, ys = [(0, e, 0, e), (e, 32 - e, e, w - e), (32 - e, 32, w - e, w)], [(0, e, 0, e), (e, 32 - e, e, h - e), (32 - e, 32, h - e, h)]
@@ -155,6 +157,15 @@ def letrero() -> Image.Image:
 	img.alpha_composite(texto, (15, 11))
 	dibujo = ImageDraw.Draw(img)
 	dibujo.rectangle([15, h - 20, w - 16, h - 13], fill=(0x4A, 0x38, 0x26), outline=TINTA)
+	return img
+
+
+def numeros() -> Image.Image:
+	img = Image.new("RGBA", (66, 7))
+	for i, c in enumerate("0123456789%"):
+		letra = escrito(c)
+		letra = letra.crop((0, 2, letra.width, 9))
+		img.paste((*TINTA, 255), (i * 6 + (6 - letra.width) // 2, 0), letra)
 	return img
 
 
@@ -168,7 +179,7 @@ if __name__ == "__main__":
 	paleta = muestra.quantize(255, dither=Image.Dither.NONE)
 	cuadros = [c.quantize(palette=paleta, dither=Image.Dither.NONE) for c in cuadros]
 	cuadros[0].save(SALIDA / "carga.png", save_all=True, append_images=cuadros[1:], duration=MILISEGUNDOS, loop=0, optimize=True)
-	cartel = letrero()
-	cartel.save(SALIDA / "letrero.png", optimize=True)
-	for nombre in ("carga.png", "letrero.png"):
+	letrero().save(SALIDA / "letrero.png", optimize=True)
+	numeros().save(SALIDA / "numeros.png", optimize=True)
+	for nombre in ("carga.png", "letrero.png", "numeros.png"):
 		print(nombre, Image.open(SALIDA / nombre).size, (SALIDA / nombre).stat().st_size // 1024, "KB")

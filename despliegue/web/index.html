@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Página de la versión web: Godot la usa al exportar (export_presets.cfg) y cambia los textos que empiezan por $.
-     Las imágenes de la carga las pinta tests/herramientas/pintar_carga.py. -->
+     Las imágenes de la carga las pinta tests/herramientas/pintar_carga.py y pintar_mozza.py. -->
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
@@ -12,30 +12,47 @@ body { background: #000; overflow: hidden; touch-action: none; }
 #canvas { display: block; }
 #canvas:focus { outline: none; }
 
-/* --px y --pl: lo que mide un píxel del paisaje y del letrero. */
+/* --px y --pl: lo que mide un píxel del paisaje y del letrero. --x: dónde empieza el paisaje. */
 #carga {
 	position: fixed;
 	inset: 0;
-	background: #c8864e url(carga.png) center bottom / calc(480 * var(--px)) calc(200 * var(--px)) repeat-x;
+	--x: calc(50vw - 240 * var(--px));
+	background: #c8864e url(carga.png) var(--x) bottom / calc(480 * var(--px)) calc(200 * var(--px)) repeat-x;
 	image-rendering: pixelated;
 	transition: opacity 0.5s;
 }
+/* Ventana casi cuadrada: que se vea dónde salta Mozza. */
+@media (max-aspect-ratio: 3/2) {
+	#carga { --x: calc(50vw - 170 * var(--px)); }
+}
 /* Móvil en vertical: el volcán al centro. */
 @media (orientation: portrait) {
-	#carga { background-position: calc(50vw - 118 * var(--px)) bottom; }
+	#carga { --x: calc(50vw - 118 * var(--px)); }
 }
 #letrero {
 	position: absolute;
 	left: calc(50% - 64 * var(--pl));
-	top: calc(50% - 28 * var(--pl));
+	top: calc(50% - 33 * var(--pl));
 	width: calc(128 * var(--pl));
-	height: calc(56 * var(--pl));
+	height: calc(66 * var(--pl));
 	background: url(letrero.png) 0 0 / 100% 100%;
+}
+#porcentaje {
+	position: absolute;
+	top: calc(37 * var(--pl));
+	width: 100%;
+	display: flex;
+	justify-content: center;
+}
+#porcentaje i {
+	width: calc(6 * var(--pl));
+	height: calc(7 * var(--pl));
+	background: url(numeros.png) calc(var(--n) * -6 * var(--pl)) 0 / calc(66 * var(--pl)) 100%;
 }
 #barra {
 	position: absolute;
 	left: calc(16 * var(--pl));
-	top: calc(37 * var(--pl));
+	top: calc(47 * var(--pl));
 	width: calc(96 * var(--pl));
 	height: calc(6 * var(--pl));
 }
@@ -43,6 +60,12 @@ body { background: #000; overflow: hidden; touch-action: none; }
 	width: 0;
 	height: 100%;
 	background: linear-gradient(#f8a83c 33%, #e0603a 33% 67%, #b4381f 67%);
+}
+#mozza {
+	position: absolute;
+	left: calc(var(--x) + 64 * var(--px));
+	bottom: 0;
+	width: calc(300 * var(--px));
 }
 #aviso {
 	display: none;
@@ -69,7 +92,8 @@ body { background: #000; overflow: hidden; touch-action: none; }
 		<noscript>Activa JavaScript para jugar.</noscript>
 
 		<div id="carga">
-			<div id="letrero" role="progressbar" aria-label="Cargando"><div id="barra"><div id="avance"></div></div></div>
+			<div id="letrero" role="progressbar" aria-label="Cargando"><div id="porcentaje"></div><div id="barra"><div id="avance"></div></div></div>
+			<img id="mozza" src="mozza.png" alt="">
 			<div id="aviso"></div>
 		</div>
 
@@ -91,6 +115,17 @@ window.addEventListener('resize', ajustar);
 		<script src="index.js"></script>
 		<script>
 const avance = document.getElementById('avance');
+const porcentaje = document.getElementById('porcentaje');
+
+function mostrar(parte) {
+	avance.style.width = Math.round(96 * parte) / 0.96 + '%';   // de píxel en píxel: la barra mide 96
+	porcentaje.replaceChildren(...(Math.floor(parte * 100) + '%').split('').map((c) => {
+		const cifra = document.createElement('i');
+		cifra.style.setProperty('--n', '0123456789%'.indexOf(c));
+		return cifra;
+	}));
+}
+mostrar(0);
 
 function avisar(error) {
 	console.error(error);
@@ -103,10 +138,9 @@ const faltan = Engine.getMissingFeatures({ threads: false });
 if (faltan.length) {
 	avisar('A tu navegador le falta:\n' + faltan.join('\n'));
 } else {
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6324640,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6326264,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
 		onProgress: (actual, total) => {
-			// De píxel en píxel: la barra mide 96.
-			if (total > 0) avance.style.width = Math.round(96 * Math.min(1, actual / total)) / 0.96 + '%';
+			if (total > 0) mostrar(Math.min(1, actual / total));
 		},
 	}).then(() => {
 		carga.style.opacity = 0;

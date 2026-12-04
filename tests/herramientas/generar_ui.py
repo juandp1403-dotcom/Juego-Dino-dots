@@ -84,21 +84,26 @@ def tecla() -> Image.Image:
 	return img
 
 
-def logo(texto: str = "DINO-DOTS") -> Image.Image:
-	"""Título con la fuente del juego al doble: rojo con luz, contorno y canto de piedra."""
+def escrito(texto: str) -> Image.Image:
+	"""El texto con la fuente del juego, como máscara (11 de alto)."""
 	fuente = Image.open(RAIZ / "assets/fuentes/dino_pixel.png").convert("RGBA")
 	letras = {}
 	for linea in (RAIZ / "assets/fuentes/dino_pixel.fnt").read_text(encoding="utf-8").splitlines():
 		if linea.startswith("char id"):
 			v = {k: int(n) for k, n in re.findall(r"(\w+)=(-?\d+)", linea)}
 			letras[chr(v["id"])] = v
-	ancho = sum(letras[c]["xadvance"] for c in texto)
-	mascara = Image.new("L", (ancho, 11), 0)
+	mascara = Image.new("L", (sum(letras[c]["xadvance"] for c in texto), 11), 0)
 	x = 0
 	for c in texto:
 		v = letras[c]
 		mascara.paste(fuente.getchannel("A").crop((v["x"], v["y"], v["x"] + v["width"], v["y"] + v["height"])), (x + v["xoffset"], v["yoffset"]))
 		x += v["xadvance"]
+	return mascara
+
+
+def logo(texto: str = "DINO-DOTS") -> Image.Image:
+	"""Título con la fuente del juego al doble: rojo con luz, contorno y canto de piedra."""
+	mascara = escrito(texto)
 	mascara = mascara.crop(mascara.getbbox())
 	e = 2
 	w, h = mascara.width * e, mascara.height * e

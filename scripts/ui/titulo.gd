@@ -29,9 +29,8 @@ const TECLAS: Array = [
 	["Flechas", "Mover", [&"mover_arriba", &"mover_abajo", &"mover_izquierda", &"mover_derecha"]],
 	["Esc", "Menú", [&"menu"]],
 ]
-const RUTA_MINI: String = "res://assets/sprites/dinos/mini/%s.png"
-const RECT_PARTIDA: Rect2 = Rect2(4, 47, 232, 58)
-const ANCHO_MINI: float = 42.0
+const RECT_PARTIDA: Rect2 = Rect2(4, 47, 232, 62)
+const ANCHO_DINO: float = 42.0
 const RECT_TECLAS: Rect2 = Rect2(4, 132, 232, 26)
 
 ## En el juego exportado no están las pruebas, y en el navegador no hay nada que cerrar: esas opciones no salen.
@@ -159,20 +158,24 @@ func _elegir_partida() -> bool:
 	var cuantos: Label = _etiqueta("1 dino" if dinos.size() == 1 else "%d dinos" % dinos.size(), Vector2(160, 7), panel)
 	cuantos.size.x = RECT_PARTIDA.size.x - 168.0
 	cuantos.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	DinoFino.detalle(get_window(), true)
 	for i: int in dinos.size():
-		var ruta: String = RUTA_MINI % dinos[i]
-		if ResourceLoader.exists(ruta):
-			var dibujo: TextureRect = TextureRect.new()
-			dibujo.texture = load(ruta)
-			dibujo.position = Vector2(roundf(12.0 + (i + 0.5) * ANCHO_MINI - dibujo.texture.get_width() / 2.0), RECT_PARTIDA.size.y - 9.0 - dibujo.texture.get_height())
+		if Catalogo.existe_especie(dinos[i]):
+			var dibujo: DinoFino = DinoFino.new()
 			panel.add_child(dibujo)
+			dibujo.mostrar(Catalogo.obtener_especie(dinos[i]), Vector2(11.0 + (i + 0.5) * ANCHO_DINO, RECT_PARTIDA.size.y - 9.0))
 	_ayuda.text = "Tu última partida guardada."
 	var elegida: bool = await _lista_partidas.elegir() == 0
 	if not elegida:
 		_lista_partidas = null
 		panel.queue_free()
+		DinoFino.detalle(get_window(), false)
 		_panel_menu.visible = true
 	return elegida
+
+
+func _exit_tree() -> void:
+	DinoFino.detalle(get_window(), false)
 
 
 func _process(delta: float) -> void:

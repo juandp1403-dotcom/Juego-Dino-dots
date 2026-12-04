@@ -9,7 +9,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Pruebas: `godot_console --headless --path . -s res://tests/<prueba>.gd`
 - **Exportar:** `godot_console --headless --path . --export-release "Windows" build/Dino-dots.exe` (`export_presets.cfg`; hace falta la plantilla de Windows de Godot 4.7.2). `build/` no se sube a Git y `tests/` no entra en el `.exe`: ningún script del juego puede depender de `res://tests/`. El icono lo pinta `tests/herramientas/pintar_icono.py`.
 - **Producción (Coolify):** `docker-compose.yml` construye `despliegue/Dockerfile`: `servidor.mjs` (Node) entrega `despliegue/web` y guarda las partidas en PostgreSQL con la variable de entorno `DATABASE_URL` (nunca va en el código). El juego solo le habla desde el navegador: `EstadoJuego.guardar()` → `POST /api/partida`. Tablas en `despliegue/base_de_datos.sql`; `DinoEspecie.numero` es el id del dino y `EstadoJuego.ESCENARIOS`, el texto de la columna `escenario`. Tras cambiar el juego hay que volver a exportar: `godot_console --headless --path . --export-release "Web" despliegue/web/index.html`, y subir esa carpeta a Git.
-- **Página web:** `despliegue/plantilla.html` (pantalla de carga; Godot la usa al exportar). Sus imágenes: `python tests/herramientas/pintar_carga.py`.
+- **Página web:** `despliegue/plantilla.html` (pantalla de carga; Godot la usa al exportar). Sus imágenes: `python tests/herramientas/pintar_carga.py` y `pintar_mozza.py`.
 - Captura de pantalla (con ventana): `godot_console --path . -s res://tests/herramientas/captura.gd -- <escena.tscn> <salida.png> [cuadros]`
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 
@@ -119,7 +119,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Capturas del equipo (3 contra 3 con Steller): `captura_equipo.gd -- <carpeta>`.
 
 ## Escenas principales
-- `scenes/ui/titulo.tscn`: escena principal (F5). Nueva partida → cinemática → elegir personaje → Nivel 0; Continuar (lista con la última partida, `EstadoJuego.partida_guardada()`, y después `ultima_visita()` sobre el nivel), Probar combate (→ `tests/escenas/prueba_pantalla_combate.tscn`) y Salir. Guía de teclas que se iluminan.
+- `scenes/ui/titulo.tscn`: escena principal (F5). Nueva partida → cinemática → elegir personaje → Nivel 0; Continuar (lista con la última partida, `EstadoJuego.partida_guardada()`, con los dinos en `DinoFino`: el sprite completo en pequeño, a la resolución de la ventana; y después `ultima_visita()` sobre el nivel), Probar combate (→ `tests/escenas/prueba_pantalla_combate.tscn`) y Salir. Guía de teclas que se iluminan.
 - `scenes/cinematicas/intro.tscn` (`scripts/cinematicas/intro.gd`): 4 imágenes de 272×112 con desplazamiento y una animación de 4 capas con partículas; subtítulos en la franja negra. Imágenes: `python tests/herramientas/pintar_cinematica.py`.
 - `scenes/cinematicas/final.tscn` (`scripts/cinematicas/final.gd`, `CinematicaFinal`): los 5 finales (`tipo`: BUENO, MALO, POSTGAME, RENACER, RUINA) según las banderas; `aceptar` acorta las esperas. Al terminar guarda en `escena_actual` por dónde sigue "Continuar" y vuelve al título. Fondos: `python tests/herramientas/pintar_finales.py`. Capturas: `captura_finales.gd -- <carpeta> [dinos…]`.
 - `scripts/cinematicas/cinematica.gd` (`Cinematica`): base de los finales y del inicio del postgame (fondo, objetos, personajes, letreros y tiempo).
