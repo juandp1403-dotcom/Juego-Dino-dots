@@ -84,15 +84,14 @@ def tecla() -> Image.Image:
 	return img
 
 
-def logo() -> Image.Image:
-	"""DINO-DOTS con la fuente del juego al doble: rojo con luz, contorno y canto de piedra."""
+def logo(texto: str = "DINO-DOTS") -> Image.Image:
+	"""Título con la fuente del juego al doble: rojo con luz, contorno y canto de piedra."""
 	fuente = Image.open(RAIZ / "assets/fuentes/dino_pixel.png").convert("RGBA")
 	letras = {}
 	for linea in (RAIZ / "assets/fuentes/dino_pixel.fnt").read_text(encoding="utf-8").splitlines():
 		if linea.startswith("char id"):
 			v = {k: int(n) for k, n in re.findall(r"(\w+)=(-?\d+)", linea)}
 			letras[chr(v["id"])] = v
-	texto = "DINO-DOTS"
 	ancho = sum(letras[c]["xadvance"] for c in texto)
 	mascara = Image.new("L", (ancho, 11), 0)
 	x = 0

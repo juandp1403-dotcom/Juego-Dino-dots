@@ -9,6 +9,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 - Pruebas: `godot_console --headless --path . -s res://tests/<prueba>.gd`
 - **Exportar:** `godot_console --headless --path . --export-release "Windows" build/Dino-dots.exe` (`export_presets.cfg`; hace falta la plantilla de Windows de Godot 4.7.2). `build/` no se sube a Git y `tests/` no entra en el `.exe`: ningún script del juego puede depender de `res://tests/`. El icono lo pinta `tests/herramientas/pintar_icono.py`.
 - **Producción (Coolify):** `docker-compose.yml` construye `despliegue/Dockerfile`: `servidor.mjs` (Node) entrega `despliegue/web` y guarda las partidas en PostgreSQL con la variable de entorno `DATABASE_URL` (nunca va en el código). El juego solo le habla desde el navegador: `EstadoJuego.guardar()` → `POST /api/partida`. Tablas en `despliegue/base_de_datos.sql`; `DinoEspecie.numero` es el id del dino y `EstadoJuego.ESCENARIOS`, el texto de la columna `escenario`. Tras cambiar el juego hay que volver a exportar: `godot_console --headless --path . --export-release "Web" despliegue/web/index.html`, y subir esa carpeta a Git.
+- **Página web:** `despliegue/plantilla.html` (pantalla de carga; Godot la usa al exportar). Sus imágenes: `python tests/herramientas/pintar_carga.py`.
 - Captura de pantalla (con ventana): `godot_console --path . -s res://tests/herramientas/captura.gd -- <escena.tscn> <salida.png> [cuadros]`
 - Git: solo commits locales, sin push. Un commit por hito: "Hito N: ...".
 

@@ -939,6 +939,7 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Autor | **Josefina:** al curar, cada dino salta entre brillos mientras se llena su barra de PS. |
 | Autor | **De un escenario a otro**, la pantalla se cierra en un círculo sobre el jugador y se abre igual en el siguiente. |
 | Autor | **Continuar** muestra una lista con la última partida guardada (nombre, nivel y dinos). Al elegirla se ve el escenario donde quedó, con el texto "En la última visita, … derrotó a … con ayuda de su …" (un dino del equipo al azar). |
+| Autor | **Pantalla de carga de la web:** volcanes, montañas y un río abajo, en pixel art animado, con el letrero CARGANDO y su barra en el centro. Al terminar se funde con el título. |
 
 ---
 
@@ -970,3 +971,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Reglas de retroceso, descanso y ataques no seguidos, a pedido del autor: anotadas en la sección 15.1. |
 | 2026-12-03 | Textos corregidos, partidas en la base de datos con id propio y presentación del rival antes del combate, a pedido del autor: anotados en la sección 15.1. |
 | 2026-12-03 | Balance, animaciones, música de combate, transición entre escenarios, curación y resumen al continuar, a pedido del autor: anotados en la sección 15.1. |
+| 2026-12-04 | Pantalla de carga de la versión web, a pedido del autor: anotada en la sección 15.1. |
