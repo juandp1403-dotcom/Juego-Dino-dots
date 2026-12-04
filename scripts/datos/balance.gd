@@ -25,6 +25,11 @@ const PROTECCION_GOLPE_UNICO: bool = true
 const NORMALIZAR_ATAQUES: bool = true
 const FACTOR_VEL_AGUA: float = 0.25
 const FACTOR_PS_PLANTA: float = 0.5
+## Normal: (Atq + Vel) / 4 × (0.02 × PS máximos).
+const DIVISOR_NORMAL: float = 4.0
+const FACTOR_PS_NORMAL: float = 0.02
+## Lo más que quita un ataque Normal, aun con crítico o estadísticas subidas: parte de los PS máximos del rival.
+const TOPE_NORMAL: float = 0.4
 
 # --- Etapas (GDD 10.4) ---
 const ETAPA_MIN: int = -6

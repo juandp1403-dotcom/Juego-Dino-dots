@@ -8,5 +8,5 @@ id = &"aranazo"
 nombre = "Arañazo"
 tipo = "Normal"
 categoria = "Dano"
-potencia = 20
+potencia = 30
 pa_max = 15

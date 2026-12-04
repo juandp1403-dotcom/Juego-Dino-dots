@@ -8,6 +8,7 @@ const TABLA: Dictionary = {
 	"Agua": {"Fuego": 1.5, "Planta": 0.7},
 	"Planta": {"Fuego": 0.7, "Agua": 1.5},
 	"Tierra": {"Tierra": 1.25},
+	"Normal": {"Tierra": 0.8},
 }
 
 
@@ -54,7 +55,7 @@ static func ataque_efectivo(tipo_movimiento: String, atacante: Luchador) -> floa
 		Movimiento.TIPO_TIERRA:
 			return (atacante.stat_efectiva("atq") + atacante.stat_efectiva("atqe")) / 2.0
 		_:
-			return atacante.stat_efectiva("atq")
+			return (atacante.stat_efectiva("atq") + atacante.stat_efectiva("vel")) / Balance.DIVISOR_NORMAL 					* Balance.FACTOR_PS_NORMAL * atacante.dino.ps_max()
 
 
 ## Defensa efectiva (D) del defensor contra un movimiento de ese tipo (GDD 9.2), con etapas.

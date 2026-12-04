@@ -43,7 +43,7 @@ const MOVIMIENTOS: Array = [
 		{"efecto": "etapa", "objetivo": "usuario", "stat": "def", "cambio": 1, "prob": 100},
 		{"efecto": "no_consecutivo"}]],
 	["embestida", "Embestida", "Normal", "Dano", 35, 15, 100, []],
-	["fotosintesis", "Fotosíntesis", "Planta", "Curacion", 0, 10, 85, [{"efecto": "curar", "cantidad": 50}]],
+	["fotosintesis", "Fotosíntesis", "Planta", "Curacion", 0, 10, 85, [{"efecto": "curar", "porcentaje": 50}]],
 	["golpe_otonal", "Golpe otoñal", "Planta", "Dano", 40, 15, 100, []],
 	["hojas_vibrantes", "Hojas vibrantes", "Planta", "Dano", 40, 15, 100, []],
 	["llamado_aurora", "Llamado aurora", "Planta", "Dano", 55, 10, 100,

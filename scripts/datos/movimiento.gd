@@ -11,9 +11,9 @@ extends Resource
 ##   {"efecto":"recarga"}
 ##   {"efecto":"no_consecutivo"}
 ##   {"efecto":"retroceso_al_fallar", "potencia":30}
-##   {"efecto":"curar", "cantidad":40}
+##   {"efecto":"curar", "porcentaje":50}           (parte de los PS máximos)
 ##   {"efecto":"infalible"}                        (nunca falla)
-##   {"efecto":"potencia_por_vida", "porcentaje":15}  (suma a la potencia esa parte de la Vida del usuario)
+##   {"efecto":"potencia_por_vida", "porcentaje":15}  (suma a la potencia esa parte de los PS máximos del usuario)
 ##   {"efecto":"prioridad"}                        (actúa antes, sin importar la Velocidad)
 ##   {"efecto":"abrazo"}                           (el rival no puede moverse este turno)
 ##   {"efecto":"autodano", "fraccion":0.25}        (Forcejeo: el usuario recibe esa fracción del daño causado)
@@ -98,9 +98,9 @@ func describir() -> String:
 			EFECTO_INFALIBLE:
 				frases.append("Nunca falla.")
 			EFECTO_POTENCIA_POR_VIDA:
-				frases.append("Suma a su potencia el %d %% de la Vida de tu dino." % int(e["porcentaje"]))
+				frases.append("Suma a su potencia el %d %% de la vida total de tu dino." % int(e["porcentaje"]))
 			EFECTO_CURAR:
-				frases.append("Tu dino recupera %d PS." % int(e["cantidad"]))
+				frases.append("Tu dino recupera el %d %% de su vida total." % int(e["porcentaje"]))
 	return " ".join(frases)
 
 

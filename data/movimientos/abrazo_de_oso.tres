@@ -8,7 +8,7 @@ id = &"abrazo_de_oso"
 nombre = "Abrazo de oso"
 tipo = "Normal"
 categoria = "Dano"
-potencia = 50
+potencia = 25
 precision = 75
 efectos = Array[Dictionary]([{
 "efecto": "prioridad"

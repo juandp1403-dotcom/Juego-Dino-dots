@@ -401,6 +401,8 @@ func _ataque_con_dano(usuario: Luchador, objetivo: Luchador, mov: Movimiento) ->
 		var critico: bool = _es_critico()
 		if critico:
 			dano = maxi(Balance.DANO_MINIMO, roundi(dano * Balance.MULTIPLICADOR_CRITICO))
+		if mov.tipo == Movimiento.TIPO_NORMAL:
+			dano = mini(dano, floori(objetivo.dino.ps_max() * Balance.TOPE_NORMAL))
 		dano_total += _aplicar_golpe(objetivo, dano, critico)
 		golpes_dados += 1
 
@@ -440,11 +442,11 @@ func _ataque_con_dano(usuario: Luchador, objetivo: Luchador, mov: Movimiento) ->
 
 
 func _curar_con_movimiento(usuario: Luchador, mov: Movimiento) -> void:
-	var cantidad: int = int(mov.obtener_efecto(Movimiento.EFECTO_CURAR).get("cantidad", 0))
+	var porcentaje: float = mov.obtener_efecto(Movimiento.EFECTO_CURAR).get("porcentaje", 0.0)
 	if usuario.ps_completos():
 		mensaje.emit("¡Los PS de %s ya están al máximo!" % usuario.etiqueta)
 		return
-	var curado: int = usuario.dino.curar_ps(cantidad)
+	var curado: int = usuario.dino.curar_ps(roundi(usuario.dino.ps_max() * porcentaje / 100.0))
 	ps_cambiado.emit(usuario.lado, usuario.dino.ps_actual, usuario.dino.ps_max())
 	mensaje.emit("¡%s recuperó %d PS!" % [usuario.etiqueta, curado])
 
@@ -501,7 +503,7 @@ func _probabilidad(porcentaje: int) -> bool:
 ## Daño de un movimiento (GDD 10.3). `factor_azar` < 0 sortea el azar 0.85–1.00.
 func calcular_dano(atacante: Luchador, defensor: Luchador, mov: Movimiento, factor_azar: float = -1.0) -> int:
 	var por_vida: float = mov.obtener_efecto(Movimiento.EFECTO_POTENCIA_POR_VIDA).get("porcentaje", 0.0)
-	var potencia: float = mov.potencia + atacante.stat_efectiva("ps") * por_vida / 100.0
+	var potencia: float = mov.potencia + atacante.dino.ps_max() * por_vida / 100.0
 	return calcular_dano_bruto(potencia, mov.tipo, atacante, defensor, factor_azar)
 
 

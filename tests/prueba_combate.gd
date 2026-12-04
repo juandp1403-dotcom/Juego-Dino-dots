@@ -35,6 +35,7 @@ func ejecutar() -> void:
 	_prueba_etapas()
 	_prueba_precision()
 	_prueba_embestida()
+	_prueba_tope_normal()
 	_prueba_cambio_de_rival()
 	_prueba_curacion()
 	_prueba_criticos()
@@ -123,15 +124,15 @@ func _prueba_formula() -> void:
 	var d: Luchador = Luchador.new(_dino(_especie(&"trice"), _stats(60, 50, 40, 70, 30, 80)), 1, "D")
 	var motor: MotorCombate = MotorCombate.new([a.dino] as Array[DinoInstancia], [d.dino] as Array[DinoInstancia], {}, rng)
 	var mov_normal: Movimiento = _mov(&"hojas_vibrantes", {"tipo": "Normal"})  # potencia 40
-	# 40 × (50/40) × 0.4 = 20
-	comprobar(motor.calcular_dano(a, d, mov_normal, 1.0) == 20, "Fórmula: 40 × 50/40 × 0.4 = 20")
-	comprobar(motor.calcular_dano(a, d, mov_normal, 0.85) == 17, "Fórmula con azar 0.85 = 17")
+	# Ataque: (50 + 80) / 4 × 0.02 × 90 = 58.5. Daño: 40 × (58.5/40) × 0.4 = 23
+	comprobar(motor.calcular_dano(a, d, mov_normal, 1.0) == 23, "Fórmula: 40 × 58.5/40 × 0.4 = 23")
+	comprobar(motor.calcular_dano(a, d, mov_normal, 0.85) == 20, "Fórmula con azar 0.85 = 20")
 	# Fuego (40) contra Planta: 40 × 70/30 × 0.4 × 1.5 = 56
 	var mov_fuego: Movimiento = _mov(&"lanzallamas")
 	comprobar(motor.calcular_dano(a, d, mov_fuego, 1.0) == 56, "Fuego vs Planta ×1.5 = 56 (obtenido %d)" % motor.calcular_dano(a, d, mov_fuego, 1.0))
 	for i: int in 200:
 		var dano: int = motor.calcular_dano(a, d, mov_normal)
-		if not comprobar(dano >= 17 and dano <= 20, "El azar queda entre 0.85 y 1.00 (%d)" % dano):
+		if not comprobar(dano >= 20 and dano <= 23, "El azar queda entre 0.85 y 1.00 (%d)" % dano):
 			break
 	var debil: Luchador = Luchador.new(_dino(_especie(&"trice"), _stats(60, 20, 300, 20, 300, 20)), 0, "DEBIL")
 	comprobar(motor.calcular_dano(debil, d, _mov(&"coletazo", {"potencia": 1}), 0.85) == 1, "Daño mínimo = 1")
@@ -274,16 +275,15 @@ func _prueba_retroceso_al_fallar() -> void:
 	var j: DinoInstancia = _dino(_especie(&"brontopress", [cuello]), _stats(100, 60, 50, 50, 50, 99))
 	var r: DinoInstancia = _dino(_especie(&"mozza", ["chapoteo"]), _stats(100, 50, 50, 50, 50, 10))
 	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
+	var esperado_max: int = motor.calcular_dano_bruto(30.0, Movimiento.TIPO_NORMAL, motor.jugador, motor.jugador, 1.0)
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
 	comprobar(_hay_mensaje("falló"), "Cuello hoja falla")
 	comprobar(r.ps_actual == r.ps_max(), "Al fallar no daña al rival")
 	var propio: Array = golpes.filter(func(g: Array) -> bool: return g[0] == MotorCombate.JUGADOR)
 	comprobar(propio.size() == 1, "Al fallar, el usuario recibe un golpe")
-	var a: Luchador = motor.jugador
-	var esperado_max: int = roundi(30 * (60.0 / 50.0) * Balance.FACTOR_DANO)
 	comprobar(propio.size() == 1 and propio[0][1] <= esperado_max and propio[0][1] >= roundi(esperado_max * 0.85) - 1,
 		"El golpe propio equivale a potencia 30 Normal (%s)" % [propio])
-	comprobar(a.dino.ps_actual < a.dino.ps_max(), "El usuario perdió PS")
+	comprobar(j.ps_actual < j.ps_max(), "El usuario perdió PS")
 
 
 func _prueba_arctodus() -> void:
@@ -494,8 +494,25 @@ func _prueba_embestida() -> void:
 	var embestida: Movimiento = _mov(&"embestida")
 	for vida: int in [100, 300]:
 		var motor: MotorCombate = _motor(_dino(_especie(&"estegostrius", [embestida]), _stats(vida, 50, 50, 50, 50, 99)), [rival] as Array[DinoInstancia])
-		var esperado: int = motor.calcular_dano_bruto(embestida.potencia + vida * 0.15, embestida.tipo, motor.jugador, motor.rival, 1.0)
-		comprobar(motor.calcular_dano(motor.jugador, motor.rival, embestida, 1.0) == esperado, "Embestida suma el 15 %% de %d de Vida a su potencia" % vida)
+		var esperado: int = motor.calcular_dano_bruto(embestida.potencia + (vida + Balance.BONO_PS) * 0.15, embestida.tipo, motor.jugador, motor.rival, 1.0)
+		comprobar(motor.calcular_dano(motor.jugador, motor.rival, embestida, 1.0) == esperado, "Embestida suma a su potencia el 15 %% de los PS máximos (Vida %d)" % vida)
+
+
+## Ni con crítico ni con el Ataque al máximo un ataque Normal quita más del 40 % de los PS máximos.
+func _prueba_tope_normal() -> void:
+	var r: DinoInstancia = _dino(_especie(&"trice", ["meneo"]), _stats(100, 50, 20, 50, 20, 50))
+	for id: StringName in catalogo.ids_movimientos():
+		var mov: Movimiento = _mov(id)
+		if mov.tipo != Movimiento.TIPO_NORMAL or not mov.es_de_dano():
+			continue
+		var motor: MotorCombate = _motor(_dino(_especie(&"t_rey", [mov]), _stats(300, 300, 50, 50, 50, 300)), [r] as Array[DinoInstancia], {"criticos": true})
+		motor.jugador.etapas["atq"] = 6
+		for i: int in 40:
+			r.ps_actual = r.ps_max()
+			golpes.clear()
+			motor._ataque_con_dano(motor.jugador, motor.rival, mov)
+			if not comprobar(golpes[0][1] == 52, "%s no pasa del 40 %% (%d de 130)" % [mov.nombre, golpes[0][1]]):
+				break
 
 
 func _prueba_cambio_de_rival() -> void:
@@ -524,7 +541,7 @@ func _prueba_curacion() -> void:
 	var motor: MotorCombate = _motor(j, [r] as Array[DinoInstancia])
 	j.ps_actual = 30
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
-	comprobar(j.ps_actual == 80, "Fotosíntesis cura 50 PS")
+	comprobar(j.ps_actual == 95, "Fotosíntesis cura la mitad de los PS máximos (65 de 130)")
 	j.ps_actual = j.ps_max() - 10
 	motor.elegir_accion({"tipo": "movimiento", "indice": 0})
 	comprobar(j.ps_actual == j.ps_max(), "Fotosíntesis no pasa del máximo")

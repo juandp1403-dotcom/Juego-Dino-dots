@@ -948,6 +948,9 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Autor | **Final de la cinemática:** SaberBeast y Mamuthus en la boca del volcán, entre rayos (Arctodus no sale). Para esta escena se reparte la última frase: "…en este mundo cambiante." Los mamuts y el dientes de sable ya no salen antes, para guardar la sorpresa. |
 | Autor | **Final malo animado:** cae el último dino ante Sekita y las bestias, el prado del comienzo de la historia arde y todos huyen, la aldea queda arrasada, y el jugador intenta levantarse junto al esqueleto hasta que la oscuridad se cierra sobre él. Los textos no cambian. `aceptar` pasa de escena. |
 | Autor | **Pantallas finales nuevas:** el equipo mira el sol junto a un lago que refleja el cielo. Cada dino tiene su propio sitio (nunca se tapan), los de agua nadan, y todo se mueve. Se ven con todo el detalle. |
+| Autor | **Ataques Normales:** su ataque es (Atq + Vel) / 4 × (0,02 × PS máximos) y hacen ×0,8 a Tierra. Ninguno quita más del **40 % de los PS máximos** del rival, aun con crítico o estadísticas subidas. Reemplaza la regla de 9.1 y 9.2. |
+| Producción | **Potencias niveladas** para cumplirlo (reemplazan a las del docx de diseño del 4 de diciembre): Arañazo 30 (era 20), Coletazo 30 (15), Mordisco 35 (30), Atadura 25 (20), Trompada 30 (35), Embestida 25 (35), Coletazo marino 45 (60) y Abrazo de oso 25 (50). Garrazo sigue en 30. Quitan de media entre el 12 y el 16 % de la vida. |
+| Autor | **La vida total** (PS máximos) manda en lo que depende de la vida del dino: Fotosíntesis cura el 50 % y Embestida suma el 15 % a su potencia. Los ataques que roban vida siguen curando una parte del daño hecho. |
 
 ---
 
@@ -984,3 +987,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-04 | Nuevo diseño del Estegostrius y dinos con detalle en el menú del equipo, la curación y las cartas, a pedido del autor: anotados en la sección 15.1. |
 | 2026-12-04 | Cinemática inicial animada, con la resistencia de los dinos y los dos legendarios al final, a pedido del autor: anotada en la sección 15.1. |
 | 2026-12-04 | Final malo animado y pantallas finales nuevas, a pedido del autor: anotados en la sección 15.1. |
+| 2026-12-04 | Ataques Normales nivelados y con tope del 40 %, y curación según la vida total, a pedido del autor: anotados en la sección 15.1. |

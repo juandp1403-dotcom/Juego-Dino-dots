@@ -7,7 +7,7 @@ const TABLA_GDD: Dictionary = {
 	"Agua": [1.5, 1.0, 0.7, 1.0],
 	"Planta": [0.7, 1.5, 1.0, 1.0],
 	"Tierra": [1.0, 1.0, 1.0, 1.25],
-	"Normal": [1.0, 1.0, 1.0, 1.0],
+	"Normal": [1.0, 1.0, 1.0, 0.8],
 }
 const DEFENSORES: Array[String] = ["Fuego", "Agua", "Planta", "Tierra"]
 
@@ -25,7 +25,7 @@ func ejecutar() -> void:
 	var stats: Dictionary[String, int] = {"ps": 60, "atq": 50, "def": 40, "atqe": 70, "defe": 30, "vel": 80}
 	var luchador: Luchador = Luchador.new(DinoInstancia.crear(catalogo.obtener_especie(&"t_rey"), stats), 0, "PRUEBA")
 	comprobar(Balance.NORMALIZAR_ATAQUES, "NORMALIZAR_ATAQUES activo por defecto")
-	_igual(TablaTipos.ataque_efectivo("Normal", luchador), 50.0, "Normal usa Atq")
+	_igual(TablaTipos.ataque_efectivo("Normal", luchador), (50.0 + 80.0) / 4.0 * 0.02 * 90.0, "Normal usa (Atq + Vel) / 4 × 0.02 de los PS máximos")
 	_igual(TablaTipos.defensa_efectiva("Normal", luchador), 40.0, "Normal se defiende con Def")
 	_igual(TablaTipos.ataque_efectivo("Fuego", luchador), 70.0, "Fuego usa AtqE")
 	_igual(TablaTipos.defensa_efectiva("Fuego", luchador), 30.0, "Fuego se defiende con DefE")
@@ -41,7 +41,7 @@ func ejecutar() -> void:
 	for etapa: int in tabla_etapas:
 		_igual(Luchador.multiplicador_etapa(etapa), tabla_etapas[etapa], "Multiplicador de la etapa %d" % etapa)
 	luchador.etapas["atq"] = 1
-	_igual(TablaTipos.ataque_efectivo("Normal", luchador), 75.0, "Atq +1 = ×1.5")
+	_igual(TablaTipos.ataque_efectivo("Normal", luchador), (75.0 + 80.0) / 4.0 * 0.02 * 90.0, "Atq +1 = ×1.5")
 	luchador.etapas["def"] = -2
 	_igual(TablaTipos.defensa_efectiva("Normal", luchador), 20.0, "Def −2 = ×0.5")
 	_igual(luchador.stat_efectiva("ps"), 60.0, "PS no tiene etapas")

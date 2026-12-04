@@ -8,6 +8,6 @@ id = &"coletazo_marino"
 nombre = "Coletazo marino"
 tipo = "Normal"
 categoria = "Dano"
-potencia = 60
+potencia = 45
 pa_max = 7
 precision = 85
