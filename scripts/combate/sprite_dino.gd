@@ -1,8 +1,7 @@
 class_name SpriteDino
 extends Control
-## Imagen de un dino en combate o en una carta. Dibuja `sprite_frente` a tamaño real,
-## centrado y apoyado abajo (en las cartas, recortado a su ventana). `de_espaldas` = dino del jugador: usa `sprite_espalda` o, si
-## no hay, el frente reflejado (mirando hacia el rival). Sin imagen, dibuja una caja con
+## Imagen de un dino en combate. Dibuja `sprite_frente` a tamaño real, centrado y apoyado abajo.
+## `de_espaldas` = dino del jugador: usa `sprite_espalda` o, si no hay, el frente reflejado (mirando hacia el rival). Sin imagen, dibuja una caja con
 ## el color principal de la especie y su nombre.
 
 const COLOR_BORDE: Color = Color("#2B1D12")
@@ -32,8 +31,6 @@ func _draw() -> void:
 	if textura != null:
 		var tam_tex: Vector2 = textura.get_size()
 		var pos: Vector2 = Vector2(roundf((size.x - tam_tex.x) / 2.0), size.y - tam_tex.y)
-		if clip_contents:   # en las cartas: si no cabe, se ve desde la cabeza
-			pos = pos.max(Vector2.ZERO)
 		if reflejar:
 			# Con ancho negativo Godot refleja la textura sin moverla de sitio.
 			draw_texture_rect(textura, Rect2(pos, Vector2(-tam_tex.x, tam_tex.y)), false)

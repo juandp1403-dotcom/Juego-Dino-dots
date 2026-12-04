@@ -3,15 +3,15 @@ extends CanvasLayer
 ## Josefina cura al equipo: cada dino salta entre brillos mientras se llena su barra de PS.
 ## Uso:  var curacion: Curacion = Curacion.new(); add_child(curacion); await curacion.curar()
 
-const RUTA_MINI: String = "res://assets/sprites/dinos/mini/%s.png"
 const BRILLO: Texture2D = preload("res://assets/sprites/ui/ataques/brillo.png")
 const CUADROS_BRILLO: int = 2
 const COLOR_VELO: Color = Color(0.08, 0.05, 0.03, 0.45)
 const COLOR_BRILLO: Color = Color("#7CF07C")
 const PANTALLA: Vector2 = Vector2(240, 160)
 const ANCHO_DINO: float = 40.0
-const ALTO_PANEL: float = 50.0
-const SUELO: float = 32.0
+const ALTO_PANEL: float = 58.0
+const SUELO: float = 40.0
+const CAJA_DINO: Vector2 = Vector2(37, 28)
 const TAM_BARRA: Vector2 = Vector2(32, 5)
 const SEGUNDOS_FUNDIDO: float = 0.2
 const SEGUNDOS_ENTRE_DINOS: float = 0.22
@@ -33,16 +33,15 @@ func curar() -> void:
 	_panel.size = Vector2(equipo.size() * ANCHO_DINO + 16.0, ALTO_PANEL)
 	_panel.position = ((PANTALLA - _panel.size) / 2.0).round()
 	velo.add_child(_panel)
-	var dibujos: Array[TextureRect] = []
+	var dibujos: Array[DinoFino] = []
 	var barras: Array[BarraPS] = []
 	for i: int in equipo.size():
 		var dino: DinoInstancia = equipo[i]
 		var centro: float = 8.0 + (i + 0.5) * ANCHO_DINO
-		var dibujo: TextureRect = TextureRect.new()
-		dibujo.texture = load(RUTA_MINI % dino.especie.id)
-		dibujo.position = Vector2(roundf(centro - dibujo.texture.get_width() / 2.0), SUELO - dibujo.texture.get_height())
-		dibujo.modulate = PantallaEquipo.COLOR_DEBILITADO if dino.esta_debilitado() else Color.WHITE
+		var dibujo: DinoFino = DinoFino.new()
 		_panel.add_child(dibujo)
+		dibujo.mostrar(dino.especie, Vector2(centro, SUELO), CAJA_DINO)
+		dibujo.modulate = PantallaEquipo.COLOR_DEBILITADO if dino.esta_debilitado() else Color.WHITE
 		dibujos.append(dibujo)
 		var barra: BarraPS = BarraPS.new()
 		barra.size = TAM_BARRA
@@ -69,7 +68,7 @@ func _fundir(velo: ColorRect, alfa: float) -> void:
 	await tween.finished
 
 
-func _saltar(dibujo: TextureRect) -> void:
+func _saltar(dibujo: DinoFino) -> void:
 	var y: float = dibujo.position.y
 	var tween: Tween = dibujo.create_tween()
 	tween.tween_property(dibujo, "modulate", Color.WHITE, 0.2)
@@ -78,15 +77,15 @@ func _saltar(dibujo: TextureRect) -> void:
 		tween.tween_property(dibujo, "position:y", y, 0.1)
 
 
-func _brillar(dibujo: TextureRect) -> void:
+func _brillar(dibujo: DinoFino) -> void:
 	for i: int in 5:
 		var brillo: Sprite2D = Sprite2D.new()
 		brillo.texture = BRILLO
 		brillo.hframes = CUADROS_BRILLO
 		brillo.frame = i % CUADROS_BRILLO
 		brillo.modulate = Color(COLOR_BRILLO, 0.0)
-		var lado: float = dibujo.texture.get_width() * (0.1 + 0.2 * i)
-		brillo.position = (dibujo.position + Vector2(lado, dibujo.texture.get_height() * (0.9 - 0.3 * (i % 2)))).round()
+		var lado: float = dibujo.size.x * (0.1 + 0.2 * i)
+		brillo.position = (dibujo.position + Vector2(lado, dibujo.size.y * (0.9 - 0.3 * (i % 2)))).round()
 		_panel.add_child(brillo)
 		var tween: Tween = brillo.create_tween()
 		tween.tween_interval(i * 0.07)

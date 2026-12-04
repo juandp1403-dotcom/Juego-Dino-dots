@@ -89,7 +89,7 @@ Resumen corto para retomar el trabajo en otra conversación. La fuente de verdad
 
 ## Sonido
 - Todo se sintetiza con Python (numpy y scipy), sin grabaciones: `python tests/herramientas/generar_musica.py [canción]` (partituras en texto) y `generar_sonidos.py [ataque…]` (gritos, efectos y ambiente). `chip.py` tiene los instrumentos. Salida: WAV de 8 bits en `assets/audio/`; los bucles llevan su marca dentro del archivo.
-- Una especie nueva necesita `assets/audio/gritos/<id>.wav` y `assets/sprites/dinos/mini/<id>.png`.
+- Una especie nueva necesita `assets/audio/gritos/<id>.wav`. Los dibujos en pequeño (Continuar, equipo, curación) son `DinoFino`: el mismo sprite, reducido.
 - Para ejecutar capturas sin que suenen: `--audio-driver Dummy`.
 
 ## Pruebas

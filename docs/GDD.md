@@ -942,6 +942,8 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Autor | **Pantalla de carga de la web:** volcanes, montañas y un río abajo, en pixel art animado, con el letrero CARGANDO y su barra en el centro. Al terminar se funde con el título. |
 | Autor | **Pantalla de carga:** un porcentaje sobre la barra y, en el río, Mozza (poses de la imagen del autor): nada, salta, vuelve al agua y se asoma a saludar. |
 | Autor | **Lista de Continuar:** los dinos salen pequeños y con todo su detalle (referencia del autor). Mientras está abierta, la ventana dibuja a su resolución real; el resto del juego sigue a 240×160. |
+| Autor | **Nuevo diseño del Estegostrius**, en combate, menús, cartas y cinemática. |
+| Autor | **Los dinos pequeños conservan todo su detalle** también en el menú del equipo, la curación de Josefina y las cartas, que ya no cortan a los dinos anchos. |
 
 ---
 
@@ -975,3 +977,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-03 | Balance, animaciones, música de combate, transición entre escenarios, curación y resumen al continuar, a pedido del autor: anotados en la sección 15.1. |
 | 2026-12-04 | Pantalla de carga de la versión web, a pedido del autor: anotada en la sección 15.1. |
 | 2026-12-04 | Mozza y porcentaje en la pantalla de carga, y dinos con detalle en Continuar, a pedido del autor: anotados en la sección 15.1. |
+| 2026-12-04 | Nuevo diseño del Estegostrius y dinos con detalle en el menú del equipo, la curación y las cartas, a pedido del autor: anotados en la sección 15.1. |

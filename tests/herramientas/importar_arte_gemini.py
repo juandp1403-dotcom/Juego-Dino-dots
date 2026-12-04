@@ -6,7 +6,6 @@ Uso (desde la raíz del proyecto):
 Salida:
   assets/sprites/dinos/<id>.png             píxeles originales (o exactamente la mitad), mirando a la
                                             izquierda; el dino del jugador se dibuja reflejado
-  assets/sprites/dinos/mini/<id>.png        los mismos, en pequeño, para la lista del equipo
   assets/sprites/personajes/retratos/*.png  cuerpo entero del jugador y de los NPC (combate y menús)
 """
 import sys
@@ -24,13 +23,13 @@ DINOS = {
 	"carnivex": (P + " (1).jpg", 10.24, True, {}),
 	"dracobeast": (P + " (2).jpg", 10.24, True, {}),
 	"mozza": (P + " (3).jpg", 10.24, True, {}),
-	"ictiorey": (P + " (4).jpg", 10.24, True, {"huecos": ((134, 116),)}),
+	"ictiorey": (P + " (4).jpg", 10.24, True, {"huecos": ((141, 122),)}),
 	"dunkletipus": (P + " (5).jpg", 11.38, True, {}),
 	"spirokraken": (P + " (6).jpg", 17.07, False, {"huecos": ((29, 58), (93, 80), (66, 83))}),
-	"trice": (P + " (7).jpg", 22.75, False, {}),
+	"trice": (P + " (7).jpg", 22.75, False, {"huecos": ((43, 73), (54, 15))}),
 	"parasiphon": (P + " (12).jpg", 10.24, True, {}),
 	"brontopress": (P + " (8).jpg", 10.24, True, {"huecos": ((154, 135), (126, 140))}),
-	"estegostrius": (P + " (9).jpg", 20.48, False, {}),
+	"estegostrius": ("h5j381h5j381h5j3.jpg", 20.48, False, {"huecos": ((38, 34), (73, 46), (86, 64), (89, 66))}),
 	"saberbeast": (P + " (10).jpg", 10.24, True, {}),
 	"mamuthus": (P + " (11).jpg", 10.24, True, {}),
 	"arctodus": ("loddoqloddoqlodd.jpg", 10.75, 74 / 129, {}),   # de pie: el más alto que cabe en combate
@@ -38,8 +37,6 @@ DINOS = {
 MIRAN_A_LA_DERECHA = ["trice"]
 # Filas con el nombre escrito que se borran antes: id -> (desde, hasta).
 TEXTOS = {"ictiorey": (158, 200), "dunkletipus": (0, 20)}
-
-MINI = (30, 21)   # tamaño máximo
 
 NPC = "r0t2j0r0t2j0r0t2.jpg"
 PAREJA = "68y85k68y85k68y8.jpg"
@@ -66,13 +63,6 @@ def guardar(img: np.ndarray, ruta: str) -> None:
 	print("%-52s %dx%d" % (ruta, *final.size))
 
 
-def miniaturas() -> None:
-	(RAIZ / "assets/sprites/dinos/mini").mkdir(exist_ok=True)
-	for nombre in DINOS:
-		img = np.array(Image.open(RAIZ / "assets/sprites/dinos" / (nombre + ".png")).convert("RGBA"))
-		guardar(reducida(img, min(MINI[0] / img.shape[1], MINI[1] / img.shape[0])), "assets/sprites/dinos/mini/%s.png" % nombre)
-
-
 def main(carpeta: Path) -> None:
 	leidas = {}
 
@@ -93,7 +83,6 @@ def main(carpeta: Path) -> None:
 		if nombre in MIRAN_A_LA_DERECHA:
 			img = img[:, ::-1]
 		guardar(img, "assets/sprites/dinos/%s.png" % nombre)
-	miniaturas()
 	for nombre, (archivo, celda, mitad, recorte, opciones) in RETRATOS.items():
 		a = leer(archivo, celda)
 		if recorte:

@@ -158,7 +158,6 @@ func _elegir_partida() -> bool:
 	var cuantos: Label = _etiqueta("1 dino" if dinos.size() == 1 else "%d dinos" % dinos.size(), Vector2(160, 7), panel)
 	cuantos.size.x = RECT_PARTIDA.size.x - 168.0
 	cuantos.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	DinoFino.detalle(get_window(), true)
 	for i: int in dinos.size():
 		if Catalogo.existe_especie(dinos[i]):
 			var dibujo: DinoFino = DinoFino.new()
@@ -169,13 +168,8 @@ func _elegir_partida() -> bool:
 	if not elegida:
 		_lista_partidas = null
 		panel.queue_free()
-		DinoFino.detalle(get_window(), false)
 		_panel_menu.visible = true
 	return elegida
-
-
-func _exit_tree() -> void:
-	DinoFino.detalle(get_window(), false)
 
 
 func _process(delta: float) -> void:

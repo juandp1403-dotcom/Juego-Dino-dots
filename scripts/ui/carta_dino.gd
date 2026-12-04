@@ -17,6 +17,8 @@ const COLOR_CONTORNO: Color = Color("#2B1D12")
 const COLOR_TEXTO_CLARO: Color = Color("#F4EAD8")
 const COLOR_SELECCION: Color = Color("#F0C040")
 const ALTO_FRANJA: float = 14.0
+## Donde va el dino, entre la franja del nombre y la del tipo.
+const VENTANA: Rect2 = Rect2(4, ALTO_FRANJA + 3.0, 64, 64)
 const ELEVACION_SELECCION: float = 4.0
 
 var especie: DinoEspecie
@@ -31,7 +33,7 @@ var apagada: bool = false:
 		apagada = valor
 		modulate = Color(0.55, 0.55, 0.55) if valor else Color.WHITE
 
-var _sprite: SpriteDino
+var _dibujo: DinoFino
 
 
 func _init() -> void:
@@ -41,19 +43,16 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_sprite = SpriteDino.new()
-	_sprite.position = Vector2(4, ALTO_FRANJA + 3)
-	_sprite.size = Vector2(64, 64)
-	_sprite.clip_contents = true
-	add_child(_sprite)
+	_dibujo = DinoFino.new()
+	add_child(_dibujo)
 	if especie != null:
-		_sprite.mostrar_especie(especie)
+		mostrar(especie)
 
 
 func mostrar(p_especie: DinoEspecie) -> void:
 	especie = p_especie
-	if _sprite != null:
-		_sprite.mostrar_especie(especie)
+	if _dibujo != null:
+		_dibujo.mostrar(especie, Vector2(VENTANA.get_center().x, VENTANA.end.y), VENTANA.size - Vector2(2, 2))
 	queue_redraw()
 
 
@@ -66,7 +65,7 @@ func _draw() -> void:
 		return
 	var color: Color = color_de_tipo(especie.tipo)
 	var dy: float = -ELEVACION_SELECCION if seleccionada else 0.0
-	_sprite.position.y = ALTO_FRANJA + 3 + dy
+	_dibujo.position.y = VENTANA.end.y - _dibujo.size.y + dy
 	var marco: Rect2 = Rect2(Vector2(0, dy), size)
 	# Sombra, marco y papel.
 	if seleccionada:
@@ -75,14 +74,14 @@ func _draw() -> void:
 	draw_rect(marco.grow(-1), color.darkened(0.3))
 	draw_rect(marco.grow(-3), COLOR_PAPEL)
 	# Fondo de la imagen: el color del tipo, suave.
-	draw_rect(Rect2(Vector2(4, ALTO_FRANJA + 3 + dy), Vector2(64, 64)), color.lerp(COLOR_PAPEL, 0.7))
+	draw_rect(Rect2(VENTANA.position + Vector2(0, dy), VENTANA.size), color.lerp(COLOR_PAPEL, 0.7))
 	# Franja superior con el nombre.
 	draw_rect(Rect2(Vector2(3, 3 + dy), Vector2(size.x - 6, ALTO_FRANJA)), color)
 	var fuente: Font = get_theme_default_font()
 	var tam: int = get_theme_default_font_size()
 	_texto_centrado(fuente, tam, especie.nombre.to_upper(), 3 + dy + 11, COLOR_TEXTO_CLARO)
 	# Tipo abajo.
-	var y_tipo: float = ALTO_FRANJA + 3 + 64 + dy
+	var y_tipo: float = VENTANA.end.y + dy
 	draw_rect(Rect2(Vector2(3, y_tipo + 1), Vector2(size.x - 6, 1)), color.darkened(0.3))
 	_texto_centrado(fuente, tam, especie.tipo, y_tipo + 12, color.darkened(0.35))
 
