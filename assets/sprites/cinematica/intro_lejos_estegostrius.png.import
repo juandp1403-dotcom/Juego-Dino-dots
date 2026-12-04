@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://27npuonqdih8"
-path="res://.godot/imported/intro_3.png-5f7a002a22b353b73aa295cd3daffbfe.ctex"
+uid="uid://cjv8ym1ws748g"
+path="res://.godot/imported/intro_lejos_estegostrius.png-26929db0e71957868810167348910138.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cinematica/intro_3.png"
-dest_files=["res://.godot/imported/intro_3.png-5f7a002a22b353b73aa295cd3daffbfe.ctex"]
+source_file="res://assets/sprites/cinematica/intro_lejos_estegostrius.png"
+dest_files=["res://.godot/imported/intro_lejos_estegostrius.png-26929db0e71957868810167348910138.ctex"]
 
 [params]
 

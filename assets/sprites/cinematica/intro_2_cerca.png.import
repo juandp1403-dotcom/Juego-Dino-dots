@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cs80cgyy20qlh"
-path="res://.godot/imported/intro_4.png-399590368ac4ec39a84a11de0a2bf3e7.ctex"
+uid="uid://clkljpon4n1cy"
+path="res://.godot/imported/intro_2_cerca.png-e4121d41a9ed5baf115f75b2ce24c3e8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cinematica/intro_4.png"
-dest_files=["res://.godot/imported/intro_4.png-399590368ac4ec39a84a11de0a2bf3e7.ctex"]
+source_file="res://assets/sprites/cinematica/intro_2_cerca.png"
+dest_files=["res://.godot/imported/intro_2_cerca.png-e4121d41a9ed5baf115f75b2ce24c3e8.ctex"]
 
 [params]
 

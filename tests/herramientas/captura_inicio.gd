@@ -7,7 +7,7 @@ func _initialize() -> void:
 	var carpeta: String = OS.get_cmdline_user_args()[0]
 	change_scene_to_file("res://scenes/cinematicas/intro.tscn")
 	await _cuadros(3)
-	for i: int in 5:
+	for i: int in 6:
 		while current_scene.indice != i:
 			await process_frame
 		await create_timer(3.2).timeout

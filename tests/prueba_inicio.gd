@@ -18,17 +18,16 @@ func ejecutar() -> void:
 	_estado.ruta_guardado = "user://prueba_inicio.json"
 	comprobar(ProjectSettings.get_setting("application/run/main_scene") == TITULO, "El juego empieza en la pantalla de título")
 
-	# Título → Nueva partida → cinemática completa, pasando las 5 escenas con `aceptar`.
+	# Título → Nueva partida → cinemática completa, pasando las 6 escenas con `aceptar`.
 	await _abrir(TITULO)
 	await _hasta(func() -> bool: return current_scene.get("_menu").activo)
 	await _tocar(&"aceptar")
 	await _en_escena(INTRO)
 	comprobar(not _estado.partida_iniciada, "La partida no empieza hasta elegir personaje")
-	for i: int in 5:
+	for i: int in 6:
 		await _hasta(func() -> bool: return current_scene.indice == i and current_scene.get("_cortina").modulate.a <= 0.0)
 		comprobar(current_scene.indice == i, "Se ve la escena %d de la cinemática" % (i + 1))
-		if i == 4:
-			comprobar(current_scene.get("_capas").size() == 4, "La escena 5 es una animación de 4 capas")
+		comprobar(current_scene.get("_escena").capas[1].get_child_count() > 0, "La escena %d tiene dinos o gente en movimiento" % (i + 1))
 		await _tocar(&"aceptar")   # completa el subtítulo
 		await _cuadros(3)
 		comprobar(current_scene.get("_texto").visible_ratio >= 1.0, "`aceptar` completa el subtítulo %d" % (i + 1))

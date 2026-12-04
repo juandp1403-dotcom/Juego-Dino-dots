@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mhovxg2oa06m"
-path="res://.godot/imported/intro_2.png-3fbb2b01316060328597c58b220d717d.ctex"
+uid="uid://dyvrbsygafhch"
+path="res://.godot/imported/intro_lejos_brontopress.png-2a5d6ef4b11dfdae53fb022953719863.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cinematica/intro_2.png"
-dest_files=["res://.godot/imported/intro_2.png-3fbb2b01316060328597c58b220d717d.ctex"]
+source_file="res://assets/sprites/cinematica/intro_lejos_brontopress.png"
+dest_files=["res://.godot/imported/intro_lejos_brontopress.png-2a5d6ef4b11dfdae53fb022953719863.ctex"]
 
 [params]
 

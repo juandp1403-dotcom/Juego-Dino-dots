@@ -944,6 +944,8 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | Autor | **Lista de Continuar:** los dinos salen pequeños y con todo su detalle (referencia del autor). Mientras está abierta, la ventana dibuja a su resolución real; el resto del juego sigue a 240×160. |
 | Autor | **Nuevo diseño del Estegostrius**, en combate, menús, cartas y cinemática. |
 | Autor | **Los dinos pequeños conservan todo su detalle** también en el menú del equipo, la curación de Josefina y las cartas, que ya no cortan a los dinos anchos. |
+| Autor | **Cinemática inicial animada:** las 6 escenas están vivas (los dinos respiran, caminan y reaccionan). En la captura, el Carnivex se resiste: arrastra a la gente, lanza a uno por los aires y rompe las cuerdas antes de rendirse. |
+| Autor | **Final de la cinemática:** SaberBeast y Mamuthus en la boca del volcán, entre rayos (Arctodus no sale). Para esta escena se reparte la última frase: "…en este mundo cambiante." Los mamuts y el dientes de sable ya no salen antes, para guardar la sorpresa. |
 
 ---
 
@@ -978,3 +980,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-04 | Pantalla de carga de la versión web, a pedido del autor: anotada en la sección 15.1. |
 | 2026-12-04 | Mozza y porcentaje en la pantalla de carga, y dinos con detalle en Continuar, a pedido del autor: anotados en la sección 15.1. |
 | 2026-12-04 | Nuevo diseño del Estegostrius y dinos con detalle en el menú del equipo, la curación y las cartas, a pedido del autor: anotados en la sección 15.1. |
+| 2026-12-04 | Cinemática inicial animada, con la resistencia de los dinos y los dos legendarios al final, a pedido del autor: anotada en la sección 15.1. |
