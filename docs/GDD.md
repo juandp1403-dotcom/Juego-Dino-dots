@@ -988,3 +988,4 @@ Juego Dino-dots/                 ← raíz del proyecto (project.godot)
 | 2026-12-04 | Cinemática inicial animada, con la resistencia de los dinos y los dos legendarios al final, a pedido del autor: anotada en la sección 15.1. |
 | 2026-12-04 | Final malo animado y pantallas finales nuevas, a pedido del autor: anotados en la sección 15.1. |
 | 2026-12-04 | Ataques Normales nivelados y con tope del 40 %, y curación según la vida total, a pedido del autor: anotados en la sección 15.1. |
+| 2026-12-04 | README con capturas y toda la documentación, a pedido del autor. `docs/HISTORIA.md` y `docs/DISENOS.md` son copias de los documentos de Word. |
