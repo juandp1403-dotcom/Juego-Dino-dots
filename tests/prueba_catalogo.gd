@@ -40,7 +40,7 @@ const MOVIMIENTOS_GDD: Dictionary = {
 	"trompada": ["Normal", "Dano", 30, 10, 100, []],
 	"plancha_terrestre": ["Tierra", "Dano", 45, 10, 100, ["etapa"]],
 	"carga_pesada": ["Tierra", "Dano", 100, 3, 75, ["etapa"]],
-	"abrazo_de_oso": ["Normal", "Dano", 25, 10, 75, ["prioridad", "abrazo", "no_consecutivo"]],
+	"abrazo_de_oso": ["Normal", "Dano", 35, 10, 75, ["prioridad", "abrazo", "no_consecutivo"]],
 	"rugido_del_oso": ["Tierra", "Dano", 45, 15, 100, ["etapa"]],
 	"rompehuesos": ["Tierra", "Dano", 100, 7, 100, ["retroceso", "robo_vida"]],
 	"forcejeo": ["Normal", "Dano", 20, 0, 100, ["autodano"]],
